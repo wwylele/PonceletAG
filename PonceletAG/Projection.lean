@@ -1,10 +1,14 @@
-import PonceletAG.Scheme
+module
+
+public import PonceletAG.Scheme
 
 /-! # The projections of `S`
 
 The projections `sToA`, `sToB` of `S ⊆ A × B`. A map of products that respects the charts and the
 local equations transfers the ideal sheaf of `S` (`sIdealSheaf_comap_of`). In particular
 `S A B C → A` is the base change of `S 0 B C → ℙ²` along `A ⊆ ℙ²` (`isPullback_sToA`). -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

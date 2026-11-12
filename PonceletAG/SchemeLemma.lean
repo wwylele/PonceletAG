@@ -1,9 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! # Lemmas about morphisms of schemes
 
 Variants of `Scheme.Hom.appLE` lemmas stated with explicit sections, which are easier to use with
 `rw` on elements than the morphism-level versions. -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory
 

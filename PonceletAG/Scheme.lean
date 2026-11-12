@@ -1,11 +1,15 @@
-import PonceletAG.Quadratic
-import PonceletAG.Ring
-import PonceletAG.SchemeLemma
+module
+
+public import PonceletAG.Quadratic
+public import PonceletAG.Ring
+public import PonceletAG.SchemeLemma
 
 /-! # The curve `S`
 
 The curve `S = {(X, Y) : A X = 0, B Y = 0, C X Y = 0}`, first as a set of pairs of points of the
 projective plane (`s`), then as a closed subscheme of the product `A × B` (`S`). -/
+
+@[expose] public section
 
 /- Throughout the file, we use K to denote the underlying field, and use `ℙ K (Fin 3 → K)` for
 the projective space, or `Fin 2 → K` when restricting to an affine space. -/

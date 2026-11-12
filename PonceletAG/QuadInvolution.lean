@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! # The standard involution of a rank-2 algebra
 
@@ -8,6 +10,8 @@ adjugate, which is multiplicative and involutive on `2 × 2` matrices.
 
 For `T = R[s]/(f)` with `f` monic of degree 2, it swaps the two roots:
 `s ↦ -f.coeff 1 - s` (`AdjoinRoot.quadInvolution_root`). -/
+
+@[expose] public section
 
 open Matrix Polynomial
 

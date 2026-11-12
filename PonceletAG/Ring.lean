@@ -1,8 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! # Ring-theoretic lemmas
 
 Localization and ideal pullbacks, and small helper lemmas about `Localization.Away`. -/
+
+@[expose] public section
 
 /-- Pulling back an ideal commutes with localization.
 

@@ -1,8 +1,12 @@
-import PonceletAG.ChartData
+module
+
+public import PonceletAG.ChartData
 
 /-! # Containment
 
 Over `D(g)` with `B(v) ∣ g`, all of `S 0 B C` lies in the chart `W p q` (`sToA_preimage_le_W`). -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

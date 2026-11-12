@@ -1,8 +1,12 @@
-import PonceletAG.ChartData
+module
+
+public import PonceletAG.ChartData
 
 /-! # Choosing the chart
 
 Around every point of `ℙ²` there is a chart with `chartUnit` nonzero (`exists_chartUnit`). -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

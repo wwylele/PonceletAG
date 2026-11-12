@@ -1,9 +1,13 @@
-import PonceletAG.ChartData
+module
+
+public import PonceletAG.ChartData
 
 /-! # The ring model
 
 If `chartUnit` is invertible, the chart ring of `S 0 B C` is `R[s]/(monic quadratic)`
 (`exists_localModel_ring`). -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

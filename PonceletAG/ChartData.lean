@@ -1,10 +1,14 @@
-import PonceletAG.Chart
+module
+
+public import PonceletAG.Chart
 
 /-! # Local charts over `ℙ²`
 
 Basic opens `D(g)` of the charts of `ℙ²` and of `S 0 B C` (`chartAwayι`, `sAwayι`), the reduction
 of the local model to a ring isomorphism (`localModel_of_chart`), and the data used to choose the
 chart (`linOfVec`, `cVec`, `crossVec`, `chartUnit`). -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

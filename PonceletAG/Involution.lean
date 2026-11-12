@@ -1,5 +1,7 @@
-import PonceletAG.Hom
-import PonceletAG.SchemeInvolution
+module
+
+public import PonceletAG.Hom
+public import PonceletAG.SchemeInvolution
 
 /-! # The involutions `flipB` and `flipA`
 
@@ -11,6 +13,8 @@ through `X`.
 We construct it on `S 0 B C → ℙ²` (`flipBZero`), where the local models were built, and base
 change it along `A ⊆ ℙ²` (`flipB`). The involution `flipA (X, Y) = (X', Y)` over `B` is `flipB` of
 `S B A C.flip`, transported along the swap `S A B C ≅ S B A C.flip` (`flipA`). -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

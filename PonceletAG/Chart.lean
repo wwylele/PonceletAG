@@ -1,10 +1,14 @@
-import PonceletAG.Projection
+module
+
+public import PonceletAG.Projection
 
 /-! # Charts of `S`
 
 On the chart `W p q = D₊(p) × D₊(q)` of `A × B`, `S` is `Spec` of the explicit ring
 `K[x, y]/(A(x), B(y), p(x) - 1, q(y) - 1, C(x, y))` (`sChartIso`), and the projections to `A`
 and `B` are `Spec` of the evident ring maps. -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]

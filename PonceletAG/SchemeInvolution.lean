@@ -1,5 +1,7 @@
-import PonceletAG.QuadInvolution
-import PonceletAG.SchemeLemma
+module
+
+public import PonceletAG.QuadInvolution
+public import PonceletAG.SchemeLemma
 
 /-! # The standard involution of a locally free rank-2 morphism
 
@@ -8,6 +10,8 @@ Let `f : X ⟶ Y` be an affine morphism such that `Y` is covered by affine opens
 `Spec` of the standard involution `x ↦ Tr(x) - x` of `Γ(X, f⁻¹U)` (`Scheme.Hom.localInvolution`).
 These agree on overlaps, because the standard involution commutes with localization, so they
 glue to an involution of `X` over `Y` (`Scheme.Hom.involution`). -/
+
+@[expose] public section
 
 universe u
 

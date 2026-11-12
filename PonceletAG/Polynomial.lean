@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Eliminating a variable from a linear and a quadratic equation
@@ -9,6 +11,8 @@ Given `b : MvPolynomial (Fin 2) R` of total degree at most `2` and a linear equa
 (`MvPolynomial.quotientLinearQuadraticEquiv`), where `elimQuadratic` is `b` with `t₀` substituted,
 normalized to be monic (assuming its `s²` coefficient is a unit).
 -/
+
+@[expose] public section
 
 namespace MvPolynomial
 

@@ -1,11 +1,15 @@
-import PonceletAG.RingModel
-import PonceletAG.Containment
-import PonceletAG.ChartChoice
+module
+
+public import PonceletAG.RingModel
+public import PonceletAG.Containment
+public import PonceletAG.ChartChoice
 
 /-! # Finiteness and flatness of the projections of `S`
 
 The local model of `S 0 B C → ℙ²`, and from it: `sToA` and `sToB` are finite and flat of degree 2.
 See `sketch.md` for the overall proof sketch. -/
+
+@[expose] public section
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
