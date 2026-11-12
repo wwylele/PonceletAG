@@ -3,6 +3,7 @@ module
 public import PonceletAG.Involution
 public import PonceletAG.Closure
 public import PonceletAG.Fibre
+public import PonceletAG.Conic
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.RiemannRoch.Finiteness
 
@@ -162,9 +163,6 @@ theorem genus_S [IsAlgClosed K] :
     Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 :=
   sorry
 
-/-- A conic lies over `Spec K`. -/
-noncomputable instance (Q : QuadraticForm K M) : Q.scheme.Over (Spec (.of K)) := ⟨Q.toSpecK⟩
-
 instance : (sToA A B C).IsOver (Spec (.of K)) := ⟨rfl⟩
 
 instance : (sToB A B C).IsOver (Spec (.of K)) :=
@@ -176,19 +174,22 @@ omit [NeZero (2 : K)] in
 include hM in
 /-- A nondegenerate conic is integral. -/
 theorem isIntegral_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
-    IsIntegral Q.scheme := sorry
+    IsIntegral Q.scheme :=
+  Q.isIntegral_scheme hM hQ
 
 omit [NeZero (2 : K)] in
 include hM in
 /-- A nondegenerate conic over an algebraically closed field has genus zero. -/
 theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M)
     (hQ : Q.polarBilin.Nondegenerate) [IsIntegral Q.scheme] :
-    TauCeti.genus K Q.scheme.functionField = 0 := sorry
+    TauCeti.genus K Q.scheme.functionField = 0 :=
+  Q.genus_functionField hM hQ
 
 omit [NeZero (2 : K)] in
 include hM in
 theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate)
-    [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField := sorry
+    [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField :=
+  Q.isFunctionField_functionField hM hQ
 
 include hM hB hC hS in
 theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) :=

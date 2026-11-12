@@ -4,6 +4,7 @@ public import PonceletAG.Chart
 public import PonceletAG.ChartChoice
 public import PonceletAG.ChartData
 public import PonceletAG.Closure
+public import PonceletAG.Conic
 public import PonceletAG.Containment
 public import PonceletAG.Fibre
 public import PonceletAG.FunctionField
