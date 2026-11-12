@@ -1,0 +1,223 @@
+module
+
+public import PonceletAG.Involution
+public import PonceletAG.Closure
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
+public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.RiemannRoch.Finiteness
+
+/-! # Poncelet's closure theorem
+
+Over an algebraically closed field, assume `S` is smooth over `K` (which corresponds to `A` and
+the point conic of `B` meeting transversally). The Poncelet map `T = flipA ∘ flipB` acts on the
+closed points of `S`. If `Tⁿ` fixes one closed point, it fixes every closed point
+(`Poncelet.iterate_eq_of_iterate_eq_flip`).
+
+The proof is the divisor-class argument of `Poncelet.iterate_eq_of_iterate_eq`, with inputs:
+* `S` is a proper integral curve with discrete valuation rings at its closed points;
+* `S` has genus one, so distinct closed points are not linearly equivalent
+  (`TauCeti.AlgebraicGeometry.SchemeWeilDivisor.eq_of_linearlyEquivalent_ofPoint_of_genus_pos`);
+* the divisors `x + flipB x` (the fibres of `S → A`) are all linearly equivalent, and likewise
+  `x + flipA x` (the fibres of `S → B`). -/
+
+@[expose] public section
+
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry Order
+
+universe u
+
+namespace AlgebraicGeometry.Scheme
+
+/-- An isomorphism of schemes is an isomorphism of specialization orders. -/
+noncomputable def Iso.toOrderIso {X Y : Scheme.{u}} (e : X ≅ Y) : X ≃o Y where
+  toFun := e.hom
+  invFun := e.inv
+  left_inv x := by simp
+  right_inv y := by simp
+  map_rel_iff' {x y} := by
+    change e.hom y ⤳ e.hom x ↔ y ⤳ x
+    refine ⟨fun h ↦ ?_, fun h ↦ h.map e.hom.continuous⟩
+    simpa using h.map e.inv.continuous
+
+/-- An isomorphism of schemes maps codimension-one points to codimension-one points. -/
+noncomputable def Iso.codimensionOnePoint {X Y : Scheme.{u}} (e : X ≅ Y) :
+    CodimensionOnePoint X → CodimensionOnePoint Y :=
+  fun x ↦ ⟨e.hom x.1, (coheight_orderIso (Iso.toOrderIso e) x.1).trans x.2⟩
+
+end AlgebraicGeometry.Scheme
+
+namespace Poncelet
+
+/-! ### Curves over an algebraically closed field -/
+
+section Curve
+
+variable {K : Type u} [Field K] [IsAlgClosed K] {X : Scheme.{u}} [X.Over (Spec (.of K))]
+
+omit [IsAlgClosed K] [X.Over (Spec (.of K))] in
+/-- A codimension-one point is closed when every point has coheight at most one. -/
+theorem isClosed_singleton_of_coheight_le_one (hX : ∀ y : X, coheight y ≤ 1)
+    (x : CodimensionOnePoint X) : IsClosed {(x : X)} := by
+  rw [← closure_subset_iff_isClosed]
+  intro z hz
+  have hs : (x : X) ⤳ z := specializes_iff_mem_closure.mpr hz
+  by_contra hne
+  have hlt : z < (x : X) := ⟨hs, fun h' ↦ hne (Set.mem_singleton_iff.mpr
+    (hs.antisymm (h' : z ⤳ (x : X))).symm.eq)⟩
+  have h := coheight_add_one_le hlt
+  rw [x.2] at h
+  have := (hX z)
+  have : (1 : ℕ∞) + 1 ≤ 1 := h.trans this
+  norm_num at this
+
+omit [IsAlgClosed K] in
+/-- The residue field of `Spec K` at its point is `K`. -/
+noncomputable def residueFieldSpecEquiv (p : Spec (.of K)) :
+    K ≃+* (Spec (.of K)).residueField p :=
+  have := p.isPrime
+  (RingEquiv.ofBijective (algebraMap K p.asIdeal.ResidueField) (by
+    have hmax : p.asIdeal.IsMaximal := p.isPrime.isMaximal'
+    refine ⟨(algebraMap K _).injective, fun y ↦ ?_⟩
+    obtain ⟨a, rfl⟩ := (Ideal.bijective_algebraMap_quotient_residueField p.asIdeal).2 y
+    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective a
+    exact ⟨b, (IsScalarTower.algebraMap_apply K (K ⧸ p.asIdeal) _ b).symm⟩)).trans
+    (Scheme.Spec.residueFieldIso (.of K) p).commRingCatIsoToRingEquiv.symm
+
+/-- Over an algebraically closed field, closed points of a curve have residue degree one. -/
+theorem residueDegree_eq_one [IsProper (X ↘ Spec (.of K))] (hX : ∀ y : X, coheight y ≤ 1)
+    (x : CodimensionOnePoint X) : (X ↘ Spec (.of K)).residueDegree x = 1 := by
+  set f := X ↘ Spec (.of K)
+  have hne := f.residueDegree_ne_zero_of_isClosed (isClosed_singleton_of_coheight_le_one hX x)
+  rw [TauCeti.AlgebraicGeometry.residueDegree_ne_zero_iff] at hne
+  rw [TauCeti.AlgebraicGeometry.residueDegree_eq_one_iff]
+  have : IsAlgClosed ((Spec (.of K)).residueField (f x)) :=
+    IsAlgClosed.of_ringEquiv K _ (residueFieldSpecEquiv (f x))
+  let _ := (f.residueFieldMap x).hom.toAlgebra
+  have : Module.Finite ((Spec (.of K)).residueField (f x)) (X.residueField x) := hne
+  exact IsAlgClosed.algebraMap_bijective_of_isIntegral
+
+/-- On a proper integral curve of genus one over an algebraically closed field, with discrete
+valuation rings at its closed points, distinct closed points are not linearly equivalent. -/
+theorem eq_of_linearlyEquivalent_of_genus_eq_one [IsIntegral X] [IsNoetherian X]
+    [∀ y : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (y : X))]
+    [IsProper (X ↘ Spec (.of K))] (hdim : topologicalKrullDim X = 1)
+    (hg : Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial X).obj 1) = 1)
+    (x y : CodimensionOnePoint X)
+    (h : WeilDivisor.ofPoint x - WeilDivisor.ofPoint y ∈
+      (WeilDivisor.OrderSystem.ofScheme X).principalSubgroup) : x = y := by
+  have hfact : Fact (∀ y : X, coheight y ≤ 1) :=
+    ⟨fun y ↦ by exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim y).trans hdim.le⟩
+  have := finiteDimensional_cohomology_one_trivial_of_isProper K hdim
+  exact SchemeWeilDivisor.eq_of_linearlyEquivalent_ofPoint_of_genus_pos K
+    (TauCeti.isIntegrallyClosedIn_of_isAlgClosed (k := K))
+    (by rw [Scheme.genus_def, hg]; exact one_pos)
+    (residueDegree_eq_one hfact.out x)
+    ((WeilDivisor.OrderSystem.ofScheme X).linearlyEquivalent_iff.mpr h)
+
+end Curve
+
+end Poncelet
+
+variable {K : Type u} [Field K]
+variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
+variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
+
+namespace Poncelet
+
+/-- `S` lies over `Spec K`. -/
+noncomputable instance : (S A B C).Over (Spec (.of K)) := ⟨sToA A B C ≫ A.toSpecK⟩
+
+variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
+  (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+
+/-- `flipB` as an automorphism of `S`. -/
+noncomputable def flipBIso : S A B C ≅ S A B C :=
+  ⟨flipB A B C hM hB hC, flipB A B C hM hB hC, flipB_flipB .., flipB_flipB ..⟩
+
+/-- `flipA` as an automorphism of `S`. -/
+noncomputable def flipAIso : S A B C ≅ S A B C :=
+  ⟨flipA A B C hM hA hC, flipA A B C hM hA hC, flipA_flipA .., flipA_flipA ..⟩
+
+/-- `flipB` on the closed points of `S`. -/
+noncomputable abbrev σB : CodimensionOnePoint (S A B C) → CodimensionOnePoint (S A B C) :=
+  Scheme.Iso.codimensionOnePoint (flipBIso A B C hM hB hC)
+
+/-- `flipA` on the closed points of `S`. -/
+noncomputable abbrev σA : CodimensionOnePoint (S A B C) → CodimensionOnePoint (S A B C) :=
+  Scheme.Iso.codimensionOnePoint (flipAIso A B C hM hA hC)
+
+/-! ### Geometric inputs -/
+
+instance isProper_S : IsProper (S A B C ↘ Spec (.of K)) := by
+  change IsProper (sToA A B C ≫ A.toSpecK)
+  infer_instance
+
+instance isNoetherian_S : IsNoetherian (S A B C) := by
+  have : LocallyOfFiniteType (S A B C ↘ Spec (.of K)) := by
+    change LocallyOfFiniteType (sToA A B C ≫ A.toSpecK)
+    infer_instance
+  have : IsLocallyNoetherian (S A B C) :=
+    LocallyOfFiniteType.isLocallyNoetherian (S A B C ↘ Spec (.of K))
+  have : CompactSpace (S A B C) :=
+    (quasiCompact_iff_compactSpace (S A B C ↘ Spec (.of K))).mp inferInstance
+  exact {}
+
+variable (hS : Smooth (S A B C ↘ Spec (.of K)))
+
+include hM hA hB hC hS in
+theorem isIntegral_S : IsIntegral (S A B C) := sorry
+
+include hM hA hB hC hS in
+theorem topologicalKrullDim_S : topologicalKrullDim (S A B C) = 1 := sorry
+
+include hM hA hB hC hS in
+theorem isDiscreteValuationRing_stalk [IsIntegral (S A B C)]
+    (y : CodimensionOnePoint (S A B C)) :
+    IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) := sorry
+
+include hM hA hB hC hS in
+/-- `S` has genus one: `dim_K H¹(S, 𝒪_S) = 1`. -/
+theorem genus_S [IsAlgClosed K] :
+    Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 :=
+  sorry
+
+include hS in
+/-- The fibres `x + flipB x` of `S → A` are all linearly equivalent. -/
+theorem linearlyEquivalent_flipB [IsIntegral (S A B C)]
+    (x y : CodimensionOnePoint (S A B C)) :
+    WeilDivisor.ofPoint x + WeilDivisor.ofPoint (σB A B C hM hB hC x) -
+        (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σB A B C hM hB hC y)) ∈
+      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := sorry
+
+include hS in
+/-- The fibres `x + flipA x` of `S → B` are all linearly equivalent. -/
+theorem linearlyEquivalent_flipA [IsIntegral (S A B C)]
+    (x y : CodimensionOnePoint (S A B C)) :
+    WeilDivisor.ofPoint x + WeilDivisor.ofPoint (σA A B C hM hA hC x) -
+        (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σA A B C hM hA hC y)) ∈
+      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := sorry
+
+/-! ### The closure theorem -/
+
+include hM hA hB hC hS in
+/-- Distinct closed points of `S` are not linearly equivalent. -/
+theorem eq_of_linearlyEquivalent [IsAlgClosed K] [IsIntegral (S A B C)]
+    (x y : CodimensionOnePoint (S A B C))
+    (h : WeilDivisor.ofPoint x - WeilDivisor.ofPoint y ∈
+      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup) : x = y := by
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
+  exact eq_of_linearlyEquivalent_of_genus_eq_one (topologicalKrullDim_S A B C hM hA hB hC hS)
+    (genus_S A B C hM hA hB hC hS) x y h
+
+include hS in
+/-- **Poncelet's closure theorem.** If the Poncelet map `flipA ∘ flipB` returns some closed point
+of `S` to itself after `n` steps, it returns every closed point to itself after `n` steps. -/
+theorem iterate_eq_of_iterate_eq_flip [IsAlgClosed K] (n : ℕ) (x₀ : CodimensionOnePoint (S A B C))
+    (h₀ : (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] x₀ = x₀)
+    (y : CodimensionOnePoint (S A B C)) :
+    (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] y = y := by
+  have := isIntegral_S A B C hM hA hB hC hS
+  exact iterate_eq_of_iterate_eq _ WeilDivisor.ofPoint _ _
+    (linearlyEquivalent_flipB A B C hM hB hC hS) (linearlyEquivalent_flipA A B C hM hA hC hS)
+    (eq_of_linearlyEquivalent A B C hM hA hB hC hS) n x₀ h₀ y
+
+end Poncelet
