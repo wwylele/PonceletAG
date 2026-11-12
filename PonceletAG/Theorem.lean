@@ -2,6 +2,7 @@ module
 
 public import PonceletAG.Involution
 public import PonceletAG.Closure
+public import PonceletAG.Fibre
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.RiemannRoch.Finiteness
 
@@ -25,25 +26,6 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry Order
 
 universe u
 
-namespace AlgebraicGeometry.Scheme
-
-/-- An isomorphism of schemes is an isomorphism of specialization orders. -/
-noncomputable def Iso.toOrderIso {X Y : Scheme.{u}} (e : X ≅ Y) : X ≃o Y where
-  toFun := e.hom
-  invFun := e.inv
-  left_inv x := by simp
-  right_inv y := by simp
-  map_rel_iff' {x y} := by
-    change e.hom y ⤳ e.hom x ↔ y ⤳ x
-    refine ⟨fun h ↦ ?_, fun h ↦ h.map e.hom.continuous⟩
-    simpa using h.map e.inv.continuous
-
-/-- An isomorphism of schemes maps codimension-one points to codimension-one points. -/
-noncomputable def Iso.codimensionOnePoint {X Y : Scheme.{u}} (e : X ≅ Y) :
-    CodimensionOnePoint X → CodimensionOnePoint Y :=
-  fun x ↦ ⟨e.hom x.1, (coheight_orderIso (Iso.toOrderIso e) x.1).trans x.2⟩
-
-end AlgebraicGeometry.Scheme
 
 namespace Poncelet
 
@@ -180,13 +162,61 @@ theorem genus_S [IsAlgClosed K] :
     Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 :=
   sorry
 
+/-- `A` lies over `Spec K`. -/
+noncomputable instance : A.scheme.Over (Spec (.of K)) := ⟨A.toSpecK⟩
+
+instance : (sToA A B C).IsOver (Spec (.of K)) := ⟨rfl⟩
+
+include hM hA in
+theorem isIntegral_A : IsIntegral A.scheme := sorry
+
+include hM hA in
+/-- A smooth conic over an algebraically closed field has genus zero. -/
+theorem genus_functionField_A [IsAlgClosed K] [IsIntegral A.scheme] :
+    TauCeti.genus K A.scheme.functionField = 0 := sorry
+
+include hM hA in
+theorem isFunctionField_A [IsIntegral A.scheme] :
+    TauCeti.IsFunctionField K A.scheme.functionField := sorry
+
+include hM hB hC hS in
+theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) :=
+  sorry
+
 include hS in
+/-- `flipB` is not the identity. -/
+theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ := sorry
+
+omit [NeZero (2 : K)] in
+theorem isSeparated_S : (S A B C).IsSeparated :=
+  ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec (.of K))]; infer_instance⟩
+
+omit [NeZero (2 : K)] in
+theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec (.of K)) :=
+  (UniversallyClosed.eq_valuativeCriterion ▸
+    (inferInstance : UniversallyClosed (S A B C ↘ Spec (.of K)))).1
+
+include hM hA hB hC hS in
 /-- The fibres `x + flipB x` of `S → A` are all linearly equivalent. -/
-theorem linearlyEquivalent_flipB [IsIntegral (S A B C)]
+theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
     (x y : CodimensionOnePoint (S A B C)) :
     WeilDivisor.ofPoint x + WeilDivisor.ofPoint (σB A B C hM hB hC x) -
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σB A B C hM hB hC y)) ∈
-      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := sorry
+      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
+  have := isIntegral_A A hM hA
+  have := isDominant_sToA A B C hM hB hC hS
+  have := isFinite_sToA A B C hM hB hC
+  have := flat_sToA A B C hM hB hC
+  have := isSeparated_S A B C
+  have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
+    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
+      (topologicalKrullDim_S A B C hM hA hB hC hS).le
+  exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
+    (NeZero.ne 2) (valuativeCriterion_S A B C) hdim (isFunctionField_A A hM hA)
+    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
+    (genus_functionField_A A hM hA) (flipBIso A B C hM hB hC) (flipB_sToA ..)
+    (flipB_ne_id A B C hM hB hC hS) x y
 
 include hS in
 /-- The fibres `x + flipA x` of `S → B` are all linearly equivalent. -/
@@ -217,7 +247,7 @@ theorem iterate_eq_of_iterate_eq_flip [IsAlgClosed K] (n : ℕ) (x₀ : Codimens
     (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] y = y := by
   have := isIntegral_S A B C hM hA hB hC hS
   exact iterate_eq_of_iterate_eq _ WeilDivisor.ofPoint _ _
-    (linearlyEquivalent_flipB A B C hM hB hC hS) (linearlyEquivalent_flipA A B C hM hA hC hS)
+    (linearlyEquivalent_flipB A B C hM hA hB hC hS) (linearlyEquivalent_flipA A B C hM hA hC hS)
     (eq_of_linearlyEquivalent A B C hM hA hB hC hS) n x₀ h₀ y
 
 end Poncelet
