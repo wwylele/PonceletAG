@@ -162,22 +162,33 @@ theorem genus_S [IsAlgClosed K] :
     Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 :=
   sorry
 
-/-- `A` lies over `Spec K`. -/
-noncomputable instance : A.scheme.Over (Spec (.of K)) := ⟨A.toSpecK⟩
+/-- A conic lies over `Spec K`. -/
+noncomputable instance (Q : QuadraticForm K M) : Q.scheme.Over (Spec (.of K)) := ⟨Q.toSpecK⟩
 
 instance : (sToA A B C).IsOver (Spec (.of K)) := ⟨rfl⟩
 
-include hM hA in
-theorem isIntegral_A : IsIntegral A.scheme := sorry
+instance : (sToB A B C).IsOver (Spec (.of K)) :=
+  ⟨show sToProd A B C ≫ Limits.pullback.snd _ _ ≫ B.toSpecK =
+      sToProd A B C ≫ Limits.pullback.fst _ _ ≫ A.toSpecK by
+    rw [Limits.pullback.condition]⟩
 
-include hM hA in
-/-- A smooth conic over an algebraically closed field has genus zero. -/
-theorem genus_functionField_A [IsAlgClosed K] [IsIntegral A.scheme] :
-    TauCeti.genus K A.scheme.functionField = 0 := sorry
+omit [NeZero (2 : K)] in
+include hM in
+/-- A nondegenerate conic is integral. -/
+theorem isIntegral_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
+    IsIntegral Q.scheme := sorry
 
-include hM hA in
-theorem isFunctionField_A [IsIntegral A.scheme] :
-    TauCeti.IsFunctionField K A.scheme.functionField := sorry
+omit [NeZero (2 : K)] in
+include hM in
+/-- A nondegenerate conic over an algebraically closed field has genus zero. -/
+theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M)
+    (hQ : Q.polarBilin.Nondegenerate) [IsIntegral Q.scheme] :
+    TauCeti.genus K Q.scheme.functionField = 0 := sorry
+
+omit [NeZero (2 : K)] in
+include hM in
+theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate)
+    [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField := sorry
 
 include hM hB hC hS in
 theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) :=
@@ -186,6 +197,14 @@ theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominan
 include hS in
 /-- `flipB` is not the identity. -/
 theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ := sorry
+
+include hM hA hC hS in
+theorem isDominant_sToB [IsIntegral (S A B C)] [IsIntegral B.scheme] : IsDominant (sToB A B C) :=
+  sorry
+
+include hS in
+/-- `flipA` is not the identity. -/
+theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ := sorry
 
 omit [NeZero (2 : K)] in
 theorem isSeparated_S : (S A B C).IsSeparated :=
@@ -204,7 +223,7 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σB A B C hM hB hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
-  have := isIntegral_A A hM hA
+  have := isIntegral_conic hM A hA
   have := isDominant_sToA A B C hM hB hC hS
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
@@ -213,18 +232,32 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
       (topologicalKrullDim_S A B C hM hA hB hC hS).le
   exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
-    (NeZero.ne 2) (valuativeCriterion_S A B C) hdim (isFunctionField_A A hM hA)
+    (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM A hA)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
-    (genus_functionField_A A hM hA) (flipBIso A B C hM hB hC) (flipB_sToA ..)
+    (genus_functionField_conic hM A hA) (flipBIso A B C hM hB hC) (flipB_sToA ..)
     (flipB_ne_id A B C hM hB hC hS) x y
 
-include hS in
+include hM hA hB hC hS in
 /-- The fibres `x + flipA x` of `S → B` are all linearly equivalent. -/
-theorem linearlyEquivalent_flipA [IsIntegral (S A B C)]
+theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
     (x y : CodimensionOnePoint (S A B C)) :
     WeilDivisor.ofPoint x + WeilDivisor.ofPoint (σA A B C hM hA hC x) -
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σA A B C hM hA hC y)) ∈
-      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := sorry
+      (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
+  have := isIntegral_conic hM B hB
+  have := isDominant_sToB A B C hM hA hC hS
+  have := isFinite_sToB A B C hM hA hC
+  have := flat_sToB A B C hM hA hC
+  have := isSeparated_S A B C
+  have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
+    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
+      (topologicalKrullDim_S A B C hM hA hB hC hS).le
+  exact add_sub_add_mem_principalSubgroup (sToB A B C) (finrank_sToB A B C hM hA hC)
+    (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM B hB)
+    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
+    (genus_functionField_conic hM B hB) (flipAIso A B C hM hA hC) (flipA_sToB A B C hM hA hC)
+    (flipA_ne_id A B C hM hA hC hS) x y
 
 /-! ### The closure theorem -/
 
@@ -247,7 +280,7 @@ theorem iterate_eq_of_iterate_eq_flip [IsAlgClosed K] (n : ℕ) (x₀ : Codimens
     (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] y = y := by
   have := isIntegral_S A B C hM hA hB hC hS
   exact iterate_eq_of_iterate_eq _ WeilDivisor.ofPoint _ _
-    (linearlyEquivalent_flipB A B C hM hA hB hC hS) (linearlyEquivalent_flipA A B C hM hA hC hS)
+    (linearlyEquivalent_flipB A B C hM hA hB hC hS) (linearlyEquivalent_flipA A B C hM hA hB hC hS)
     (eq_of_linearlyEquivalent A B C hM hA hB hC hS) n x₀ h₀ y
 
 end Poncelet
