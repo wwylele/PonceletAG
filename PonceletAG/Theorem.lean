@@ -2,6 +2,7 @@ module
 
 public import PonceletAG.Involution
 public import PonceletAG.Branch
+public import PonceletAG.GenusS
 public import PonceletAG.Closure
 public import PonceletAG.Fibre
 public import PonceletAG.Conic
@@ -109,9 +110,6 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 namespace Poncelet
 
-/-- `S` lies over `Spec K`. -/
-noncomputable instance : (S A B C).Over (Spec (.of K)) := ⟨sToA A B C ≫ A.toSpecK⟩
-
 variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
   (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
 
@@ -158,14 +156,6 @@ theorem isDiscreteValuationRing_stalk [IsIntegral (S A B C)]
   have : ∀ z : S A B C, IsRegularLocalRing ((S A B C).presheaf.stalk z) :=
     isRegularLocalRing_stalk_of_smooth (S A B C ↘ Spec (.of K))
   infer_instance
-
-include hM hA hB hC hS in
-/-- `S` has genus one: `dim_K H¹(S, 𝒪_S) = 1`. -/
-theorem genus_S [IsAlgClosed K] :
-    Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 :=
-  sorry
-
-instance : (sToA A B C).IsOver (Spec (.of K)) := ⟨rfl⟩
 
 instance : (sToB A B C).IsOver (Spec (.of K)) :=
   ⟨show sToProd A B C ≫ Limits.pullback.snd _ _ ≫ B.toSpecK =
@@ -306,6 +296,43 @@ omit [NeZero (2 : K)] in
 theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec (.of K)) :=
   (UniversallyClosed.eq_valuativeCriterion ▸
     (inferInstance : UniversallyClosed (S A B C ↘ Spec (.of K)))).1
+
+include hM hA hB hC hS in
+/-- **Smoothness of `S` makes the dual conic transversal to `A`**: on every chart `D₊(x k)` of `A`,
+`D/x_k²` is a nonzero rational function, and at every place of `K(A)` the divisor of `D` on `A`
+(the order of `D/x_k²` plus twice the line at infinity) has coefficient at most one. -/
+theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme] (k : Fin (Module.finrank K M))
+    [Nonempty (Spec (.of (A.chartRing (MvPolynomial.X k))))] :
+    A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
+      ∀ P : TauCeti.Place K A.scheme.functionField,
+        P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
+          2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 :=
+  sorry
+
+include hM hA hB hC hS in
+/-- `S` has genus one: `dim_K H¹(S, 𝒪_S) = 1`. -/
+theorem genus_S [IsAlgClosed K] :
+    Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 := by
+  have := isIntegral_S A B C hM hA hB hC hS
+  have := isIntegral_conic hM A hA
+  have := isFinite_sToA A B C hM hB hC
+  have := flat_sToA A B C hM hB hC
+  have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
+    rw [finrank_sToA A B C hM hB hC]; norm_num
+  have hg := genus_functionField_S A B C hM hA hB hC (finrank_sToA A B C hM hB hC)
+    (fun k _ ↦ (dualPoly_transversal A B C hM hA hB hC hS k).1)
+    (fun k _ P ↦ (dualPoly_transversal A B C hM hA hB hC hS k).2 P)
+  have : (S A B C).IsCurveOver K := ⟨topologicalKrullDim_S A B C hM hA hB hC⟩
+  have : ∀ y : CodimensionOnePoint (S A B C),
+      IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) :=
+    isDiscreteValuationRing_stalk A B C hS
+  have := isSeparated_S A B C
+  have hgen := SchemeWeilDivisor.genus_eq_genus_functionField (k := K) (X := S A B C)
+    (Scheme.IsCurveOver.valuativeCriterion_existence K _)
+    (Scheme.IsCurveOver.coheight_le_one (k := K)) Scheme.IsCurveOver.isFunctionField
+    TauCeti.isIntegrallyClosedIn_of_isAlgClosed
+  rw [Scheme.genus_def, hg] at hgen
+  exact hgen
 
 include hM hA hB hC hS in
 /-- The fibres `x + flipB x` of `S → A` are all linearly equivalent. -/

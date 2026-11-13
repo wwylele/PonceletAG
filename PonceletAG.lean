@@ -11,6 +11,8 @@ public import PonceletAG.Discriminant
 public import PonceletAG.Fibre
 public import PonceletAG.FunctionField
 public import PonceletAG.FunctionFieldChart
+public import PonceletAG.GenusOne
+public import PonceletAG.GenusS
 public import PonceletAG.Hom
 public import PonceletAG.Involution
 public import PonceletAG.LocalModelA

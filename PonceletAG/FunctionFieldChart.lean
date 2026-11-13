@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 
 /-! # Rational functions from affine charts
 
@@ -81,5 +82,29 @@ theorem Scheme.Hom.functionFieldMap_toFunctionField {R' : CommRingCat.{u}} {Y : 
   simp only [CommRingCat.comp_apply] at e₆
   rw [e₆]
   rfl
+
+/-- Rational functions from a chart over `Spec k` send constants to constants. -/
+theorem Scheme.Hom.toFunctionField_algebraMap {k : Type u} [CommRing k] [X.Over (Spec (.of k))]
+    [Algebra k R]
+    (hj : j ≫ (X ↘ Spec (.of k)) = Spec.map (CommRingCat.ofHom (algebraMap k R))) (c : k) :
+    j.toFunctionField (algebraMap k R c) = algebraMap k X.functionField c := by
+  rw [Scheme.algebraMap_functionField_eq_baseRingToFunctionField,
+    Scheme.baseRingToFunctionField_eq_comp_appLE k X (j ''ᵁ ⊤), Scheme.Hom.toFunctionField]
+  simp only [CommRingCat.comp_apply, RingHom.comp_apply]
+  congr 1
+  apply (ConcreteCategory.bijective_of_isIso (j.appIso ⊤).hom).1
+  rw [← CommRingCat.comp_apply, Iso.inv_hom_id, CommRingCat.id_apply, Scheme.Hom.appIso_hom',
+    ← CommRingCat.comp_apply]
+  have happ (g h : Spec R ⟶ Spec (.of k)) (e : g = h) (e₁ e₂) :
+      g.appLE ⊤ ⊤ e₁ = h.appLE ⊤ ⊤ e₂ := by subst e; rfl
+  have hmor : ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appLE ⊤ (j ''ᵁ ⊤) le_top) ≫
+      j.appLE (j ''ᵁ ⊤) ⊤ (j.preimage_image_eq ⊤).ge =
+        CommRingCat.ofHom (algebraMap k R) ≫ (Scheme.ΓSpecIso R).inv := by
+    rw [Category.assoc]
+    erw [Scheme.Hom.appLE_comp_appLE]
+    rw [happ _ _ hj _ le_top]
+    refine Eq.trans ?_ (Scheme.ΓSpecIso_inv_naturality _).symm
+    exact congrArg (fun t ↦ (Scheme.ΓSpecIso (.of k)).inv ≫ t) (Scheme.Hom.app_eq_appLE _).symm
+  exact (congr(($hmor).hom c)).symm
 
 end AlgebraicGeometry
