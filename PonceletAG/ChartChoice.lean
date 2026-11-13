@@ -113,15 +113,12 @@ theorem totalDegree_crossPoly_le : (crossPoly B hM c).totalDegree ≤ 2 := by
 
 end CrossPoly
 
-/-- On a fixed chart `D₊(x k)`, every point has `a`, `l` with `chartUnit` nonzero there. -/
-theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+/-- On a fixed chart `D₊(x k)`, every prime has `a`, `l` with `chartUnit` outside it. -/
+theorem exists_chartUnit_of_prime [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (k : Fin (Module.finrank K M))
-    (y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme) :
+    (P : PrimeSpectrum (Q0(K, M).chartRing (X k))) :
     ∃ (a : Fin (Module.finrank K M) → K) (l : Fin (Module.finrank K M)),
-      chartUnit B C hM (X k) a l ∉
-        ((Q0(K, M).chartIsoSpec (X k) (isHomogeneous_X K k)).hom y').asIdeal := by
-  set P : PrimeSpectrum (Q0(K, M).chartRing (X k)) :=
-    (Q0(K, M).chartIsoSpec (X k) (isHomogeneous_X K k)).hom y'
+      chartUnit B C hM (X k) a l ∉ P.asIdeal := by
   set φ := algebraMap (Q0(K, M).chartRing (X k)) P.asIdeal.ResidueField
   set e := finCongr hM
   let c3 : Fin 3 → P.asIdeal.ResidueField := fun b ↦ φ (cVec C (X k) (e.symm b))
@@ -165,7 +162,6 @@ theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     rw [this]
     simp [QuadraticForm.eqn]
   refine ⟨a3 ∘ e, e.symm l3, ?_⟩
-  change _ ∉ P.asIdeal
   rw [← Ideal.algebraMap_residueField_eq_zero]
   have hv (i) : φ (crossVec C hM (X k) (a3 ∘ e) i) = v3 (e i) := by
     rw [crossVec, map_crossProduct]
@@ -181,6 +177,15 @@ theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     exact congrArg (fun g ↦ aeval g B.eqn) (_root_.funext hv)
   rw [chartUnit, map_mul, hB', hv, Equiv.apply_symm_apply]
   exact mul_ne_zero ha3 hl3
+
+/-- On a fixed chart `D₊(x k)`, every point has `a`, `l` with `chartUnit` nonzero there. -/
+theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (k : Fin (Module.finrank K M))
+    (y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme) :
+    ∃ (a : Fin (Module.finrank K M) → K) (l : Fin (Module.finrank K M)),
+      chartUnit B C hM (X k) a l ∉
+        ((Q0(K, M).chartIsoSpec (X k) (isHomogeneous_X K k)).hom y').asIdeal :=
+  exists_chartUnit_of_prime B C hM hB hC k _
 
 theorem exists_chartUnit' [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :

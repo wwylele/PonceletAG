@@ -1,0 +1,85 @@
+module
+
+public import Mathlib
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+
+/-! # Rational functions from affine charts
+
+For an open immersion `j : Spec R ⟶ X` into an irreducible scheme, with `Spec R` nonempty, an
+element of `R` is a section of `𝒪_X` over the image of `j`, hence a rational function on `X`
+(`Scheme.Hom.toFunctionField`). These are compatible with dominant morphisms: if
+`j' ≫ f = Spec φ ≫ j`, then `f^*` sends the rational function of `r` to that of `φ r`
+(`Scheme.Hom.functionFieldMap_toFunctionField`). -/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory
+
+namespace AlgebraicGeometry
+
+theorem Scheme.Hom.isDominant_of_isOpenImmersion {R : CommRingCat.{u}} {X : Scheme.{u}}
+    (j : Spec R ⟶ X) [IsOpenImmersion j] [IrreducibleSpace X] [Nonempty (Spec R)] :
+    IsDominant j := by
+  rw [isDominant_iff, DenseRange]
+  exact j.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty j)
+
+instance Scheme.nonempty_top {Z : Scheme.{u}} [Nonempty Z] : Nonempty (⊤ : Z.Opens) :=
+  ⟨⟨Classical.arbitrary Z, trivial⟩⟩
+
+variable {R : CommRingCat.{u}} {X : Scheme.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
+  [IsIntegral X] [Nonempty (Spec R)]
+
+instance : Nonempty (j ''ᵁ ⊤) :=
+  ⟨⟨j (Classical.arbitrary (Spec R)), ⟨_, trivial, rfl⟩⟩⟩
+
+/-- The rational function on `X` given by an element of `R`, for an open immersion
+`j : Spec R ⟶ X`. -/
+noncomputable def Scheme.Hom.toFunctionField : R ⟶ X.functionField :=
+  (Scheme.ΓSpecIso R).inv ≫ (j.appIso ⊤).inv ≫ X.germToFunctionField (j ''ᵁ ⊤)
+
+/-- Pulling back along `j` gives back the function on `Spec R`. -/
+theorem Scheme.Hom.toFunctionField_functionFieldMap [IsDominant j] [IsIntegral (Spec R)] :
+    j.toFunctionField ≫ j.functionFieldMap =
+      (Scheme.ΓSpecIso R).inv ≫ (Spec R).germToFunctionField ⊤ := by
+  rw [Scheme.Hom.toFunctionField, Category.assoc, Category.assoc,
+    Scheme.Hom.germToFunctionField_functionFieldMap, Scheme.Hom.appIso_inv_app_assoc]
+  congr 1
+  exact TopCat.Presheaf.germ_res _ _ _ _
+
+omit [IsOpenImmersion j] [IsIntegral X] [Nonempty (Spec R)] in
+theorem Scheme.Hom.functionFieldMap_congr' {Y Z : Scheme.{u}} [IrreducibleSpace Y]
+    [IrreducibleSpace Z] {g h : Y ⟶ Z} [IsDominant g] [IsDominant h] (e : g = h) :
+    g.functionFieldMap = h.functionFieldMap := by
+  subst e; rfl
+
+/-- **Compatibility with dominant morphisms.** If `j' ≫ f = Spec φ ≫ j` for open immersions `j`,
+`j'` from nonempty affine schemes, then `f^*` sends the rational function of `r` to that of
+`φ r`. -/
+theorem Scheme.Hom.functionFieldMap_toFunctionField {R' : CommRingCat.{u}} {Y : Scheme.{u}}
+    [IsIntegral Y] (j' : Spec R' ⟶ Y) [IsOpenImmersion j'] [Nonempty (Spec R')]
+    (f : Y ⟶ X) [IsDominant f] (φ : R ⟶ R') (h : j' ≫ f = Spec.map φ ≫ j) (r : R) :
+    f.functionFieldMap (j.toFunctionField r) = j'.toFunctionField (φ r) := by
+  have := j.isDominant_of_isOpenImmersion
+  have := j'.isDominant_of_isOpenImmersion
+  have : IsIntegral (Spec R) := isIntegral_of_isOpenImmersion j
+  have : IsDominant (Spec.map φ ≫ j) := h ▸ inferInstance
+  have : IsDominant (Spec.map φ) := IsDominant.of_comp_of_isOpenImmersion _ j
+  have : IsIntegral (Spec R') := isIntegral_of_isOpenImmersion j'
+  apply j'.functionFieldMap.hom.injective
+  have e₁ := congr(($(Scheme.Hom.functionFieldMap_comp j' f)).hom (j.toFunctionField r))
+  have e₂ := congr(($(Scheme.Hom.functionFieldMap_comp (Spec.map φ) j)).hom
+    (j.toFunctionField r))
+  have e₃ := congr(($(j.toFunctionField_functionFieldMap)).hom r)
+  have e₄ := congr(($(j'.toFunctionField_functionFieldMap)).hom (φ r))
+  have e₅ := congr(($(Scheme.Hom.germToFunctionField_functionFieldMap (Spec.map φ) ⊤)).hom
+    ((Scheme.ΓSpecIso R).inv r))
+  simp only [CommRingCat.comp_apply] at e₁ e₂ e₃ e₄ e₅
+  rw [← e₁, Scheme.Hom.functionFieldMap_congr' h, e₂, e₃, e₅, e₄]
+  have e₆ := congr(($(Scheme.ΓSpecIso_inv_naturality φ)).hom r)
+  simp only [CommRingCat.comp_apply] at e₆
+  rw [e₆]
+  rfl
+
+end AlgebraicGeometry

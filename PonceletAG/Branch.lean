@@ -526,9 +526,9 @@ theorem Polynomial.coeff_quadratic {T : Type*} [CommRing T] (x₀ x₁ x₂ : T)
   simp [Polynomial.coeff_C, Polynomial.coeff_X, Polynomial.coeff_X_pow]
 
 /-- The discriminant of `lineQuadratic` is a unit multiple of that of `linePoly`. -/
-theorem disc_lineQuadratic_eq : ∃ u : Localization.Away (chartUnit B C hM p a l),
+theorem disc_lineQuadratic_eq : ∃ u : Localization.Away (chartUnit B C hM p a l), IsUnit u ∧
     (lineQuadratic B C hM p a l).coeff 1 ^ 2 - 4 * (lineQuadratic B C hM p a l).coeff 0 =
-      u * (B.polarCoord (lineα B C hM p a l) (lineβ B C hM p a l) ^ 2 -
+      u ^ 2 * (B.polarCoord (lineα B C hM p a l) (lineβ B C hM p a l) ^ 2 -
         4 * aeval (lineα B C hM p a l) B.eqn * aeval (lineβ B C hM p a l) B.eqn) := by
   set u : Localization.Away (chartUnit B C hM p a l) :=
     ↑(isUnit_coeff_linePoly_two B C hM p a l).unit⁻¹
@@ -547,7 +547,7 @@ theorem disc_lineQuadratic_eq : ∃ u : Localization.Away (chartUnit B C hM p a 
   have h1 : (lineQuadratic B C hM p a l).coeff 1 =
       u * B.polarCoord (lineα B C hM p a l) (lineβ B C hM p a l) := by
     rw [lineQuadratic, Polynomial.coeff_C_mul, hc 1, (Polynomial.coeff_quadratic _ _ _).2.1]
-  refine ⟨u ^ 2, ?_⟩
+  refine ⟨u, Units.isUnit _, ?_⟩
   rw [h0, h1]
   linear_combination (4 * u * aeval (lineα B C hM p a l) B.eqn) * hu
 
@@ -689,7 +689,7 @@ theorem disc_lineQuadratic_mem (hB : B.polarBilin.Nondegenerate)
       (φ.comp (IsScalarTower.toAlgHom K (Q0(K, M).chartRing (X k)) _)) (Ideal.Quotient.mk _ f) =
         algebraMap K _ (eval ((x k)⁻¹ • x) f) :=
     algHom_mk_eq_eval k x hxk _ (fun i ↦ Ideal.algebraMap_residueField_eq_zero.mpr (h𝔮 i)) f
-  obtain ⟨u, hu⟩ := disc_lineQuadratic_eq B C hM (X k) a l
+  obtain ⟨u, -, hu⟩ := disc_lineQuadratic_eq B C hM (X k) a l
   rw [hu]
   refine 𝔮.mul_mem_left _ (Ideal.algebraMap_residueField_eq_zero.mp ?_)
   have haeval (α : Fin (Module.finrank K M) → Localization.Away (chartUnit B C hM (X k) a l)) :
