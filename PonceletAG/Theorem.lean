@@ -214,9 +214,9 @@ theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominan
   have := surjective_of_isFinite_of_flat (sToA A B C)
   infer_instance
 
-include hS in
 /-- `flipB` is not the identity. -/
-theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ := sorry
+theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ :=
+  _root_.flipB_ne_id A B C hM hB hC
 
 include hM hA hC in
 theorem isDominant_sToB [IsIntegral (S A B C)] [IsIntegral B.scheme] : IsDominant (sToB A B C) := by
@@ -240,9 +240,9 @@ theorem topologicalKrullDim_S [IsIntegral (S A B C)] : topologicalKrullDim (S A 
   rw [(sToA A B C).topologicalKrullDim_eq_of_flat_of_surjective]
   exact A.topologicalKrullDim_scheme hM hA
 
-include hS in
 /-- `flipA` is not the identity. -/
-theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ := sorry
+theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ :=
+  _root_.flipA_ne_id A B C hM hA hC
 
 omit [NeZero (2 : K)] in
 theorem isSeparated_S : (S A B C).IsSeparated :=
@@ -272,8 +272,8 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
   exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
     (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM A hA)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
-    (genus_functionField_conic hM A hA) (flipBIso A B C hM hB hC) (flipB_sToA ..)
-    (flipB_ne_id A B C hM hB hC hS) x y
+    (genus_functionField_conic hM A hA) (flipBIso A B C hM hB hC) (flipB_sToA A B C hM hB hC)
+    (flipB_ne_id A B C hM hB hC) x y
 
 include hM hA hB hC hS in
 /-- The fibres `x + flipA x` of `S → B` are all linearly equivalent. -/
@@ -295,7 +295,7 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
     (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM B hB)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
     (genus_functionField_conic hM B hB) (flipAIso A B C hM hA hC) (flipA_sToB A B C hM hA hC)
-    (flipA_ne_id A B C hM hA hC hS) x y
+    (flipA_ne_id A B C hM hA hC) x y
 
 /-! ### The closure theorem -/
 

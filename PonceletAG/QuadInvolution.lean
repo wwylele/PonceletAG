@@ -98,6 +98,23 @@ theorem exists_mul_self_sub_trace_mul (x : T) :
     smul_mul_assoc, one_mul]
   exact mul_self_sub_trace_smul_add_det_smul _
 
+include h in
+/-- If `2` is invertible, the standard involution of a rank-2 algebra is not the identity:
+otherwise `x = Tr(x) / 2` for every `x`, and the algebra would have rank at most one. -/
+theorem quadInvolution_ne_id (h2 : IsUnit (2 : R)) : quadInvolution h ≠ AlgHom.id R T := by
+  intro heq
+  have := nontrivial_of_finrank_eq_two h
+  have hspan : Submodule.span R {(1 : T)} = ⊤ := by
+    refine top_unique fun x _ ↦ ?_
+    have hx := congr($heq x)
+    rw [quadInvolution_apply, AlgHom.id_apply, sub_eq_iff_eq_add] at hx
+    refine Submodule.mem_span_singleton.mpr ⟨↑h2.unit⁻¹ * trace R T x, ?_⟩
+    rw [Algebra.smul_def, mul_one, map_mul, hx, ← two_mul, ← mul_assoc,
+      ← map_ofNat (algebraMap R T), ← map_mul, IsUnit.val_inv_mul, map_one, one_mul]
+  have := finrank_span_le_card (R := R) ({1} : Set T)
+  rw [hspan, finrank_top, h, Set.toFinset_singleton, Finset.card_singleton] at this
+  omega
+
 /-- The standard involution commutes with algebra isomorphisms. -/
 theorem quadInvolution_algEquiv {T' : Type*} [CommRing T'] [Algebra R T'] [Module.Free R T']
     [Module.Finite R T'] (h' : Module.finrank R T' = 2) (e : T ≃ₐ[R] T') (x : T) :
