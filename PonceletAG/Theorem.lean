@@ -150,9 +150,6 @@ include hM hA hB hC hS in
 theorem isIntegral_S : IsIntegral (S A B C) := sorry
 
 include hM hA hB hC hS in
-theorem topologicalKrullDim_S : topologicalKrullDim (S A B C) = 1 := sorry
-
-include hM hA hB hC hS in
 theorem isDiscreteValuationRing_stalk [IsIntegral (S A B C)]
     (y : CodimensionOnePoint (S A B C)) :
     IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) := sorry
@@ -191,17 +188,57 @@ theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondege
     [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField :=
   Q.isFunctionField_functionField hM hQ
 
-include hM hB hC hS in
-theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) :=
-  sorry
+omit [NeZero (2 : K)] in
+/-- A finite flat morphism of finite presentation from a nonempty scheme onto a connected scheme
+is surjective: its image is open and closed. -/
+theorem surjective_of_isFinite_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] [Flat f]
+    [LocallyOfFinitePresentation f] [Nonempty X] [ConnectedSpace Y] : Surjective f := by
+  have hcl : IsClosed (Set.range f) := f.isClosedMap.isClosed_range
+  have hop : IsOpen (Set.range f) := f.isOpenMap.isOpen_range
+  exact ⟨Set.range_eq_univ.mp (IsClopen.eq_univ ⟨hcl, hop⟩ (Set.range_nonempty f))⟩
+
+omit [NeZero (2 : K)] in
+theorem isLocallyNoetherian_conic (Q : QuadraticForm K M) : IsLocallyNoetherian Q.scheme := by
+  have : LocallyOfFiniteType (Q.scheme ↘ Spec (.of K)) := by
+    change LocallyOfFiniteType Q.toSpecK
+    infer_instance
+  exact LocallyOfFiniteType.isLocallyNoetherian (Q.scheme ↘ Spec (.of K))
+
+include hM hB hC in
+theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) := by
+  have := isFinite_sToA A B C hM hB hC
+  have := flat_sToA A B C hM hB hC
+  have := isLocallyNoetherian_conic A
+  have : LocallyOfFinitePresentation (sToA A B C) :=
+    LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
+  have := surjective_of_isFinite_of_flat (sToA A B C)
+  infer_instance
 
 include hS in
 /-- `flipB` is not the identity. -/
 theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ := sorry
 
-include hM hA hC hS in
-theorem isDominant_sToB [IsIntegral (S A B C)] [IsIntegral B.scheme] : IsDominant (sToB A B C) :=
-  sorry
+include hM hA hC in
+theorem isDominant_sToB [IsIntegral (S A B C)] [IsIntegral B.scheme] : IsDominant (sToB A B C) := by
+  have := isFinite_sToB A B C hM hA hC
+  have := flat_sToB A B C hM hA hC
+  have := isLocallyNoetherian_conic B
+  have : LocallyOfFinitePresentation (sToB A B C) :=
+    LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
+  have := surjective_of_isFinite_of_flat (sToB A B C)
+  infer_instance
+
+include hM hA hB hC in
+theorem topologicalKrullDim_S [IsIntegral (S A B C)] : topologicalKrullDim (S A B C) = 1 := by
+  have := isIntegral_conic hM A hA
+  have := isFinite_sToA A B C hM hB hC
+  have := flat_sToA A B C hM hB hC
+  have := isLocallyNoetherian_conic A
+  have : LocallyOfFinitePresentation (sToA A B C) :=
+    LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
+  have := surjective_of_isFinite_of_flat (sToA A B C)
+  rw [(sToA A B C).topologicalKrullDim_eq_of_flat_of_surjective]
+  exact A.topologicalKrullDim_scheme hM hA
 
 include hS in
 /-- `flipA` is not the identity. -/
@@ -225,13 +262,13 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
   have := isIntegral_conic hM A hA
-  have := isDominant_sToA A B C hM hB hC hS
+  have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have := isSeparated_S A B C
   have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
-      (topologicalKrullDim_S A B C hM hA hB hC hS).le
+      (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
     (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM A hA)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
@@ -247,13 +284,13 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
   have := isIntegral_conic hM B hB
-  have := isDominant_sToB A B C hM hA hC hS
+  have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
   have := isSeparated_S A B C
   have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
-      (topologicalKrullDim_S A B C hM hA hB hC hS).le
+      (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToB A B C) (finrank_sToB A B C hM hA hC)
     (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM B hB)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
@@ -269,7 +306,7 @@ theorem eq_of_linearlyEquivalent [IsAlgClosed K] [IsIntegral (S A B C)]
     (h : WeilDivisor.ofPoint x - WeilDivisor.ofPoint y ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup) : x = y := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hS
-  exact eq_of_linearlyEquivalent_of_genus_eq_one (topologicalKrullDim_S A B C hM hA hB hC hS)
+  exact eq_of_linearlyEquivalent_of_genus_eq_one (topologicalKrullDim_S A B C hM hA hB hC)
     (genus_S A B C hM hA hB hC hS) x y h
 
 include hS in

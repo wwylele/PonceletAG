@@ -4,6 +4,7 @@ public import PonceletAG.Quadratic
 public import TauCeti.AlgebraicGeometry.Curves.PlaneCurve.Genus
 public import TauCeti.FieldTheory.FunctionField.RiemannRoch.Equiv
 public import PonceletAG.Fibre
+public import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dimension
 
 /-! # A conic as a plane curve
 
@@ -380,6 +381,14 @@ theorem isFunctionField_functionField [IsIntegral Q.scheme] :
   have := Q.fact_irreducible_planeEqn hM hQ
   exact (projectivePlaneCurve.isFunctionField (Q.planeEqn_isHomogeneous hM)
     (Q.planeEqn_smooth hM hQ)).of_algEquiv (Scheme.Iso.functionFieldAlgEquiv (Q.planeCurveIso hM))
+
+include hM hQ in
+/-- A nondegenerate conic has dimension one. -/
+theorem topologicalKrullDim_scheme : topologicalKrullDim Q.scheme = 1 := by
+  have := Q.fact_irreducible_planeEqn hM hQ
+  rw [(Q.planeCurveIso hM).hom.topologicalKrullDim_eq_of_flat_of_surjective]
+  exact (projectivePlaneCurve.isCurveOver (Q.planeEqn_isHomogeneous hM)
+    (Q.planeEqn_smooth hM hQ)).topologicalKrullDim_eq_one
 
 include hM hQ in
 /-- **A nondegenerate conic has genus zero.** -/
