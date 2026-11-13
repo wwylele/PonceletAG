@@ -1,6 +1,7 @@
 module
 
 public import PonceletAG.Involution
+public import PonceletAG.Branch
 public import PonceletAG.Closure
 public import PonceletAG.Fibre
 public import PonceletAG.Conic
@@ -241,44 +242,12 @@ theorem connectedSpace_of_subsingleton_fibre {X Y : Scheme.{u}} (f : X ⟶ Y) [I
     rw [himg Uᶜ hU.compl (Set.nonempty_compl.mpr h.2)]; trivial
   exact hx₂ (hy x₁ x₂ h₁ h₂ ▸ hx₁)
 
-include hM hA hB hC in
+include hM hB hC in
 /-- Over an algebraically closed field, some fibre of `S → A` has a single point: over a point of
-`A` on the conic `C`-dual to `B`, the two tangents to `B` coincide. -/
+`A` on the conic `C`-dual to `B`, the two tangents to `B` coincide (`Branch.lean`). -/
 theorem exists_subsingleton_fibre_sToA [IsAlgClosed K] :
     ∃ a : A.scheme, ∀ z₁ z₂ : S A B C, sToA A B C z₁ = a → sToA A B C z₂ = a → z₁ = z₂ :=
-  /- Proof plan.
-
-  Let `P_A`, `P_B` be the polar matrices of `A`, `B`, let `c(x) = C(x, ·)` (`cVec`), and let
-  `B'(x) = c(x)ᵀ adj(P_B) c(x)`, a nondegenerate ternary quadratic form; `B'(x) = 0` says that
-  the line `C(x, ·) = 0` is tangent to `B`.
-
-  1. (The branch point, linear algebra.) There is `x₀ ≠ 0` with `A(x₀) = 0` and `B'(x₀) = 0`.
-     Let `N` be the Gram matrix of `B'`. Take an eigenvector `v` of `P_A⁻¹ N` (`K` is
-     algebraically closed), with eigenvalue `λ ≠ 0`, and put `Q' = N - λ P_A`, so `v ∈ ker Q'`.
-     A binary quadratic form over `K` has a nonzero zero, so `Q'` has a zero `w` in the span of
-     two standard basis vectors complementary to `v`; then `Q'` vanishes on `span(v, w)`. Again
-     `P_A` has a nonzero zero `u` on `span(v, w)`, and `uᵀ N u = λ uᵀ P_A u + uᵀ Q' u = 0`.
-
-  2. (The discriminant.) On the local model `R[s]/(f)` of `S 0 B C` over `D(g)`, with
-     `f = lineQuadratic`, the discriminant of `f` is a unit multiple of
-     `-((c × e_l) ⬝ a)² · B'`. This uses the `3 × 3` identity
-     `(uᵀ P v)² - (uᵀ P u)(vᵀ P v) = -(u × v)ᵀ adj(P) (u × v)` for symmetric `P`, and
-     `w × v = (c × e_l) × (a × c) = -((c × e_l) ⬝ a) • c`.
-
-  3. (One prime.) If the discriminant of the monic quadratic `f = s² + b s + c₀` lies in a
-     prime `𝔭` of `R`, then `R[s]/(f)` has exactly one prime over `𝔭`: with `t = s + b/2`,
-     `t² = disc / 4 ∈ 𝔭`, so every prime over `𝔭` contains `t`, and writing elements as
-     `r₀ + r₁ t` shows such a prime is determined by `𝔭`.
-
-  4. (Gluing.) Turn `x₀` into a point `a` of `A` (`A(x₀) = 0`) with image `y` in `ℙ²`. Using a
-     degree-2 version of `mem_basicOpen_iff_chartIsoSpec`, `B'(x₀) = 0` says the dehomogenized
-     `B'` lies in the prime of `y` on any chart, in particular on the chart of
-     `exists_chart_localModel` around `y`. Reading points through the arrow isomorphism of
-     `localModel_of_chart`, the fibre of `S 0 B C → ℙ²` over `y` is a single point by 2 and 3.
-     Finally `sToFstZero : S A B C ⟶ S 0 B C` is a closed immersion, hence injective, and
-     `sToFstZero ≫ sToA 0 B C = sToA A B C ≫ A.toZero`, so the fibre of `S A B C → A` over `a`
-     has at most one point. -/
-  sorry
+  _root_.exists_subsingleton_fibre_sToA A B C hM hB hC
 
 include hM hA hB hC hS in
 /-- `S` is integral: it is smooth, and connected because some fibre of `S → A` is a single
@@ -294,7 +263,7 @@ theorem isIntegral_S [IsAlgClosed K] : IsIntegral (S A B C) := by
     rw [finrank_sToA A B C hM hB hC]; norm_num
   have : Nonempty (S A B C) :=
     ⟨((sToA A B C).surjective (Classical.arbitrary A.scheme)).choose⟩
-  obtain ⟨a, ha⟩ := exists_subsingleton_fibre_sToA A B C hM hA hB hC
+  obtain ⟨a, ha⟩ := exists_subsingleton_fibre_sToA A B C hM hB hC
   have := connectedSpace_of_subsingleton_fibre (sToA A B C) a ha
   have := TauCeti.AlgebraicGeometry.Smooth.irreducibleSpace_of_connectedSpace
     (S A B C ↘ Spec (.of K))

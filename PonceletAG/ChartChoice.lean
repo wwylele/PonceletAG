@@ -113,15 +113,13 @@ theorem totalDegree_crossPoly_le : (crossPoly B hM c).totalDegree ≤ 2 := by
 
 end CrossPoly
 
-theorem exists_chartUnit' [NeZero (2 : K)] (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
-    ∃ (k : Fin (Module.finrank K M)) (a : Fin (Module.finrank K M) → K)
-      (l : Fin (Module.finrank K M)),
-      y ∈ (chartAwayι (X k) (isHomogeneous_X K k) (chartUnit B C hM (X k) a l)).opensRange := by
-  obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (by rw [Q0(K, M).iSup_basicOpen_coord]; trivial :
-      y ∈ ⨆ k, Proj.basicOpen Q0(K, M).grading (Q0(K, M).coord k))
-  let y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme := ⟨y, hk⟩
+/-- On a fixed chart `D₊(x k)`, every point has `a`, `l` with `chartUnit` nonzero there. -/
+theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (k : Fin (Module.finrank K M))
+    (y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme) :
+    ∃ (a : Fin (Module.finrank K M) → K) (l : Fin (Module.finrank K M)),
+      chartUnit B C hM (X k) a l ∉
+        ((Q0(K, M).chartIsoSpec (X k) (isHomogeneous_X K k)).hom y').asIdeal := by
   set P : PrimeSpectrum (Q0(K, M).chartRing (X k)) :=
     (Q0(K, M).chartIsoSpec (X k) (isHomogeneous_X K k)).hom y'
   set φ := algebraMap (Q0(K, M).chartRing (X k)) P.asIdeal.ResidueField
@@ -166,7 +164,7 @@ theorem exists_chartUnit' [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     have : (fun i ↦ v3 (e i)) = 0 := _root_.funext fun i ↦ h _
     rw [this]
     simp [QuadraticForm.eqn]
-  refine ⟨k, a3 ∘ e, e.symm l3, mem_chartAwayι_of k _ y' ?_⟩
+  refine ⟨a3 ∘ e, e.symm l3, ?_⟩
   change _ ∉ P.asIdeal
   rw [← Ideal.algebraMap_residueField_eq_zero]
   have hv (i) : φ (crossVec C hM (X k) (a3 ∘ e) i) = v3 (e i) := by
@@ -183,6 +181,18 @@ theorem exists_chartUnit' [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     exact congrArg (fun g ↦ aeval g B.eqn) (_root_.funext hv)
   rw [chartUnit, map_mul, hB', hv, Equiv.apply_symm_apply]
   exact mul_ne_zero ha3 hl3
+
+theorem exists_chartUnit' [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
+    ∃ (k : Fin (Module.finrank K M)) (a : Fin (Module.finrank K M) → K)
+      (l : Fin (Module.finrank K M)),
+      y ∈ (chartAwayι (X k) (isHomogeneous_X K k) (chartUnit B C hM (X k) a l)).opensRange := by
+  obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp
+    (by rw [Q0(K, M).iSup_basicOpen_coord]; trivial :
+      y ∈ ⨆ k, Proj.basicOpen Q0(K, M).grading (Q0(K, M).coord k))
+  let y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme := ⟨y, hk⟩
+  obtain ⟨a, l, h⟩ := exists_chartUnit_of_mem B C hM hB hC k y'
+  exact ⟨k, a, l, mem_chartAwayι_of k _ y' h⟩
 
 end ChoiceProof
 

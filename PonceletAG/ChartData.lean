@@ -112,21 +112,23 @@ include hq in
 /-- (Plumbing) If, over `D(g)`, all of `S 0 B C` lies in the chart `W p q`, and the chart ring
 `sChartRing` localized at `g` is `R[s]/(f)` over `R = (K[x]/(p - 1))_g`, then over `D(g)` the
 projection `S 0 B C → ℙ²` is `Spec R[s]/(f) → Spec R`. -/
-theorem localModel_of_chart
+theorem localModel_of_chart'
     (hcont : sToA 0 B C ⁻¹ᵁ (chartAwayι p hp g).opensRange ≤ sToProd 0 B C ⁻¹ᵁ W 0 B p q)
     (f : Polynomial (Localization.Away g))
     (e : Localization.Away (sChartMap 0 B C p q g) ≃+* AdjoinRoot f)
     (he : e.toRingHom.comp (Localization.awayMap (sChartMap 0 B C p q) g) =
       algebraMap (Localization.Away g) (AdjoinRoot f)) :
-    Nonempty (Arrow.mk (sToA 0 B C ∣_ (chartAwayι p hp g).opensRange) ≅
+    ∃ E : Arrow.mk (sToA 0 B C ∣_ (chartAwayι p hp g).opensRange) ≅
       Arrow.mk (Spec.map (CommRingCat.ofHom
-        (algebraMap (Localization.Away g) (AdjoinRoot f))))) := by
+        (algebraMap (Localization.Away g) (AdjoinRoot f)))),
+      E.hom.right ≫ chartAwayι p hp g = (chartAwayι p hp g).opensRange.ι := by
   let Rr := IsOpenImmersion.isoOfRangeEq (chartAwayι p hp g).opensRange.ι (chartAwayι p hp g)
     (by rw [Scheme.Opens.range_ι, Scheme.Hom.coe_opensRange])
   let L' := IsOpenImmersion.isoOfRangeEq (sToA 0 B C ⁻¹ᵁ (chartAwayι p hp g).opensRange).ι
     (sAwayι B C p hp q hq g) (by rw [Scheme.Opens.range_ι, range_sAwayι B C p hp q hq g hcont])
   let E := Scheme.Spec.mapIso e.toCommRingCatIso.op
-  refine ⟨Arrow.isoMk (L' ≪≫ E.symm) Rr ?_⟩
+  refine ⟨Arrow.isoMk (L' ≪≫ E.symm) Rr ?_, IsOpenImmersion.isoOfRangeEq_hom_fac _ _
+    (by rw [Scheme.Opens.range_ι, Scheme.Hom.coe_opensRange])⟩
   have hE : E.inv ≫ Spec.map (CommRingCat.ofHom (algebraMap (Localization.Away g) (AdjoinRoot f))) =
       Spec.map (CommRingCat.ofHom (R := Localization.Away g)
         (S := Localization.Away (sChartMap 0 B C p q g))
@@ -141,6 +143,21 @@ theorem localModel_of_chart
   simp only [Iso.trans_hom, Iso.symm_hom, Arrow.mk_hom, Category.assoc]
   rw [reassoc_of% hE, ← sAwayι_sToA B C p hp q hq g, IsOpenImmersion.isoOfRangeEq_hom_fac_assoc,
     IsOpenImmersion.isoOfRangeEq_hom_fac, morphismRestrict_ι]
+
+include hq in
+/-- (Plumbing) If, over `D(g)`, all of `S 0 B C` lies in the chart `W p q`, and the chart ring
+`sChartRing` localized at `g` is `R[s]/(f)` over `R = (K[x]/(p - 1))_g`, then over `D(g)` the
+projection `S 0 B C → ℙ²` is `Spec R[s]/(f) → Spec R`. -/
+theorem localModel_of_chart
+    (hcont : sToA 0 B C ⁻¹ᵁ (chartAwayι p hp g).opensRange ≤ sToProd 0 B C ⁻¹ᵁ W 0 B p q)
+    (f : Polynomial (Localization.Away g))
+    (e : Localization.Away (sChartMap 0 B C p q g) ≃+* AdjoinRoot f)
+    (he : e.toRingHom.comp (Localization.awayMap (sChartMap 0 B C p q) g) =
+      algebraMap (Localization.Away g) (AdjoinRoot f)) :
+    Nonempty (Arrow.mk (sToA 0 B C ∣_ (chartAwayι p hp g).opensRange) ≅
+      Arrow.mk (Spec.map (CommRingCat.ofHom
+        (algebraMap (Localization.Away g) (AdjoinRoot f))))) :=
+  ⟨(localModel_of_chart' B C p hp q hq g hcont f e he).choose⟩
 
 end LocalModelAssembly
 

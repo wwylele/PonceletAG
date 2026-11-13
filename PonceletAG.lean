@@ -1,5 +1,6 @@
 module
 
+public import PonceletAG.Branch
 public import PonceletAG.Chart
 public import PonceletAG.ChartChoice
 public import PonceletAG.ChartData
