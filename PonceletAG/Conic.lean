@@ -90,7 +90,7 @@ noncomputable def toPlaneRing : Q.grading →+*ᵍ
   __ := Ideal.quotientMap _ (rename (finCongr hM) : _ →ₐ[K] _).toRingHom
     (Ideal.map_le_iff_le_comap.mp (Q.map_ideal_eq hM).le)
   map_mem {i x} hx := by
-    obtain ⟨y, hy, rfl⟩ := hx
+    obtain ⟨y, hy, rfl⟩ := Q.mem_grading_iff.mp hx
     rw [HomogeneousIdeal.quotientGrading, TauCeti.GradedAlgebra.quotientPiece_def]
     exact ⟨rename (finCongr hM) y, (mem_homogeneousSubmodule _ _).mpr
       (((mem_homogeneousSubmodule _ _).mp hy).rename_isHomogeneous), rfl⟩
@@ -104,7 +104,7 @@ noncomputable def ofPlaneRing :
   map_mem {i x} hx := by
     rw [HomogeneousIdeal.quotientGrading, TauCeti.GradedAlgebra.quotientPiece_def] at hx
     obtain ⟨y, hy, rfl⟩ := hx
-    exact ⟨rename (finCongr hM).symm y, (mem_homogeneousSubmodule _ _).mpr
+    exact Q.mem_grading_iff.mpr ⟨rename (finCongr hM).symm y, (mem_homogeneousSubmodule _ _).mpr
       (((mem_homogeneousSubmodule _ _).mp hy).rename_isHomogeneous), rfl⟩
 
 @[simp]

@@ -51,6 +51,10 @@ theorem IsLocalization.Away.map_comap_eq_comap_map
     rw [Submonoid.map_powers]; infer_instance
   exact IsLocalization.map_comap_eq_comap_map (Submonoid.powers f) ρ ρf h J
 
+/-! The following are `map_sum`/`map_mul`/`map_add`/`map_zero` for `Localization.Away`, stated
+for a generic ring: at the call sites in `RingModel.lean` the ring is a heavy quotient
+(`chartRing`, `sChartRing`) and synthesizing `RingHomClass` there times out. -/
+
 theorem algebraMap_away_sum {R ι : Type*} [CommRing R] (g : R) (s : Finset ι) (f : ι → R) :
     algebraMap R (Localization.Away g) (∑ i ∈ s, f i) = ∑ i ∈ s, algebraMap R _ (f i) :=
   map_sum _ f s

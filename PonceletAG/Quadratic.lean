@@ -1,6 +1,7 @@
 module
 
 public import PonceletAG.Polynomial
+public import TauCeti.RingTheory.GradedAlgebra.Homogeneous.Quotient
 
 /-! # Conics as schemes
 
@@ -18,118 +19,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-
-open DirectSum in
-noncomputable def DirectSum.mapAlgHom {ι R A B : Type*} [DecidableEq ι] [AddMonoid ι]
-    [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
-    (𝒜 : ι → Submodule R A) (ℬ : ι → Submodule R B)
-    [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
-    (f : A →ₐ[R] B) (hf : ∀ i, ∀ x ∈ 𝒜 i, f x ∈ ℬ i) :
-    (⨁ i, 𝒜 i) →ₐ[R] ⨁ i, ℬ i :=
-  DirectSum.toAlgebra R _ (fun i ↦ (lof R ι (fun i ↦ ℬ i) i).comp
-      ((f.toLinearMap.comp (𝒜 i).subtype).codRestrict (ℬ i) fun x ↦ hf i x x.2))
-    (by
-      rw [DirectSum.one_def, ← lof_eq_of R]
-      exact congrArg (lof R ι (fun i ↦ ℬ i) 0) (Subtype.ext (map_one f)))
-    (by
-      intro i j a b
-      simp only [LinearMap.comp_apply, lof_eq_of, DirectSum.of_mul_of]
-      exact congrArg _ (Subtype.ext (map_mul f (a : A) (b : A))))
-
-set_option backward.isDefEq.respectTransparency false in
-open DirectSum in
-@[simp]
-theorem DirectSum.mapAlgHom_apply {ι R A B : Type*} [DecidableEq ι] [AddMonoid ι]
-    [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
-    (𝒜 : ι → Submodule R A) (ℬ : ι → Submodule R B)
-    [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
-    (f : A →ₐ[R] B) (hf : ∀ i, ∀ x ∈ 𝒜 i, f x ∈ ℬ i)
-    (x : ⨁ i, 𝒜 i) (i : ι) :
-    mapAlgHom 𝒜 ℬ f hf x i = f (x i) := by
-  induction x using DirectSum.induction_on with
-  | zero => simp
-  | of j y =>
-    rw [mapAlgHom, toAlgebra_apply, toSemiring_of]
-    by_cases h : j = i
-    · subst h
-      simp [lof_eq_of]
-    · simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, lof_eq_of]
-      rw [of_eq_of_ne _ _ _ (Ne.symm h), of_eq_of_ne _ _ _ (Ne.symm h)]
-      simp
-  | add x y hx hy => simp [hx, hy]
-
-open DirectSum in
-@[simp]
-theorem DirectSum.mapAlgHom_of {ι R A B : Type*} [DecidableEq ι] [AddMonoid ι]
-    [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
-    (𝒜 : ι → Submodule R A) (ℬ : ι → Submodule R B)
-    [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
-    (f : A →ₐ[R] B) (hf : ∀ i, ∀ x ∈ 𝒜 i, f x ∈ ℬ i) (i : ι) (x : 𝒜 i) :
-    mapAlgHom 𝒜 ℬ f hf (of _ i x) = of _ i ⟨f x, hf i x x.2⟩ := by
-  rw [mapAlgHom, toAlgebra_apply]
-  erw [toSemiring_of]
-  rfl
-
-open DirectSum in
-@[simp]
-theorem DirectSum.coeAlgHom_comp_mapAlgHom {ι R A B : Type*} [DecidableEq ι] [AddMonoid ι]
-    [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
-    (𝒜 : ι → Submodule R A) (ℬ : ι → Submodule R B)
-    [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
-    (f : A →ₐ[R] B) (hf : ∀ i, ∀ x ∈ 𝒜 i, f x ∈ ℬ i) :
-    (coeAlgHom ℬ).comp (mapAlgHom 𝒜 ℬ f hf) = f.comp (coeAlgHom 𝒜) := by
-  apply algHom_ext
-  intro i x
-  simp
-
-set_option backward.isDefEq.respectTransparency false in
-@[instance_reducible]
-noncomputable def GradedAlgebra.quotient {ι R A : Type*} [DecidableEq ι]
-    [AddMonoid ι] [CommRing R] [CommRing A] [Algebra R A] (𝒜 : ι → Submodule R A)
-    [GradedAlgebra 𝒜] (I : HomogeneousIdeal 𝒜) :
-    GradedAlgebra (fun i ↦ (𝒜 i).map (Ideal.Quotient.mkₐ R I.toIdeal).toLinearMap) := by
-  let : SetLike.GradedMonoid (fun i ↦ (𝒜 i).map (Ideal.Quotient.mkₐ R I.toIdeal).toLinearMap) := {
-    one_mem := by
-      rw [Submodule.mem_map]
-      use 1
-      simpa using SetLike.GradedOne.one_mem
-    mul_mem i j gi gj hi hj := by
-      rw [Submodule.mem_map] at ⊢ hi hj
-      obtain ⟨a, ha, rfl⟩ := hi
-      obtain ⟨b, hb, rfl⟩ := hj
-      refine ⟨a * b, SetLike.GradedMul.mul_mem ha hb, ?_⟩
-      simp_rw [AlgHom.toLinearMap_apply, ← map_mul]
-  }
-  refine GradedAlgebra.ofAlgHom _
-    (Ideal.Quotient.liftₐ I.toIdeal
-      ((DirectSum.mapAlgHom _ _ (Ideal.Quotient.mkₐ R I.toIdeal) ?_).comp
-        (DirectSum.decomposeAlgEquiv 𝒜).toAlgHom) ?_) ?_ ?_
-  · intro i x hx
-    rw [Submodule.mem_map]
-    use x
-    simpa using hx
-  · intro x hx
-    ext i
-    suffices (DirectSum.decompose 𝒜 x i).val ∈ I by simpa [Ideal.Quotient.eq_zero_iff_mem]
-    exact I.isHomogeneous i hx
-  · ext x
-    rcases Ideal.Quotient.mk_surjective x with ⟨x, rfl⟩
-    have := DFunLike.congr_fun (DirectSum.coeAlgHom_comp_mapAlgHom 𝒜
-      (fun i ↦ (𝒜 i).map (Ideal.Quotient.mkₐ R I.toIdeal).toLinearMap)
-      (Ideal.Quotient.mkₐ R I.toIdeal) fun _ _ hx ↦ Submodule.mem_map_of_mem hx)
-      (DirectSum.decompose 𝒜 x)
-    have h2 : DirectSum.coeAlgHom 𝒜 (DirectSum.decompose 𝒜 x) = x :=
-      DirectSum.Decomposition.left_inv x
-    simp only [AlgHom.comp_apply, h2] at this
-    simpa using this
-  · intro i ⟨x, hx⟩
-    rw [Submodule.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    ext j
-    by_cases! h : i = j
-    · subst h
-      simp [DirectSum.decompose_of_mem_same _ hy]
-    · simp [DirectSum.decompose_of_mem _ hy, DirectSum.of_eq_of_ne _ _ _ h.symm]
 
 /-- The zero quadratic form on `M` over `K`. Its scheme is the whole projective space `ℙ(M)`. -/
 notation "Q0(" K ", " M ")" => (0 : QuadraticForm K M)
@@ -182,15 +71,6 @@ theorem ideal_isHomogeneous :
 
 abbrev Ring := MvPolynomial (Fin (Module.finrank K M)) K ⧸ Q.ideal
 
-noncomputable def grading (d : ℕ) : Submodule K Q.Ring :=
-  (homogeneousSubmodule _ K d).map (Ideal.Quotient.mkₐ K Q.ideal).toLinearMap
-
-instance : SetLike.GradedMonoid Q.grading where
-  one_mem := ⟨1, isHomogeneous_one _ _, by simp⟩
-  mul_mem := by
-    rintro i j _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    exact ⟨a * b, ha.mul hb, by simp⟩
-
 noncomputable
 def homoIdeal : HomogeneousIdeal (homogeneousSubmodule (Fin (Module.finrank K M)) K) where
   __ := Q.ideal
@@ -199,8 +79,24 @@ def homoIdeal : HomogeneousIdeal (homogeneousSubmodule (Fin (Module.finrank K M)
 @[simp]
 theorem toIdeal_homoIdeal : Q.homoIdeal.toIdeal = Q.ideal := rfl
 
+/-- The grading of the coordinate ring `K[x]/(Q)`, induced from the grading by degree. -/
+noncomputable def grading (d : ℕ) : Submodule K Q.Ring :=
+  Q.homoIdeal.quotientGrading d
+
+theorem grading_def (d : ℕ) :
+    Q.grading d = (homogeneousSubmodule _ K d).map (Ideal.Quotient.mkₐ K Q.ideal).toLinearMap :=
+  TauCeti.GradedAlgebra.quotientPiece_def _ _ d
+
+theorem mem_grading_iff {d : ℕ} {x : Q.Ring} :
+    x ∈ Q.grading d ↔ ∃ a ∈ homogeneousSubmodule _ K d, Ideal.Quotient.mk Q.ideal a = x :=
+  TauCeti.GradedAlgebra.mem_quotientPiece_iff _ _
+
+theorem mk_mem_grading {d : ℕ} {a : MvPolynomial (Fin (Module.finrank K M)) K}
+    (ha : a.IsHomogeneous d) : Ideal.Quotient.mk Q.ideal a ∈ Q.grading d :=
+  Q.mem_grading_iff.mpr ⟨a, (mem_homogeneousSubmodule _ _).mpr ha, rfl⟩
+
 noncomputable instance : GradedAlgebra Q.grading :=
-  GradedAlgebra.quotient _ Q.homoIdeal
+  inferInstanceAs (GradedAlgebra Q.homoIdeal.quotientGrading)
 
 noncomputable abbrev scheme : Scheme :=
   Proj Q.grading
@@ -212,8 +108,7 @@ noncomputable abbrev toSpecK : Q.scheme ⟶ Spec ↧K :=
 /-- The coordinate `x k` is homogeneous of degree 1 in the coordinate ring of a conic. -/
 theorem X_mem_grading (k : Fin (Module.finrank K M)) :
     Ideal.Quotient.mk Q.ideal (X k) ∈ Q.grading 1 :=
-  Submodule.mem_map_of_mem (f := (Ideal.Quotient.mkₐ K Q.ideal).toLinearMap)
-    ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_X K k))
+  Q.mk_mem_grading (isHomogeneous_X K k)
 
 /-- The coordinate `x k` as an element of the coordinate ring. -/
 noncomputable abbrev coord (k : Fin (Module.finrank K M)) : Q.Ring := Ideal.Quotient.mk _ (X k)
@@ -224,8 +119,7 @@ theorem coord_mul_mem (k k' : Fin (Module.finrank K M)) :
 
 theorem lin_mem (p : MvPolynomial (Fin (Module.finrank K M)) K) (hp : p.IsHomogeneous 1) :
     (Ideal.Quotient.mk Q.ideal p) ∈ Q.grading 1 :=
-  Submodule.mem_map_of_mem (f := (Ideal.Quotient.mkₐ K Q.ideal).toLinearMap)
-    ((mem_homogeneousSubmodule _ _).mpr hp)
+  Q.mk_mem_grading hp
 
 /-- The coordinates generate the coordinate ring over its degree-0 part. -/
 theorem adjoin_coord : Algebra.adjoin (Q.grading 0) (Set.range Q.coord) = ⊤ := by
@@ -235,8 +129,7 @@ theorem adjoin_coord : Algebra.adjoin (Q.grading 0) (Set.range Q.coord) = ⊤ :=
   induction p using MvPolynomial.induction_on with
   | C a =>
     have : Ideal.Quotient.mk Q.ideal (MvPolynomial.C a) ∈ Q.grading 0 :=
-      Submodule.mem_map_of_mem (f := (Ideal.Quotient.mkₐ K Q.ideal).toLinearMap)
-        ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_C _ a))
+      Q.mk_mem_grading (isHomogeneous_C _ a)
     exact Subalgebra.algebraMap_mem _ (⟨_, this⟩ : Q.grading 0)
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | mul_X p k hp =>
@@ -254,8 +147,9 @@ theorem iSup_basicOpen_coord : ⨆ k, Proj.basicOpen Q.grading (Q.coord k) = ⊤
 /-- The degree-0 part of the coordinate ring is just `K`. -/
 theorem algebraMap_grading_zero_surjective :
     Function.Surjective (algebraMap K (Q.grading 0)) := by
-  rintro ⟨_, p, hp, rfl⟩
-  rw [SetLike.mem_coe, homogeneousSubmodule_zero, Submodule.mem_one] at hp
+  rintro ⟨_, hx⟩
+  obtain ⟨p, hp, rfl⟩ := Q.mem_grading_iff.mp hx
+  rw [homogeneousSubmodule_zero, Submodule.mem_one] at hp
   obtain ⟨r, rfl⟩ := hp
   exact ⟨r, Subtype.ext (Ideal.Quotient.mk_algebraMap ..).symm⟩
 
@@ -365,25 +259,18 @@ theorem ratioBy_mul_ratioBy
 noncomputable def ringFromZero : Q0(K, M).grading →+*ᵍ Q.grading where
   __ := Ideal.quotientMap _ (RingHom.id _) (by simp)
   map_mem {i x} hx := by
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    unfold grading at hx ⊢
-    simp only [Submodule.mem_map, mem_homogeneousSubmodule, AlgHom.toLinearMap_apply,
-      Ideal.Quotient.mkₐ_eq_mk] at hx
-    obtain ⟨y, hy, h⟩ := hx
-    simp only [Ideal.quotientMap_mk, RingHom.id_apply, Submodule.mem_map, mem_homogeneousSubmodule,
-      AlgHom.toLinearMap_apply, Ideal.Quotient.mkₐ_eq_mk]
-    refine ⟨y, hy, ?_⟩
-    rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem] at ⊢ h
-    exact mem_of_le_of_mem (by simp) h
+    obtain ⟨y, hy, rfl⟩ := Q0(K, M).mem_grading_iff.mp hx
+    exact Q.mem_grading_iff.mpr ⟨y, hy, rfl⟩
 
 theorem irrelevant_le_map_ringFromZero :
     HomogeneousIdeal.irrelevant Q.grading ≤
       (HomogeneousIdeal.irrelevant Q0(K, M).grading).map Q.ringFromZero := by
   rw [← toIdeal_le_toIdeal_iff, HomogeneousIdeal.toIdeal_map,
     HomogeneousIdeal.toIdeal_irrelevant_le]
-  rintro i hi _ ⟨y, hy, rfl⟩
+  intro i hi _ hx
+  obtain ⟨y, hy, rfl⟩ := Q.mem_grading_iff.mp hx
   exact Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem
-    Q0(K, M).grading hi ⟨y, hy, rfl⟩)
+    Q0(K, M).grading hi (Q0(K, M).mem_grading_iff.mpr ⟨y, hy, rfl⟩))
 
 /-- The inclusion of the conic `Q` into the projective space `Q0(K, M).scheme`. -/
 noncomputable def toZero : Q.scheme ⟶ Q0(K, M).scheme :=
@@ -459,11 +346,6 @@ theorem eqn_isHomogeneous : Q.eqn.IsHomogeneous 2 := by
   have hC := isHomogeneous_C (σ := Fin (Module.finrank K M)) (R := K)
   refine IsHomogeneous.sum _ _ _ fun i _ ↦ IsHomogeneous.sum _ _ _ fun j _ ↦ ?_
   simpa using ((hC _).mul (hX _)).mul (hX _)
-
-theorem mk_mem_grading {d : ℕ} {f : MvPolynomial (Fin (Module.finrank K M)) K}
-    (hf : f.IsHomogeneous d) : Ideal.Quotient.mk Q.ideal f ∈ Q.grading d :=
-  Submodule.mem_map_of_mem (f := (Ideal.Quotient.mkₐ K Q.ideal).toLinearMap)
-    ((mem_homogeneousSubmodule _ _).mpr hf)
 
 variable (p : MvPolynomial (Fin (Module.finrank K M)) K) (hp : p.IsHomogeneous 1)
 
@@ -568,7 +450,7 @@ noncomputable def awayEquivChartRing :
       ext1 x
       obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective Q.grading (Q.lin_mem p hp) x
       obtain ⟨f, hf', rfl⟩ : ∃ f, f.IsHomogeneous n ∧ Ideal.Quotient.mk Q.ideal f = a := by
-        obtain ⟨f, hf, rfl⟩ := ha
+        obtain ⟨f, hf, rfl⟩ := Q.mem_grading_iff.mp ha
         exact ⟨f, by simpa using (mem_homogeneousSubmodule _ _).mp hf, rfl⟩
       simp [RingHom.comp_apply, Q.toChartRing_mk p hp, fromChartRing_mk,
         Q.ofChartPoly_of_isHomogeneous p hp hf'] )
