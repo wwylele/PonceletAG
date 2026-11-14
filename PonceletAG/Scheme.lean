@@ -373,13 +373,6 @@ theorem sIdealSheaf_ideal_W (p : MvPolynomial (Fin (Module.finrank K M)) K)
   refine congrArg (Ideal.map _) (e₁.trans (e₂.symm.trans ?_))
   rw [Ideal.map_span, Set.image_singleton]
 
-/-- On each chart, `S` is the zero locus of the local equation. -/
-theorem mem_support_sIdealSheaf_iff (k l : Fin (Module.finrank K M)) {z : prodAB A B}
-    (hz : z ∈ V A B k l) :
-    z ∈ (sIdealSheaf A B C).support ↔ z ∈ (prodAB A B).zeroLocus {vEqn A B C k l} := by
-  rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨V A B k l, isAffineOpen_V A B k l⟩) hz,
-    sIdealSheaf_ideal_V, Scheme.zeroLocus_span]
-
 /-- The curve `S` as a closed subscheme of `A × B`. -/
 noncomputable abbrev S (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M) : Scheme :=
   (sIdealSheaf A B C).subscheme

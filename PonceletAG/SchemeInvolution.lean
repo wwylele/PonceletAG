@@ -164,34 +164,6 @@ theorem sectionInvolution_sectionInvolution (U : Y.Opens) (h : f.IsFreeRankTwoOv
   ext x
   exact Algebra.quadInvolution_quadInvolution h.2.2 x
 
-/-- If `f ∣_ U` is `Spec T → Spec R` with `T` free of rank 2 over `R`, then `f` is free of rank 2
-over `U`. -/
-theorem isFreeRankTwoOver_of_arrowIso {U : Y.Opens} {R T : Type u} [CommRing R] [CommRing T]
-    [Algebra R T] [Module.Free R T] [Module.Finite R T] (h2 : Module.finrank R T = 2)
-    (e : Arrow.mk (f ∣_ U) ≅ Arrow.mk (Spec.map (CommRingCat.ofHom (algebraMap R T)))) :
-    f.IsFreeRankTwoOver U := by
-  let eL : (f ⁻¹ᵁ U).toScheme ≅ Spec (.of T) := Arrow.leftFunc.mapIso e
-  let eR : U.toScheme ≅ Spec (.of R) := Arrow.rightFunc.mapIso e
-  have w : eL.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R T)) = f ∣_ U ≫ eR.hom := by
-    have h := Arrow.w e.hom
-    simp only [Arrow.mk_hom] at h
-    exact h
-  let i₁ : CommRingCat.of R ≅ Γ(Y, U) :=
-    (Scheme.ΓSpecIso _).symm ≪≫ Scheme.Γ.mapIso eR.op ≪≫ U.topIso
-  let i₂ : CommRingCat.of T ≅ Γ(X, f ⁻¹ᵁ U) :=
-    (Scheme.ΓSpecIso _).symm ≪≫ Scheme.Γ.mapIso eL.op ≪≫ (f ⁻¹ᵁ U).topIso
-  have hc : CommRingCat.ofHom (algebraMap R T) ≫ i₂.hom = i₁.hom ≫ f.app U := by
-    have hw := congrArg Scheme.Hom.appTop w
-    rw [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, ← resLE_eq_morphismRestrict,
-      resLE_appTop, ← Scheme.Hom.app_eq_appLE] at hw
-    change CommRingCat.ofHom (algebraMap R T) ≫ (Scheme.ΓSpecIso _).inv ≫ eL.hom.appTop ≫
-        (f ⁻¹ᵁ U).topIso.hom = ((Scheme.ΓSpecIso _).inv ≫ eR.hom.appTop ≫ U.topIso.hom) ≫ f.app U
-    rw [Scheme.ΓSpecIso_inv_naturality_assoc, reassoc_of% hw, Iso.inv_hom_id, Category.comp_id]
-    simp only [Category.assoc]
-  let _ := f.algebraApp U
-  exact Algebra.free_finite_finrank_of_equiv_equiv i₁.commRingCatIsoToRingEquiv
-    i₂.commRingCatIsoToRingEquiv (RingHom.ext fun x ↦ congr($hc.symm x)) h2
-
 section Glue
 
 variable [IsAffineHom f]

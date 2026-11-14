@@ -6,10 +6,9 @@ public import Mathlib
 
 For a commutative `R`-algebra `T` that is free of rank 2, `x ↦ Tr(x) - x` is an `R`-algebra
 involution of `T` (`Algebra.quadInvolution`). Under left multiplication `T → Mat₂(R)` it is the
-adjugate, which is multiplicative and involutive on `2 × 2` matrices.
-
-For `T = R[s]/(f)` with `f` monic of degree 2, it swaps the two roots:
-`s ↦ -f.coeff 1 - s` (`AdjoinRoot.quadInvolution_root`). -/
+adjugate, which is multiplicative and involutive on `2 × 2` matrices. It commutes with
+localization (`Algebra.quadInvolution_localization`), and is not the identity when `2` is
+invertible (`Algebra.quadInvolution_ne_id`). -/
 
 @[expose] public section
 
@@ -115,43 +114,7 @@ theorem quadInvolution_ne_id (h2 : IsUnit (2 : R)) : quadInvolution h ≠ AlgHom
   rw [hspan, finrank_top, h, Set.toFinset_singleton, Finset.card_singleton] at this
   omega
 
-/-- The standard involution commutes with algebra isomorphisms. -/
-theorem quadInvolution_algEquiv {T' : Type*} [CommRing T'] [Algebra R T'] [Module.Free R T']
-    [Module.Finite R T'] (h' : Module.finrank R T' = 2) (e : T ≃ₐ[R] T') (x : T) :
-    quadInvolution h' (e x) = e (quadInvolution h x) := by
-  rw [quadInvolution_apply, quadInvolution_apply, trace_eq_of_algEquiv, map_sub, e.commutes]
-
 end Algebra
-
-section Transport
-
-/-- Freeness transports along compatible ring isomorphisms. -/
-theorem Module.Free.of_equiv_equiv {A₁ B₁ A₂ B₂ : Type*} [CommRing A₁] [CommRing B₁]
-    [CommRing A₂] [CommRing B₂] [Algebra A₁ B₁] [Algebra A₂ B₂] (e₁ : A₁ ≃+* A₂)
-    (e₂ : B₁ ≃+* B₂)
-    (he : RingHom.comp (algebraMap A₂ B₂) ↑e₁ = RingHom.comp ↑e₂ (algebraMap A₁ B₁))
-    [Module.Free A₁ B₁] : Module.Free A₂ B₂ := by
-  let := ((algebraMap A₁ B₁).comp e₁.symm.toRingHom).toAlgebra
-  let b := (Module.Free.chooseBasis A₁ B₁).mapCoeffs e₁ (fun c x ↦ by
-    simp [Algebra.smul_def, RingHom.algebraMap_toAlgebra])
-  have : Module.Free A₂ B₁ := .of_basis b
-  let e : B₁ ≃ₐ[A₂] B₂ :=
-    { e₂ with
-      commutes' := fun r ↦ by
-        simpa [RingHom.algebraMap_toAlgebra] using congr($he.symm (e₁.symm r)) }
-  exact .of_equiv e.toLinearEquiv
-
-/-- Being free of rank 2 transports along compatible ring isomorphisms. -/
-theorem Algebra.free_finite_finrank_of_equiv_equiv {A₁ B₁ A₂ B₂ : Type*} [CommRing A₁]
-    [CommRing B₁] [CommRing A₂] [CommRing B₂] [Algebra A₁ B₁] [Algebra A₂ B₂] (e₁ : A₁ ≃+* A₂)
-    (e₂ : B₁ ≃+* B₂)
-    (he : RingHom.comp (algebraMap A₂ B₂) ↑e₁ = RingHom.comp ↑e₂ (algebraMap A₁ B₁))
-    [Module.Free A₁ B₁] [Module.Finite A₁ B₁] (h : Module.finrank A₁ B₁ = 2) :
-    Module.Free A₂ B₂ ∧ Module.Finite A₂ B₂ ∧ Module.finrank A₂ B₂ = 2 :=
-  ⟨.of_equiv_equiv e₁ e₂ he, .of_equiv_equiv e₁ e₂ he,
-    (Algebra.finrank_eq_of_equiv_equiv e₁ e₂ he).symm.trans h⟩
-
-end Transport
 
 section Localization
 
@@ -181,96 +144,3 @@ theorem Algebra.quadInvolution_localization (a : S) :
     ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply R S Sₘ]
 
 end Localization
-
-namespace AdjoinRoot
-
-variable {R : Type*} [CommRing R]
-
-theorem eq_X_sq_add (f : R[X]) (hf : f.Monic) (h2 : f.natDegree = 2) :
-    f = X ^ 2 + C (f.coeff 1) * X + C (f.coeff 0) := by
-  ext n
-  rcases n with _ | _ | _ | n
-  · simp
-  · simp
-  · have : f.coeff 2 = 1 := h2 ▸ hf.coeff_natDegree
-    simp [this]
-  · rw [coeff_eq_zero_of_natDegree_lt (by omega)]
-    simp
-
-variable [Nontrivial R] {f : R[X]}
-
-omit [Nontrivial R] in
-theorem free_of_monic (hf : f.Monic) : Module.Free R (AdjoinRoot f) :=
-  .of_basis (powerBasis' hf).basis
-
-omit [Nontrivial R] in
-theorem finite_of_monic (hf : f.Monic) : Module.Finite R (AdjoinRoot f) :=
-  .of_basis (powerBasis' hf).basis
-
-theorem finrank_of_monic (hf : f.Monic) :
-    haveI := free_of_monic hf
-    Module.finrank R (AdjoinRoot f) = f.natDegree := by
-  have := free_of_monic hf
-  rw [Module.finrank_eq_card_basis (powerBasis' hf).basis, Fintype.card_fin, powerBasis'_dim]
-
-/-- For `f` monic of degree 2, the trace of the root is `-f.coeff 1`. -/
-theorem trace_root [Module.Free R (AdjoinRoot f)] [Module.Finite R (AdjoinRoot f)]
-    (hf : f.Monic) (h2 : f.natDegree = 2) (h : Module.finrank R (AdjoinRoot f) = 2) :
-    Algebra.trace R (AdjoinRoot f) (root f) = -f.coeff 1 := by
-  obtain ⟨n, hn⟩ := Algebra.exists_mul_self_sub_trace_mul h (root f)
-  have hroot : root f ^ 2 + algebraMap R _ (f.coeff 1) * root f + algebraMap R _ (f.coeff 0) =
-      0 := by
-    have key : ∀ p : R[X], p = X ^ 2 + C (f.coeff 1) * X + C (f.coeff 0) →
-        p.eval₂ (of f) (root f) =
-          root f ^ 2 + algebraMap R _ (f.coeff 1) * root f + algebraMap R _ (f.coeff 0) := by
-      rintro p rfl
-      simp [algebraMap_eq]
-    exact (key f (eq_X_sq_add f hf h2)).symm.trans (eval₂_root f)
-  set t := Algebra.trace R (AdjoinRoot f) (root f)
-  have hmk : mk f (C (t + f.coeff 1) * X + C (f.coeff 0 - n)) = 0 := by
-    simp only [map_add, map_mul, mk_C, mk_X, map_sub, ← algebraMap_eq]
-    linear_combination hroot - hn
-  rw [mk_eq_zero] at hmk
-  have hdeg : degree (C (t + f.coeff 1) * X + C (f.coeff 0 - n)) < degree f := by
-    rw [degree_eq_natDegree hf.ne_zero, h2]
-    refine (degree_add_le _ _).trans_lt (max_lt ?_ ?_)
-    · exact (degree_C_mul_X_le _).trans_lt (by norm_num)
-    · exact degree_C_le.trans_lt (by norm_num)
-  have hz : C (t + f.coeff 1) * X + C (f.coeff 0 - n) = 0 := by
-    rw [← (modByMonic_eq_self_iff hf).mpr hdeg]
-    exact (modByMonic_eq_zero_iff_dvd hf).mpr hmk
-  have := congrArg (coeff · 1) hz
-  simp only [coeff_add, coeff_C_mul_X, coeff_C, coeff_zero, ↓reduceIte, one_ne_zero, add_zero]
-    at this
-  linear_combination this
-
-/-- For `f` monic of degree 2, the standard involution sends the root to the other root. -/
-theorem quadInvolution_root [Module.Free R (AdjoinRoot f)] [Module.Finite R (AdjoinRoot f)]
-    (hf : f.Monic) (h2 : f.natDegree = 2) (h : Module.finrank R (AdjoinRoot f) = 2) :
-    Algebra.quadInvolution h (root f) = -algebraMap R _ (f.coeff 1) - root f := by
-  rw [Algebra.quadInvolution_apply, trace_root hf h2 h, map_neg]
-
-/-- If `2 ≠ 0`, the standard involution of `R[s]/(f)` moves the root. -/
-theorem quadInvolution_root_ne [Module.Free R (AdjoinRoot f)] [Module.Finite R (AdjoinRoot f)]
-    (hf : f.Monic) (h2 : f.natDegree = 2) (h : Module.finrank R (AdjoinRoot f) = 2)
-    (htwo : (2 : R) ≠ 0) : Algebra.quadInvolution h (root f) ≠ root f := by
-  intro heq
-  rw [quadInvolution_root hf h2 h] at heq
-  have hmk : mk f (C (-f.coeff 1) - C 2 * X) = 0 := by
-    simp only [map_sub, map_mul, mk_C, mk_X, map_neg, ← algebraMap_eq, map_ofNat]
-    linear_combination heq
-  rw [mk_eq_zero] at hmk
-  have hdeg : degree (C (-f.coeff 1) - C 2 * X) < degree f := by
-    rw [degree_eq_natDegree hf.ne_zero, h2]
-    refine (degree_sub_le _ _).trans_lt (max_lt ?_ ?_)
-    · exact degree_C_le.trans_lt (by norm_num)
-    · exact (degree_C_mul_X_le _).trans_lt (by norm_num)
-  have hz : C (-f.coeff 1) - C 2 * X = 0 := by
-    rw [← (modByMonic_eq_self_iff hf).mpr hdeg]
-    exact (modByMonic_eq_zero_iff_dvd hf).mpr hmk
-  have := congrArg (coeff · 1) hz
-  simp only [coeff_sub, coeff_C_mul_X, coeff_C, coeff_zero, one_ne_zero, ↓reduceIte, zero_sub,
-    neg_eq_zero] at this
-  exact htwo this
-
-end AdjoinRoot

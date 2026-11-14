@@ -4,9 +4,14 @@ public import PonceletAG.Discriminant
 
 /-! # Local charts of `S → A` for a general conic `A`
 
-The versions of `chartAwayι`, `sAwayι` and `localModel_of_chart'` for an arbitrary conic `A`
-in place of `ℙ²`: the basic open `D(g)` of the chart `D₊(p)` of `A`, the corresponding open of
-`S A B C`, and the reduction of a local model of `S → A` to a ring isomorphism. -/
+* The versions of `chartAwayι` and `sAwayι` for an arbitrary conic `A` in place of `ℙ²`: the basic
+  open `D(g)` of the chart `D₊(p)` of `A` and the corresponding open of `S A B C`
+  (`chartAwayιA`, `sAwayιA`, `range_sAwayιA`), with the containment `sToA_preimage_le_W_A` and a
+  choice of such charts around every point (`exists_mem_chartAwayιA`).
+* The chart rings of `ℙ²` and `S 0 B C` map onto those of `A` and `S A B C` (`chartQuot`,
+  `sChartQuot`), so the local model `R[s]/(f)` of `S 0 B C` descends: on the chart of `S A B C`,
+  `sqrtDualA` is a square root of `-w² D` for a unit `w` (`exists_sq_eq_dualPoly_A`), and it
+  generates the chart ring over that of `A` (`exists_eq_add_mul_sqrtDualA`). -/
 
 @[expose] public section
 
@@ -107,43 +112,6 @@ theorem range_sAwayιA
     refine ⟨w', ?_⟩
     rw [sAwayιA, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hw', Scheme.hom_inv_apply]
     rfl
-
-include hq in
-/-- (Plumbing) If, over `D(g)`, all of `S A B C` lies in the chart `W p q`, and the chart ring
-`sChartRing` localized at `g` is `R[s]/(f)` over `R = (K[x]/(p - 1))_g`, then over `D(g)` the
-projection `S A B C → ℙ²` is `Spec R[s]/(f) → Spec R`. -/
-theorem localModel_of_chartA
-    (hcont : sToA A B C ⁻¹ᵁ (chartAwayιA A p hp g).opensRange ≤ sToProd A B C ⁻¹ᵁ W A B p q)
-    (f : Polynomial (Localization.Away g))
-    (e : Localization.Away (sChartMap A B C p q g) ≃+* AdjoinRoot f)
-    (he : e.toRingHom.comp (Localization.awayMap (sChartMap A B C p q) g) =
-      algebraMap (Localization.Away g) (AdjoinRoot f)) :
-    ∃ E : Arrow.mk (sToA A B C ∣_ (chartAwayιA A p hp g).opensRange) ≅
-      Arrow.mk (Spec.map (CommRingCat.ofHom
-        (algebraMap (Localization.Away g) (AdjoinRoot f)))),
-      E.hom.right ≫ chartAwayιA A p hp g = (chartAwayιA A p hp g).opensRange.ι := by
-  let Rr := IsOpenImmersion.isoOfRangeEq (chartAwayιA A p hp g).opensRange.ι (chartAwayιA A p hp g)
-    (by rw [Scheme.Opens.range_ι, Scheme.Hom.coe_opensRange])
-  let L' := IsOpenImmersion.isoOfRangeEq (sToA A B C ⁻¹ᵁ (chartAwayιA A p hp g).opensRange).ι
-    (sAwayιA A B C p hp q hq g)
-    (by rw [Scheme.Opens.range_ι, range_sAwayιA A B C p hp q hq g hcont])
-  let E := Scheme.Spec.mapIso e.toCommRingCatIso.op
-  refine ⟨Arrow.isoMk (L' ≪≫ E.symm) Rr ?_, IsOpenImmersion.isoOfRangeEq_hom_fac _ _
-    (by rw [Scheme.Opens.range_ι, Scheme.Hom.coe_opensRange])⟩
-  have hE : E.inv ≫ Spec.map (CommRingCat.ofHom (algebraMap (Localization.Away g) (AdjoinRoot f))) =
-      Spec.map (CommRingCat.ofHom (R := Localization.Away g)
-        (S := Localization.Away (sChartMap A B C p q g))
-        (Localization.awayMap (sChartMap A B C p q) g)) := by
-    rw [Iso.inv_comp_eq, ← he]
-    exact Spec.map_comp (CommRingCat.ofHom (R := Localization.Away g)
-      (S := Localization.Away (sChartMap A B C p q g))
-        (Localization.awayMap (sChartMap A B C p q) g))
-      (CommRingCat.ofHom (R := Localization.Away (sChartMap A B C p q g)) (S := AdjoinRoot f)
-        e.toRingHom)
-  rw [← cancel_mono (chartAwayιA A p hp g)]
-  simp only [Iso.trans_hom, Iso.symm_hom, Arrow.mk_hom, Category.assoc]
-  rw [reassoc_of% hE, ← sAwayιA_sToA A B C p hp q hq g, IsOpenImmersion.isoOfRangeEq_hom_fac_assoc,
-    IsOpenImmersion.isoOfRangeEq_hom_fac, morphismRestrict_ι]
 
 end LocalModelAssemblyA
 
@@ -277,28 +245,6 @@ section SquareRoot
 variable (hM : Module.finrank K M = 3) (p : MvPolynomial (Fin (Module.finrank K M)) K)
   (a : Fin (Module.finrank K M) → K) (l : Fin (Module.finrank K M))
 
-/-- In `R[s]/(f)` for a monic quadratic `f = s² + b s + c`, `(2 s + b)² = b² - 4 c`. -/
-theorem AdjoinRoot.two_mul_root_add_sq {R : Type*} [CommRing R] {f : Polynomial R}
-    (hf : f.Monic) (hdeg : f.natDegree = 2) :
-    (2 * AdjoinRoot.root f + algebraMap R _ (f.coeff 1)) ^ 2 =
-      algebraMap R _ (f.coeff 1 ^ 2 - 4 * f.coeff 0) := by
-  have hf' : f = Polynomial.X ^ 2 + Polynomial.C (f.coeff 1) * Polynomial.X +
-      Polynomial.C (f.coeff 0) := by
-    have := Polynomial.as_sum_range' f 3 (by omega)
-    rw [this]
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    rw [show f.coeff 2 = 1 by rw [← hdeg]; exact hf.coeff_natDegree]
-    simp [Polynomial.C_mul_X_pow_eq_monomial.symm]
-    ring
-  have hρ : AdjoinRoot.root f ^ 2 + algebraMap R _ (f.coeff 1) * AdjoinRoot.root f +
-      algebraMap R _ (f.coeff 0) = 0 := by
-    have : Polynomial.aeval (AdjoinRoot.root f) (Polynomial.X ^ 2 +
-        Polynomial.C (f.coeff 1) * Polynomial.X + Polynomial.C (f.coeff 0)) = 0 := by
-      rw [← hf', AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
-    simpa [Polynomial.aeval_def, Polynomial.eval₂_add] using this
-  rw [map_sub, map_mul, map_pow, map_ofNat (algebraMap R (AdjoinRoot f)) 4]
-  linear_combination 4 * hρ
-
 /-- Transport of `y₀² = κ₀(d)` with `d + w² D = 0` along a commutative square of rings. -/
 theorem sq_add_eq_zero_of_comm {R₀ S₀ R S : Type*} [CommRing R₀] [CommRing S₀] [CommRing R]
     [CommRing S] (κ₀ : R₀ →+* S₀) (κ : R →+* S) (σ : R₀ →+* R) (ρ : S₀ →+* S)
@@ -311,38 +257,6 @@ theorem sq_add_eq_zero_of_comm {R₀ S₀ R S : Type*} [CommRing R₀] [CommRing
     rw [← map_pow, hy₀, ← RingHom.comp_apply, hcomm, RingHom.comp_apply]
   rw [← hD, map_mul, map_pow, h3]
   linear_combination h
-
-/-- Every element of `R[s]/(f)`, for `f` monic of degree two, is `c₀ + c₁ s`. -/
-theorem AdjoinRoot.exists_eq_add_mul_root {R : Type*} [CommRing R] {f : Polynomial R}
-    (hf : f.Monic) (hdeg : f.natDegree = 2) (z : AdjoinRoot f) :
-    ∃ c₀ c₁ : R, z = algebraMap R _ c₀ + algebraMap R _ c₁ * AdjoinRoot.root f := by
-  obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
-  have hdeg' : (g %ₘ f).natDegree ≤ 1 := by
-    have := Polynomial.natDegree_modByMonic_lt g hf
-      (fun h1 ↦ by rw [h1, Polynomial.natDegree_one] at hdeg; omega)
-    omega
-  have hg := Polynomial.eq_X_add_C_of_natDegree_le_one hdeg'
-  refine ⟨(g %ₘ f).coeff 0, (g %ₘ f).coeff 1, ?_⟩
-  have hmod : AdjoinRoot.mk f g = AdjoinRoot.mk f (g %ₘ f) := by
-    rw [AdjoinRoot.mk_eq_mk]
-    exact ⟨g /ₘ f, by rw [Polynomial.modByMonic_eq_sub_mul_div g f]; ring⟩
-  rw [hmod]
-  conv_lhs => rw [hg]
-  simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X, ← AdjoinRoot.algebraMap_eq]
-  ring
-
-/-- Generation by one element is transported along a commutative square with surjective top. -/
-theorem exists_eq_add_mul_of_comm {R₀ S₀ R S : Type*} [CommRing R₀] [CommRing S₀] [CommRing R]
-    [CommRing S] (κ₀ : R₀ →+* S₀) (κ : R →+* S) (σ : R₀ →+* R) (ρ : S₀ →+* S)
-    (hcomm : ρ.comp κ₀ = κ.comp σ) (hρ : Function.Surjective ρ) (y₀ : S₀)
-    (hgen : ∀ z : S₀, ∃ c₀ c₁ : R₀, z = κ₀ c₀ + κ₀ c₁ * y₀) (z : S) :
-    ∃ r₀ r₁ : R, z = κ r₀ + κ r₁ * ρ y₀ := by
-  obtain ⟨z₀, rfl⟩ := hρ z
-  obtain ⟨c₀, c₁, rfl⟩ := hgen z₀
-  refine ⟨σ c₀, σ c₁, ?_⟩
-  rw [RingHom.map_add, RingHom.map_mul, ← RingHom.comp_apply ρ κ₀, ← RingHom.comp_apply ρ κ₀,
-    hcomm]
-  rfl
 
 /-- Localizing a surjective ring map away from an element gives a surjective map. -/
 theorem surjective_of_algebraMap {R R' S S' : Type*} [CommRing R] [CommRing R'] [CommRing S]

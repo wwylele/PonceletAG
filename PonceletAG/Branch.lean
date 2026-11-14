@@ -136,6 +136,47 @@ theorem dotProduct_cross_line {T : Type*} [CommRing T] (Z a c : Fin 3 → T) (l 
 
 /-! ### One prime over a branch point -/
 
+/-- In `R[s]/(f)` for a monic quadratic `f = s² + b s + c`, `(2 s + b)² = b² - 4 c`. -/
+theorem AdjoinRoot.two_mul_root_add_sq {R : Type*} [CommRing R] {f : Polynomial R}
+    (hf : f.Monic) (hdeg : f.natDegree = 2) :
+    (2 * AdjoinRoot.root f + algebraMap R _ (f.coeff 1)) ^ 2 =
+      algebraMap R _ (f.coeff 1 ^ 2 - 4 * f.coeff 0) := by
+  have hf' : f = Polynomial.X ^ 2 + Polynomial.C (f.coeff 1) * Polynomial.X +
+      Polynomial.C (f.coeff 0) := by
+    have := Polynomial.as_sum_range' f 3 (by omega)
+    rw [this]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+    rw [show f.coeff 2 = 1 by rw [← hdeg]; exact hf.coeff_natDegree]
+    simp [Polynomial.C_mul_X_pow_eq_monomial.symm]
+    ring
+  have hρ : AdjoinRoot.root f ^ 2 + algebraMap R _ (f.coeff 1) * AdjoinRoot.root f +
+      algebraMap R _ (f.coeff 0) = 0 := by
+    have : Polynomial.aeval (AdjoinRoot.root f) (Polynomial.X ^ 2 +
+        Polynomial.C (f.coeff 1) * Polynomial.X + Polynomial.C (f.coeff 0)) = 0 := by
+      rw [← hf', AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
+    simpa [Polynomial.aeval_def, Polynomial.eval₂_add] using this
+  rw [map_sub, map_mul, map_pow, map_ofNat (algebraMap R (AdjoinRoot f)) 4]
+  linear_combination 4 * hρ
+
+/-- Every element of `R[s]/(f)`, for `f` monic of degree two, is `c₀ + c₁ s`. -/
+theorem AdjoinRoot.exists_eq_add_mul_root {R : Type*} [CommRing R] {f : Polynomial R}
+    (hf : f.Monic) (hdeg : f.natDegree = 2) (z : AdjoinRoot f) :
+    ∃ c₀ c₁ : R, z = algebraMap R _ c₀ + algebraMap R _ c₁ * AdjoinRoot.root f := by
+  obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
+  have hdeg' : (g %ₘ f).natDegree ≤ 1 := by
+    have := Polynomial.natDegree_modByMonic_lt g hf
+      (fun h1 ↦ by rw [h1, Polynomial.natDegree_one] at hdeg; omega)
+    omega
+  have hg := Polynomial.eq_X_add_C_of_natDegree_le_one hdeg'
+  refine ⟨(g %ₘ f).coeff 0, (g %ₘ f).coeff 1, ?_⟩
+  have hmod : AdjoinRoot.mk f g = AdjoinRoot.mk f (g %ₘ f) := by
+    rw [AdjoinRoot.mk_eq_mk]
+    exact ⟨g /ₘ f, by rw [Polynomial.modByMonic_eq_sub_mul_div g f]; ring⟩
+  rw [hmod]
+  conv_lhs => rw [hg]
+  simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X, ← AdjoinRoot.algebraMap_eq]
+  ring
+
 /-- If the discriminant of a monic quadratic `f` over `R` (with `2` invertible) lies in a prime
 `𝔭`, then `R[s]/(f)` has a single prime over `𝔭`. -/
 theorem AdjoinRoot.eq_of_comap_eq_of_disc_mem {R : Type*} [CommRing R] (h2 : IsUnit (2 : R))
@@ -143,56 +184,24 @@ theorem AdjoinRoot.eq_of_comap_eq_of_disc_mem {R : Type*} [CommRing R] (h2 : IsU
     (hdisc : f.coeff 1 ^ 2 - 4 * f.coeff 0 ∈ 𝔭) (Q₁ Q₂ : Ideal (AdjoinRoot f)) [Q₁.IsPrime]
     [Q₂.IsPrime] (h₁ : Q₁.comap (algebraMap R _) = 𝔭) (h₂ : Q₂.comap (algebraMap R _) = 𝔭) :
     Q₁ = Q₂ := by
-  set b := f.coeff 1
-  set c := f.coeff 0
-  set h := (h2.unit⁻¹ : Rˣ)
-  set ρ := AdjoinRoot.root f
-  have hf' : f = Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X + Polynomial.C c := by
-    have := Polynomial.as_sum_range' f 3 (by omega)
-    rw [this]
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    rw [show f.coeff 2 = 1 by rw [← hdeg]; exact hf.coeff_natDegree]
-    simp [b, c, Polynomial.C_mul_X_pow_eq_monomial.symm]
-    ring
-  have hρ : ρ ^ 2 + algebraMap R _ b * ρ + algebraMap R _ c = 0 := by
-    have : Polynomial.aeval ρ
-        (Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X + Polynomial.C c) = 0 := by
-      rw [← hf', AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
-    simpa [Polynomial.aeval_def, Polynomial.eval₂_add] using this
-  -- `t = ρ + b / 2` has `t² = disc / 4`.
-  set t := ρ + algebraMap R _ (h * b)
-  have hhb : (2 : R) * h = 1 := h2.mul_val_inv
-  have ht : t ^ 2 = algebraMap R _ (h * h * (b ^ 2 - 4 * c)) := by
-    have e : t ^ 2 = (ρ ^ 2 + algebraMap R _ b * ρ + algebraMap R _ c) +
-        algebraMap R _ (h * h * (b ^ 2 - 4 * c)) +
-        algebraMap R _ (2 * h - 1) * (ρ * algebraMap R _ b) +
-        algebraMap R _ (c * (2 * h - 1) * (2 * h + 1)) := by
-      simp only [t, map_mul, map_sub, map_add, map_ofNat, map_one, map_pow]; ring
-    rw [e, hρ, hhb]; simp
-  have hmem (Q : Ideal (AdjoinRoot f)) [Q.IsPrime] (hQ : Q.comap (algebraMap R _) = 𝔭) : t ∈ Q :=
-    Ideal.IsPrime.mem_of_pow_mem ‹_› 2 (by
-      rw [ht, ← Ideal.mem_comap, hQ]; exact 𝔭.mul_mem_left _ hdisc)
-  -- Every element is `r₀ + r₁ t`.
-  have hrep (z : AdjoinRoot f) : ∃ r₀ r₁ : R, z = algebraMap R _ r₀ + algebraMap R _ r₁ * t := by
-    obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
-    have hdeg' : (g %ₘ f).natDegree ≤ 1 := by
-      have := Polynomial.natDegree_modByMonic_lt g hf
-        (fun h1 ↦ by rw [h1, Polynomial.natDegree_one] at hdeg; omega)
-      omega
-    have hg := Polynomial.eq_X_add_C_of_natDegree_le_one hdeg'
-    refine ⟨(g %ₘ f).coeff 0 - (g %ₘ f).coeff 1 * (h * b), (g %ₘ f).coeff 1, ?_⟩
-    have hmod : AdjoinRoot.mk f g = AdjoinRoot.mk f (g %ₘ f) := by
-      rw [AdjoinRoot.mk_eq_mk]
-      exact ⟨g /ₘ f, by rw [Polynomial.modByMonic_eq_sub_mul_div g f]; ring⟩
-    rw [hmod]
-    conv_lhs => rw [hg]
-    simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X, t, ρ]
-    simp only [map_sub, map_mul, ← AdjoinRoot.algebraMap_eq]
-    ring
+  -- `u = 2 s + b` has `u² = disc`, so it lies in every prime over `𝔭`.
+  set u := 2 * AdjoinRoot.root f + algebraMap R _ (f.coeff 1)
+  have hu := AdjoinRoot.two_mul_root_add_sq hf hdeg
+  have hmem (Q : Ideal (AdjoinRoot f)) [Q.IsPrime] (hQ : Q.comap (algebraMap R _) = 𝔭) : u ∈ Q :=
+    Ideal.IsPrime.mem_of_pow_mem ‹_› 2 (by rw [hu, ← Ideal.mem_comap, hQ]; exact hdisc)
+  -- Every element is `r₀ + r₁ u`.
+  have hrep (z : AdjoinRoot f) : ∃ r₀ r₁ : R, z = algebraMap R _ r₀ + algebraMap R _ r₁ * u := by
+    obtain ⟨c₀, c₁, rfl⟩ := AdjoinRoot.exists_eq_add_mul_root hf hdeg z
+    set h := (h2.unit⁻¹ : Rˣ)
+    have hH : (2 : AdjoinRoot f) * algebraMap R _ h = 1 := by
+      rw [← map_ofNat (algebraMap R (AdjoinRoot f)) 2, ← map_mul, h2.mul_val_inv, map_one]
+    refine ⟨c₀ - c₁ * h * f.coeff 1, c₁ * h, ?_⟩
+    simp only [u, map_sub, map_mul]
+    linear_combination (-(algebraMap R _ c₁ * AdjoinRoot.root f)) * hH
   ext z
   obtain ⟨r₀, r₁, rfl⟩ := hrep z
   have key (Q : Ideal (AdjoinRoot f)) [Q.IsPrime] (hQ : Q.comap (algebraMap R _) = 𝔭) :
-      algebraMap R _ r₀ + algebraMap R _ r₁ * t ∈ Q ↔ r₀ ∈ 𝔭 := by
+      algebraMap R _ r₀ + algebraMap R _ r₁ * u ∈ Q ↔ r₀ ∈ 𝔭 := by
     rw [← hQ, Ideal.mem_comap]
     have := Q.mul_mem_left (algebraMap R _ r₁) (hmem Q hQ)
     exact ⟨fun h ↦ by simpa using Q.sub_mem h this, fun h ↦ Q.add_mem h this⟩

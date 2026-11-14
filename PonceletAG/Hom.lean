@@ -36,10 +36,9 @@ The local model (`sToA_zero_localModel`) is assembled from:
    ring map
    `K[x]/(A, p - 1) → K[x, y]/(A(x), B(y), p(x) - 1, q(y) - 1, C(x, y))`.
 4. `QuadraticForm.exists_aeval_eqn_ne_zero`: over any field extending `K`, `B` does not vanish
-   on the whole line
-   `C(x, ·) = 0`.
-5. `MvPolynomial.quotientLinearQuadraticEquiv`: eliminating a variable using a linear
-   equation with a unit coefficient turns `R[t₀, t₁]/(b, ℓ)` into `R[s]/(monic quadratic)`.
+   on the whole line `C(x, ·) = 0`.
+5. `exists_localModel_ring`: solving the linear equation `C(x, y) = 0` along the line
+   `y = (c × e l + s v) / v l` turns the chart ring into `R[s]/(monic quadratic)`.
 -/
 
 /-- (Core) Around every point `y` of `ℙ²` there are linear forms `p`, `q` and `g ∈ K[x]/(p - 1)`

@@ -31,7 +31,6 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry Order
 
 universe u
 
-
 namespace Poncelet
 
 /-! ### Curves over an algebraically closed field -/

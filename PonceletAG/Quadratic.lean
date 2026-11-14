@@ -113,10 +113,6 @@ theorem X_mem_grading (k : Fin (Module.finrank K M)) :
 /-- The coordinate `x k` as an element of the coordinate ring. -/
 noncomputable abbrev coord (k : Fin (Module.finrank K M)) : Q.Ring := Ideal.Quotient.mk _ (X k)
 
-theorem coord_mul_mem (k k' : Fin (Module.finrank K M)) :
-    Q.coord k * Q.coord k' ∈ Q.grading 2 :=
-  SetLike.mul_mem_graded (Q.X_mem_grading k) (Q.X_mem_grading k')
-
 theorem lin_mem (p : MvPolynomial (Fin (Module.finrank K M)) K) (hp : p.IsHomogeneous 1) :
     (Ideal.Quotient.mk Q.ideal p) ∈ Q.grading 1 :=
   Q.mk_mem_grading hp

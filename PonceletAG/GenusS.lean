@@ -102,14 +102,6 @@ theorem QuadraticForm.aeval_chartCoords_rename (f : MvPolynomial (Fin (Module.fi
       Q.chartFunction k (Ideal.Quotient.mk _ f) := by
   rw [aeval_rename, Q.chartCoords_comp hM k, Q.chartFunction_mk]
 
-/-- The conic in the reordered coordinates vanishes at the affine coordinates. -/
-theorem QuadraticForm.aeval_chartCoords_eqn :
-    aeval (Q.chartCoords hM k) (rename (chartPerm hM k) Q.eqn) = 0 := by
-  rw [Q.aeval_chartCoords_rename]
-  have : Ideal.Quotient.mk (Ideal.span {Q.eqn, X k - 1}) Q.eqn = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
-  rw [this, map_zero]
-
 /-- The two affine coordinates generate the function field. -/
 theorem QuadraticForm.adjoin_chartCoords :
     K⟮Q.chartCoords hM k 0, Q.chartCoords hM k 1⟯ = ⊤ := by
@@ -128,20 +120,11 @@ theorem QuadraticForm.adjoin_chartCoords :
     | C a => rw [aeval_C]; exact L.algebraMap_mem a
     | add p q hp hq => rw [map_add]; exact add_mem hp hq
     | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hcoord _)
-  -- `K(A)` is the fraction field of the sections over the chart.
-  have hU : IsAffineOpen (j ''ᵁ ⊤) := by
-    rw [Scheme.Hom.image_top_eq_opensRange]; exact isAffineOpen_opensRange j
-  have := functionField_isFractionRing_of_isAffineOpen (X := Q.scheme) (j ''ᵁ ⊤) hU
-  have hsec (a : Γ(Q.scheme, j ''ᵁ ⊤)) : algebraMap _ Q.scheme.functionField a ∈ L := by
-    have h := hchart ((Scheme.ΓSpecIso _).hom ((j.appIso ⊤).hom a))
-    change Q.scheme.germToFunctionField (j ''ᵁ ⊤) ((j.appIso ⊤).inv ((Scheme.ΓSpecIso _).inv
-      ((Scheme.ΓSpecIso _).hom ((j.appIso ⊤).hom a)))) ∈ L at h
-    rw [Iso.hom_inv_id_apply, Iso.hom_inv_id_apply] at h
-    exact h
+  -- `K(A)` is the fraction field of the chart ring.
   rw [eq_top_iff]
   intro f _
-  obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := Γ(Q.scheme, j ''ᵁ ⊤)) f
-  exact div_mem (hsec a) (hsec b)
+  obtain ⟨a, b, -, rfl⟩ := j.exists_eq_toFunctionField_div f
+  exact div_mem (hchart a) (hchart b)
 
 end Coordinates
 
