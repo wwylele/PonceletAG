@@ -1,4 +1,4 @@
-module
+module  -- shake: keep-all --deprecated_module: ignore
 
 public import PonceletAG.Branch
 public import PonceletAG.Chart
@@ -8,6 +8,7 @@ public import PonceletAG.Closure
 public import PonceletAG.Conic
 public import PonceletAG.Containment
 public import PonceletAG.Discriminant
+public import PonceletAG.Euclidean
 public import PonceletAG.Fibre
 public import PonceletAG.FunctionField
 public import PonceletAG.FunctionFieldChart
@@ -16,6 +17,7 @@ public import PonceletAG.GenusS
 public import PonceletAG.Hom
 public import PonceletAG.Involution
 public import PonceletAG.LocalModelA
+public import PonceletAG.LocallyFree
 public import PonceletAG.PlaceChart
 public import PonceletAG.Polynomial
 public import PonceletAG.Projection
