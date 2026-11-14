@@ -3,6 +3,7 @@ module
 public import PonceletAG.Involution
 public import PonceletAG.Branch
 public import PonceletAG.Transversal
+public import PonceletAG.Regular
 public import PonceletAG.Closure
 public import PonceletAG.Fibre
 public import PonceletAG.Conic
@@ -13,8 +14,10 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Irreducible
 
 /-! # Poncelet's closure theorem
 
-Over an algebraically closed field, assume `S` is smooth over `K` (which corresponds to `A` and
-the point conic of `B` meeting transversally). The Poncelet map `T = flipA ∘ flipB` acts on the
+Over an algebraically closed field, assume `A` and the point conic of `B` meet transversally
+(`Poncelet.Transversal`); then `S` is regular at its closed points
+(`Poncelet.isRegularLocalRing_stalk_of_isClosed`), hence integral with discrete valuation rings
+there. The Poncelet map `T = flipA ∘ flipB` acts on the
 closed points of `S`. If `Tⁿ` fixes one closed point, it fixes every closed point
 (`Poncelet.iterate_eq_of_iterate_eq_flip`).
 
@@ -144,17 +147,7 @@ instance isNoetherian_S : IsNoetherian (S A B C) := by
     (quasiCompact_iff_compactSpace (S A B C ↘ Spec (.of K))).mp inferInstance
   exact {}
 
-variable (hS : Smooth (S A B C ↘ Spec (.of K)))
-
-omit [NeZero (2 : K)] in
-include hS in
-/-- The closed points of the smooth curve `S` have discrete valuation rings as stalks. -/
-theorem isDiscreteValuationRing_stalk [IsIntegral (S A B C)]
-    (y : CodimensionOnePoint (S A B C)) :
-    IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) := by
-  have : ∀ z : S A B C, IsRegularLocalRing ((S A B C).presheaf.stalk z) :=
-    isRegularLocalRing_stalk_of_smooth (S A B C ↘ Spec (.of K))
-  infer_instance
+variable (hT : Transversal A B C)
 
 instance : (sToB A B C).IsOver (Spec (.of K)) :=
   ⟨show sToProd A B C ≫ Limits.pullback.snd _ _ ≫ B.toSpecK =
@@ -251,9 +244,10 @@ theorem exists_subsingleton_fibre_sToA [IsAlgClosed K] :
     ∃ a : A.scheme, ∀ z₁ z₂ : S A B C, sToA A B C z₁ = a → sToA A B C z₂ = a → z₁ = z₂ :=
   _root_.exists_subsingleton_fibre_sToA A B C hM hB hC
 
-include hM hA hB hC hS in
-/-- `S` is integral: it is smooth, and connected because some fibre of `S → A` is a single
-point. -/
+include hM hA hB hC hT in
+/-- `S` is integral: its stalks are domains, since `S` is regular at its closed points
+(`isRegularLocalRing_stalk_of_isClosed`), and it is connected because some fibre of `S → A` is a
+single point. -/
 theorem isIntegral_S [IsAlgClosed K] : IsIntegral (S A B C) := by
   have := isIntegral_conic hM A hA
   have := isFinite_sToA A B C hM hB hC
@@ -267,10 +261,20 @@ theorem isIntegral_S [IsAlgClosed K] : IsIntegral (S A B C) := by
     ⟨((sToA A B C).surjective (Classical.arbitrary A.scheme)).choose⟩
   obtain ⟨a, ha⟩ := exists_subsingleton_fibre_sToA A B C hM hB hC
   have := connectedSpace_of_subsingleton_fibre (sToA A B C) a ha
-  have := TauCeti.AlgebraicGeometry.Smooth.irreducibleSpace_of_connectedSpace
-    (S A B C ↘ Spec (.of K))
-  have : ∀ z : S A B C, IsRegularLocalRing ((S A B C).presheaf.stalk z) :=
-    isRegularLocalRing_stalk_of_smooth (S A B C ↘ Spec (.of K))
+  have hdom (z : S A B C) : IsDomain ((S A B C).presheaf.stalk z) := by
+    obtain ⟨w, hw, hwc⟩ := IsClosed.exists_closed_singleton (isClosed_closure (s := {z}))
+      ⟨z, subset_closure rfl⟩
+    have hzw : z ⤳ w := specializes_iff_mem_closure.mpr hw
+    have := isRegularLocalRing_stalk_of_isClosed A B C hM hA hB hC hT w hwc
+    let := ((S A B C).presheaf.stalkSpecializes hzw).hom.toAlgebra
+    have := TauCeti.AlgebraicGeometry.Scheme.isLocalization_stalkSpecializes hzw
+    exact IsLocalization.isDomain_of_le_nonZeroDivisors (R := (S A B C).presheaf.stalk w)
+      (M := ((IsLocalRing.maximalIdeal ((S A B C).presheaf.stalk z)).comap
+        ((S A B C).presheaf.stalkSpecializes hzw).hom).primeCompl) _
+      (Ideal.primeCompl_le_nonZeroDivisors _)
+  have := TauCeti.AlgebraicGeometry.irreducibleSpace_of_connected_of_isDomain_stalk (S A B C) hdom
+  have : ∀ z : S A B C, _root_.IsReduced ((S A B C).presheaf.stalk z) := fun z ↦ by
+    have := hdom z; infer_instance
   have : IsReduced (S A B C) := isReduced_of_isReduced_stalk _
   exact isIntegral_of_irreducibleSpace_of_isReduced (S A B C)
 
@@ -296,6 +300,18 @@ theorem topologicalKrullDim_S [IsIntegral (S A B C)] : topologicalKrullDim (S A 
   rw [(sToA A B C).topologicalKrullDim_eq_of_flat_of_surjective]
   exact A.topologicalKrullDim_scheme hM hA
 
+include hM hA hB hC hT in
+/-- The closed points of `S` have discrete valuation rings as stalks: `S` is regular there. -/
+theorem isDiscreteValuationRing_stalk [IsAlgClosed K] [IsIntegral (S A B C)]
+    (y : CodimensionOnePoint (S A B C)) :
+    IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) := by
+  have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
+    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
+      (topologicalKrullDim_S A B C hM hA hB hC).le
+  have := isRegularLocalRing_stalk_of_isClosed A B C hM hA hB hC hT y
+    (isClosed_singleton_of_coheight_le_one hdim y)
+  infer_instance
+
 /-- `flipA` is not the identity. -/
 theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ :=
   _root_.flipA_ne_id A B C hM hA hC
@@ -309,8 +325,8 @@ theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec (.
   (UniversallyClosed.eq_valuativeCriterion ▸
     (inferInstance : UniversallyClosed (S A B C ↘ Spec (.of K)))).1
 
-include hM hA hB hC hS in
-/-- **Smoothness of `S` makes the dual conic transversal to `A`**: on every chart `D₊(x k)` of `A`,
+include hM hA hB hC hT in
+/-- **Regularity of `S` makes the dual conic transversal to `A`**: on every chart `D₊(x k)` of `A`,
 `D/x_k²` is a nonzero rational function, and at every place of `K(A)` the divisor of `D` on `A`
 (the order of `D/x_k²` plus twice the line at infinity) has coefficient at most one. -/
 theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme] (k : Fin (Module.finrank K M))
@@ -319,7 +335,7 @@ theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme] (k : Fin (Mod
       ∀ P : TauCeti.Place K A.scheme.functionField,
         P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
           2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
-  have := isIntegral_S A B C hM hA hB hC hS
+  have := isIntegral_S A B C hM hA hB hC hT
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
@@ -345,28 +361,28 @@ theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme] (k : Fin (Mod
         2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
     obtain ⟨a, rfl⟩ := CodimensionOnePoint.toPlace_surjective hexA hcohA P
     obtain ⟨k', _, hcoord, h0, h1⟩ := exists_chart_ord_dualPoly_le_one A B C hM hB hC hdimS.le
-      hdimA.le (isDiscreteValuationRing_stalk A B C hS) hfin a a.2
+      hdimA.le (isDiscreteValuationRing_stalk A B C hM hA hB hC hT) hfin a a.2
     exact A.ord_add_two_mul_le_of_chart hM (dualPoly_isHomogeneous B C hM) _ k k' hcoord h0 h1
   obtain ⟨P⟩ := TauCeti.Place.nonempty (A.isFunctionField_functionField hM hA)
   exact ⟨(key P).1, fun P ↦ (key P).2⟩
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 /-- `S` has genus one: `dim_K H¹(S, 𝒪_S) = 1`. -/
 theorem genus_S [IsAlgClosed K] :
     Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 := by
-  have := isIntegral_S A B C hM hA hB hC hS
+  have := isIntegral_S A B C hM hA hB hC hT
   have := isIntegral_conic hM A hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
     rw [finrank_sToA A B C hM hB hC]; norm_num
   have hg := genus_functionField_S A B C hM hA hB hC (finrank_sToA A B C hM hB hC)
-    (fun k _ ↦ (dualPoly_transversal A B C hM hA hB hC hS k).1)
-    (fun k _ P ↦ (dualPoly_transversal A B C hM hA hB hC hS k).2 P)
+    (fun k _ ↦ (dualPoly_transversal A B C hM hA hB hC hT k).1)
+    (fun k _ P ↦ (dualPoly_transversal A B C hM hA hB hC hT k).2 P)
   have : (S A B C).IsCurveOver K := ⟨topologicalKrullDim_S A B C hM hA hB hC⟩
   have : ∀ y : CodimensionOnePoint (S A B C),
       IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) :=
-    isDiscreteValuationRing_stalk A B C hS
+    isDiscreteValuationRing_stalk A B C hM hA hB hC hT
   have := isSeparated_S A B C
   have hgen := SchemeWeilDivisor.genus_eq_genus_functionField (k := K) (X := S A B C)
     (Scheme.IsCurveOver.valuativeCriterion_existence K _)
@@ -375,14 +391,14 @@ theorem genus_S [IsAlgClosed K] :
   rw [Scheme.genus_def, hg] at hgen
   exact hgen
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 /-- The fibres `x + flipB x` of `S → A` are all linearly equivalent. -/
 theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
     (x y : CodimensionOnePoint (S A B C)) :
     WeilDivisor.ofPoint x + WeilDivisor.ofPoint (σB A B C hM hB hC x) -
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σB A B C hM hB hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
-  have := isDiscreteValuationRing_stalk A B C hS
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
   have := isIntegral_conic hM A hA
   have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
@@ -397,14 +413,14 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
     (genus_functionField_conic hM A hA) (flipBIso A B C hM hB hC) (flipB_sToA A B C hM hB hC)
     (flipB_ne_id A B C hM hB hC) x y
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 /-- The fibres `x + flipA x` of `S → B` are all linearly equivalent. -/
 theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
     (x y : CodimensionOnePoint (S A B C)) :
     WeilDivisor.ofPoint x + WeilDivisor.ofPoint (σA A B C hM hA hC x) -
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σA A B C hM hA hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
-  have := isDiscreteValuationRing_stalk A B C hS
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
   have := isIntegral_conic hM B hB
   have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
@@ -421,26 +437,26 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
 
 /-! ### The closure theorem -/
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 /-- Distinct closed points of `S` are not linearly equivalent. -/
 theorem eq_of_linearlyEquivalent [IsAlgClosed K] [IsIntegral (S A B C)]
     (x y : CodimensionOnePoint (S A B C))
     (h : WeilDivisor.ofPoint x - WeilDivisor.ofPoint y ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup) : x = y := by
-  have := isDiscreteValuationRing_stalk A B C hS
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
   exact eq_of_linearlyEquivalent_of_genus_eq_one (topologicalKrullDim_S A B C hM hA hB hC)
-    (genus_S A B C hM hA hB hC hS) x y h
+    (genus_S A B C hM hA hB hC hT) x y h
 
-include hS in
+include hT in
 /-- **Poncelet's closure theorem.** If the Poncelet map `flipA ∘ flipB` returns some closed point
 of `S` to itself after `n` steps, it returns every closed point to itself after `n` steps. -/
 theorem iterate_eq_of_iterate_eq_flip [IsAlgClosed K] (n : ℕ) (x₀ : CodimensionOnePoint (S A B C))
     (h₀ : (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] x₀ = x₀)
     (y : CodimensionOnePoint (S A B C)) :
     (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] y = y := by
-  have := isIntegral_S A B C hM hA hB hC hS
+  have := isIntegral_S A B C hM hA hB hC hT
   exact iterate_eq_of_iterate_eq _ WeilDivisor.ofPoint _ _
-    (linearlyEquivalent_flipB A B C hM hA hB hC hS) (linearlyEquivalent_flipA A B C hM hA hB hC hS)
-    (eq_of_linearlyEquivalent A B C hM hA hB hC hS) n x₀ h₀ y
+    (linearlyEquivalent_flipB A B C hM hA hB hC hT) (linearlyEquivalent_flipA A B C hM hA hB hC hT)
+    (eq_of_linearlyEquivalent A B C hM hA hB hC hT) n x₀ h₀ y
 
 end Poncelet

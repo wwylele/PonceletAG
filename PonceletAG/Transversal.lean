@@ -5,7 +5,7 @@ public import PonceletAG.PlaceChart
 
 /-! # The dual conic meets `A` transversally
 
-Smoothness of `S` makes the dual conic `D = 0` meet `A` transversally: on each chart, `D/x_k²` is a
+Regularity of `S` makes the dual conic `D = 0` meet `A` transversally: on each chart, `D/x_k²` is a
 nonzero rational function on `A` vanishing to order at most one at every place
 (`dualPoly_transversal`).
 

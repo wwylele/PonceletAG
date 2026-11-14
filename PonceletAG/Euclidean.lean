@@ -119,6 +119,48 @@ theorem radius_lt_of_inside' {V P : Type*} [NormedAddCommGroup V] [NormedSpace �
   obtain ⟨q, hq₁, hq₂⟩ := exists_dist_eq_dist_add_radius i o.center hi
   linarith [mem_sphere.mp hp, hinside q hq₁, dist_triangle p i.center o.center]
 
+
+-- by Aristotle
+theorem radius_lt_of_inside'' {V P : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [MetricSpace P] [NormedAddTorsor V P] [Nontrivial V]
+    {i o : Sphere P} (hi : 0 < i.radius)
+    (hinside : ∀ p ∈ i, dist p o.center < o.radius) :
+    i.radius < |dist o.center i.center - o.radius| := by
+  have h : ∃ p ∈ i, dist p o.center = dist o.center i.center + i.radius := by
+    simp_rw [←  EuclideanGeometry.Sphere.mem_coe']
+    have h : ∃ q : V, ‖q‖ = i.radius ∧
+        ‖q - (o.center -ᵥ i.center)‖ = ‖o.center -ᵥ i.center‖ + i.radius := by
+      by_cases h : o.center -ᵥ i.center = 0
+      · rw [vsub_eq_zero_iff_eq] at h
+        suffices ∃ q, ‖q‖ = i.radius by simpa [h]
+        obtain ⟨q, hq⟩ := exists_ne (0 : V)
+        use (i.radius / ‖q‖) • q
+        simp [norm_smul, hq, hi.le]
+      · rw [vsub_eq_zero_iff_eq] at h
+        refine ⟨-(i.radius / ‖o.center -ᵥ i.center‖) • (o.center -ᵥ i.center), ?_, ?_⟩
+        · simp [norm_smul, abs_of_pos hi, h]
+        have h_simp : -(i.radius / ‖o.center -ᵥ i.center‖) •
+          (o.center -ᵥ i.center) - (o.center -ᵥ i.center) =
+            (-(i.radius / ‖o.center -ᵥ i.center‖) - 1) • (o.center -ᵥ i.center) := by
+          simp [sub_smul, neg_smul];
+        rw [h_simp, norm_smul, Real.norm_eq_abs, abs_of_nonpos ?_]
+        · have : ‖o.center -ᵥ i.center‖ ≠ 0 := by simpa using h
+          field
+        rw [sub_nonpos, neg_le]
+        trans 0
+        · simp
+        exact div_nonneg hi.le (by simp)
+    obtain ⟨q, hq₁, hq₂⟩ := h;
+    use q +ᵥ i.center
+    simp_rw [dist_eq_norm_vsub] at ⊢ hinside
+    rw [vadd_vsub]
+    refine ⟨hq₁, ?_⟩
+    convert! hq₂ using 2
+    simp [vadd_vsub_assoc, sub_eq_add_neg]
+  obtain ⟨p, h1, h2⟩ := h
+  cases abs_cases (dist o.center i.center - o.radius) <;>
+    linarith [hinside _ h1]
+
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] [hrank : Fact (Module.finrank ℝ V = 2)]
 
@@ -818,10 +860,137 @@ theorem iterate_flip_sendS {pq : P × AffineSubspace ℝ P} (h : cf.ValidPair pq
     congr 1
     rw [Function.iterate_succ_apply']
 
-/-- The curve `S` of the two circles is smooth. -/
-theorem smooth_S : AlgebraicGeometry.Smooth
-    (S cf.formA formB formC ↘ AlgebraicGeometry.Spec (.of ℂ)) := by
-  sorry
+omit hrank in
+/-- Two circles, one strictly inside the other, are not tangent: in units of the inner radius, with
+`d` the distance of the centres and `r` the outer radius, `d ≠ |r - 1|` and `d ≠ r + 1`. -/
+theorem sq_sub_sq_ne {d r : ℝ} (hd : 0 ≤ d) (hr : 0 < r) (h : 1 < |d - r|) :
+    (d ^ 2 - 1 - r ^ 2) ^ 2 ≠ 4 * r ^ 2 := by
+  intro heq
+  have hfac : (d - r - 1) * (d - r + 1) * ((d + r + 1) * (d + r - 1)) = 0 := by
+    linear_combination heq
+  have h1 : 0 < (d - r - 1) * (d - r + 1) := by
+    have : 1 < (d - r) ^ 2 := by
+      rw [← sq_abs]; nlinarith [abs_nonneg (d - r)]
+    nlinarith
+  have h3 : 0 < d + r - 1 := by
+    by_contra! hle
+    have : |d - r| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith
+  have h2 : 0 < (d + r + 1) * (d + r - 1) := mul_pos (by linarith) h3
+  exact (mul_pos h1 h2).ne' hfac
+
+/-- **The two circles meet transversally** in the complex projective plane: the outer circle `A`
+and the inner circle (which is its own dual conic for `B` and `C`) are not tangent anywhere, at
+the circular points at infinity because the centres differ, and elsewhere because one circle is
+strictly inside the other. -/
+theorem transversal : Poncelet.Transversal cf.formA formB formC := by
+  intro X Y hX hY hAX hBY α β h1 h2
+  set a : ℂ := (cf.ctr 0 : ℂ)
+  set b : ℂ := (cf.ctr 1 : ℂ)
+  set r : ℂ := (cf.rad : ℂ)
+  have hY0 : Y 0 = 2 * α * (X 0 - a * X 2) := by
+    have := h1 (Pi.single 0 1)
+    simp [QuadraticMap.polar, cf.formA_apply, formC_apply] at this
+    linear_combination -this
+  have hY1 : Y 1 = 2 * α * (X 1 - b * X 2) := by
+    have := h1 (Pi.single 1 1)
+    simp [QuadraticMap.polar, cf.formA_apply, formC_apply] at this
+    linear_combination -this
+  have hY2 : Y 2 = 2 * α * (-a * (X 0 - a * X 2) - b * (X 1 - b * X 2) - r ^ 2 * X 2) := by
+    have := h1 (Pi.single 2 1)
+    simp [QuadraticMap.polar, cf.formA_apply, formC_apply] at this
+    linear_combination -this
+  have hX0 : X 0 = 2 * β * Y 0 := by
+    have := h2 (Pi.single 0 1)
+    simp [QuadraticMap.polar, formB_apply, formC_apply] at this
+    linear_combination -this
+  have hX1 : X 1 = 2 * β * Y 1 := by
+    have := h2 (Pi.single 1 1)
+    simp [QuadraticMap.polar, formB_apply, formC_apply] at this
+    linear_combination -this
+  have hX2 : X 2 = -2 * β * Y 2 := by
+    have := h2 (Pi.single 2 1)
+    simp [QuadraticMap.polar, formB_apply, formC_apply] at this
+    linear_combination -this
+  -- the real geometry: distance of the centres and non-tangency
+  set d : ℝ := dist cf.o.center cf.i.center / cf.i.radius
+  have hρ := cf.i_pos
+  have hd0 : 0 ≤ d := div_nonneg dist_nonneg hρ.le
+  have hdne : d ≠ 0 := div_ne_zero (dist_ne_zero.mpr cf.center) hρ.ne'
+  have hu : cf.ctr 0 ^ 2 + cf.ctr 1 ^ 2 = d ^ 2 := by
+    have h := cf.norm_sq_eq_crd (cf.o.center -ᵥ cf.i.center)
+    rw [← dist_eq_norm_vsub V] at h
+    simp only [d, ctr, div_pow]
+    field_simp
+    linear_combination -h
+  have hineq : 1 < |d - cf.rad| := by
+    have h := radius_lt_of_inside'' cf.i_pos cf.inside
+    have : d - cf.rad = (dist cf.o.center cf.i.center - cf.o.radius) / cf.i.radius := by
+      simp only [d, rad]; ring
+    rw [this, abs_div, abs_of_pos hρ, one_lt_div hρ]
+    exact h
+  have hu' : a ^ 2 + b ^ 2 = ((d ^ 2 : ℝ) : ℂ) := by
+    simp only [a, b]; exact_mod_cast hu
+  -- the equations of the common tangency
+  set μ := 4 * α * β
+  have E1 : X 0 = μ * (X 0 - a * X 2) := by linear_combination hX0 + 2 * β * hY0
+  have E2 : X 1 = μ * (X 1 - b * X 2) := by linear_combination hX1 + 2 * β * hY1
+  have E3 : X 2 = μ * (a * (X 0 - a * X 2) + b * (X 1 - b * X 2) + r ^ 2 * X 2) := by
+    linear_combination hX2 - 2 * β * hY2
+  have E4 : (X 0 - a * X 2) ^ 2 + (X 1 - b * X 2) ^ 2 - r ^ 2 * X 2 ^ 2 = 0 := by
+    rw [cf.formA_apply] at hAX; exact hAX
+  have E5 : X 0 ^ 2 + X 1 ^ 2 - X 2 ^ 2 = 0 := by
+    rw [formB_apply] at hBY
+    linear_combination (X 0 + 2 * β * Y 0) * hX0 + (X 1 + 2 * β * Y 1) * hX1 -
+      (X 2 - 2 * β * Y 2) * hX2 + 4 * β ^ 2 * hBY
+  by_cases hz : X 2 = 0
+  · -- at infinity: the circular points, where the circles are tangent only if concentric
+    rw [hz] at E1 E2 E3 E5
+    have hX0ne : X 0 ≠ 0 := by
+      intro h0
+      apply hX
+      have h1' : X 1 = 0 := by
+        rw [h0] at E5
+        exact pow_eq_zero_iff (n := 2) two_ne_zero |>.mp (by linear_combination E5)
+      funext i
+      fin_cases i
+      · exact h0
+      · exact h1'
+      · exact hz
+    have hμ : μ = 1 := by
+      have : (μ - 1) * X 0 = 0 := by linear_combination -E1
+      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hX0ne)
+    have h3 : a * X 0 + b * X 1 = 0 := by
+      rw [hμ] at E3
+      linear_combination -E3
+    have h4 : (a ^ 2 + b ^ 2) * X 0 ^ 2 = 0 := by
+      linear_combination (a * X 0 - b * X 1) * h3 + b ^ 2 * E5
+    have h5 : a ^ 2 + b ^ 2 = 0 := (mul_eq_zero.mp h4).resolve_right (pow_ne_zero 2 hX0ne)
+    rw [hu'] at h5
+    have : d ^ 2 = 0 := by exact_mod_cast h5
+    exact hdne (pow_eq_zero_iff two_ne_zero |>.mp this)
+  · -- a finite point: the circles would be tangent
+    have hPa : (μ - 1) * (X 0 - a * X 2) = a * X 2 := by linear_combination -E1
+    have hQb : (μ - 1) * (X 1 - b * X 2) = b * X 2 := by linear_combination -E2
+    have hμr : μ ^ 2 * r ^ 2 = 1 := by
+      have : (μ ^ 2 * r ^ 2 - 1) * X 2 ^ 2 = 0 := by
+        linear_combination E5 - (X 0 + μ * (X 0 - a * X 2)) * E1 -
+          (X 1 + μ * (X 1 - b * X 2)) * E2 - μ ^ 2 * E4
+      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right (pow_ne_zero 2 hz))
+    have hkey : μ * (a ^ 2 + b ^ 2) = (μ - 1) * (1 - μ * r ^ 2) := by
+      have : (μ * (a ^ 2 + b ^ 2) - (μ - 1) * (1 - μ * r ^ 2)) * X 2 = 0 := by
+        linear_combination -(μ - 1) * E3 - μ * a * hPa - μ * b * hQb
+      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hz)
+    set u := a ^ 2 + b ^ 2
+    have h1' : μ * (u - 1 - r ^ 2) = -2 := by linear_combination hkey - hμr
+    have h2' : (u - 1 - r ^ 2) ^ 2 = 4 * r ^ 2 := by
+      linear_combination -(u - 1 - r ^ 2) ^ 2 * hμr + r ^ 2 * (μ * (u - 1 - r ^ 2) - 2) * h1'
+    rw [hu'] at h2'
+    have h3 : (((d ^ 2 - 1 - cf.rad ^ 2) ^ 2 : ℝ) : ℂ) = ((4 * cf.rad ^ 2 : ℝ) : ℂ) := by
+      push_cast at h2' ⊢
+      exact h2'
+    have : (d ^ 2 - 1 - cf.rad ^ 2) ^ 2 = 4 * cf.rad ^ 2 := Complex.ofReal_injective h3
+    exact sq_sub_sq_ne hd0 (div_pos cf.o_pos hρ) hineq this
 
 /-- **The closure**: if a Poncelet polygon exists, the polygon starting from any valid pair
 closes up after `n` steps. -/
@@ -855,7 +1024,7 @@ theorem iterate_euNext_eq_self {n : ℕ} [NeZero n] {a : Fin n → P} (hao : Ins
   have h0 : (cf.fA ∘ cf.fB)^[n] (cf.fA (cf.sendS _ (hq 0))) = cf.fA (cf.sendS _ (hq 0)) := by
     rw [← hsemi.iterate_right n, hz0]
   have hy := Poncelet.iterate_eq_of_iterate_eq_flipPair _ _ _ (Module.finrank_fin_fun ℂ)
-    cf.formA_nondegenerate formB_nondegenerate formC_nondegenerate (smooth_S cf) n _ h0
+    cf.formA_nondegenerate formB_nondegenerate formC_nondegenerate cf.transversal n _ h0
     (cf.fA (cf.sendS pq h))
   rw [← hsemi.iterate_right n] at hy
   have hy := Poncelet.flipAPair_injective _ _ _ (Module.finrank_fin_fun ℂ) cf.formA_nondegenerate

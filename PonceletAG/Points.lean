@@ -100,19 +100,6 @@ theorem QuadraticForm.mk_eq_of_isotropic (Q : QuadraticForm K M) (hQ : Q.polarBi
   have := Submodule.finrank_mono hle
   omega
 
-/-- A closed point of an integral scheme of dimension one has coheight one. -/
-theorem AlgebraicGeometry.Scheme.coheight_eq_one_of_isClosed {X : Scheme.{u}} [IsIntegral X]
-    (hdim : topologicalKrullDim X = 1) {x : X} (hx : IsClosed {x}) : coheight x = 1 := by
-  rw [TauCeti.AlgebraicGeometry.Scheme.coheight_eq_one_iff_ne_genericPoint hdim.le]
-  rintro rfl
-  have hall (y : X) : y = genericPoint X := by
-    have hy : y ∈ closure {genericPoint X} := by rw [genericPoint_closure]; trivial
-    rwa [hx.closure_eq] at hy
-  have : Subsingleton X := ⟨fun a b ↦ (hall a).trans (hall b).symm⟩
-  have h0 := topologicalKrullDim_zero_of_discreteTopology X
-  rw [hdim] at h0
-  exact absurd h0 (by norm_num)
-
 namespace Poncelet
 
 section DoubleCover
@@ -313,13 +300,13 @@ theorem sCodimPt_surjective [IsAlgClosed K] [IsIntegral (S A B C)]
 
 section Bridge
 
-variable [IsAlgClosed K] (hS : Smooth (S A B C ↘ Spec (.of K)))
+variable [IsAlgClosed K] (hT : Transversal A B C)
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 theorem sCodimPt_flipBPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S A B C) = 1)
     (z : s A B C) :
     sCodimPt A B C hdim (flipBPair A B C z) = σB A B C hM hB hC (sCodimPt A B C hdim z) := by
-  have := isDiscreteValuationRing_stalk A B C hS
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
   have := isSeparated_S A B C
   have := isIntegral_conic hM A hA
   have := isDominant_sToA A B C hM hB hC
@@ -351,11 +338,11 @@ theorem sCodimPt_flipBPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     exact hw
   · rw [flipBPair_eq A B C hM hB hC (fst_eq_of_sToA_sPt_eq hwA) hwz, hw]
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 theorem sCodimPt_flipAPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S A B C) = 1)
     (z : s A B C) :
     sCodimPt A B C hdim (flipAPair A B C z) = σA A B C hM hA hC (sCodimPt A B C hdim z) := by
-  have := isDiscreteValuationRing_stalk A B C hS
+  have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
   have := isSeparated_S A B C
   have := isIntegral_conic hM B hB
   have := isDominant_sToB A B C hM hA hC
@@ -387,22 +374,22 @@ theorem sCodimPt_flipAPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     exact hw
   · rw [flipAPair_eq A B C hM hA hC (snd_eq_of_sToB_sPt_eq hwB) hwz, hw]
 
-include hM hA hB hC hS in
+include hM hA hB hC hT in
 /-- **Poncelet's closure theorem on pairs.** If `flipAPair ∘ flipBPair` returns some pair to
 itself after `n` steps, it returns every pair to itself after `n` steps. -/
 theorem iterate_eq_of_iterate_eq_flipPair (n : ℕ) (z₀ : s A B C)
     (h₀ : (flipAPair A B C ∘ flipBPair A B C)^[n] z₀ = z₀) (z : s A B C) :
     (flipAPair A B C ∘ flipBPair A B C)^[n] z = z := by
-  have := isIntegral_S A B C hM hA hB hC hS
+  have := isIntegral_S A B C hM hA hB hC hT
   have hdim := topologicalKrullDim_S A B C hM hA hB hC
   have hsemi : Function.Semiconj (sCodimPt A B C hdim) (flipAPair A B C ∘ flipBPair A B C)
       (σA A B C hM hA hC ∘ σB A B C hM hB hC) := fun z ↦ by
     simp only [Function.comp_apply]
-    rw [sCodimPt_flipAPair A B C hM hA hB hC hS, sCodimPt_flipBPair A B C hM hA hB hC hS]
+    rw [sCodimPt_flipAPair A B C hM hA hB hC hT, sCodimPt_flipBPair A B C hM hA hB hC hT]
   have h1 : (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] (sCodimPt A B C hdim z₀) =
       sCodimPt A B C hdim z₀ := by
     rw [← hsemi.iterate_right n, h₀]
-  have h2 := iterate_eq_of_iterate_eq_flip A B C hM hA hB hC hS n _ h1 (sCodimPt A B C hdim z)
+  have h2 := iterate_eq_of_iterate_eq_flip A B C hM hA hB hC hT n _ h1 (sCodimPt A B C hdim z)
   rw [← hsemi.iterate_right n] at h2
   exact sCodimPt_injective A B C hdim h2
 

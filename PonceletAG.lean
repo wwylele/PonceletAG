@@ -25,6 +25,7 @@ public import PonceletAG.Polynomial
 public import PonceletAG.Projection
 public import PonceletAG.QuadInvolution
 public import PonceletAG.Quadratic
+public import PonceletAG.Regular
 public import PonceletAG.Ring
 public import PonceletAG.RingModel
 public import PonceletAG.Scheme
