@@ -6,6 +6,7 @@ public import PonceletAG.ChartChoice
 public import PonceletAG.ChartData
 public import PonceletAG.Closure
 public import PonceletAG.Conic
+public import PonceletAG.ConicPoint
 public import PonceletAG.Containment
 public import PonceletAG.Discriminant
 public import PonceletAG.Euclidean
@@ -19,6 +20,7 @@ public import PonceletAG.Involution
 public import PonceletAG.LocalModelA
 public import PonceletAG.LocallyFree
 public import PonceletAG.PlaceChart
+public import PonceletAG.Points
 public import PonceletAG.Polynomial
 public import PonceletAG.Projection
 public import PonceletAG.QuadInvolution
@@ -28,6 +30,7 @@ public import PonceletAG.RingModel
 public import PonceletAG.Scheme
 public import PonceletAG.SchemeInvolution
 public import PonceletAG.SchemeLemma
+public import PonceletAG.SPoint
 public import PonceletAG.SquareRoot
 public import PonceletAG.Theorem
 public import PonceletAG.Transversal
