@@ -2,7 +2,7 @@ module
 
 public import PonceletAG.Involution
 public import PonceletAG.Branch
-public import PonceletAG.GenusS
+public import PonceletAG.Transversal
 public import PonceletAG.Closure
 public import PonceletAG.Fibre
 public import PonceletAG.Conic
@@ -179,6 +179,19 @@ theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M)
 
 omit [NeZero (2 : K)] in
 include hM in
+/-- A nondegenerate conic is smooth over `K`: it is a nonsingular plane curve. -/
+theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
+    Smooth (Q.scheme ↘ Spec (.of K)) := by
+  have := Q.fact_irreducible_planeEqn hM hQ
+  have := projectivePlaneCurve.smoothOfRelativeDimension (Q.planeEqn_isHomogeneous hM)
+    (Q.planeEqn_smooth hM hQ)
+  have := SmoothOfRelativeDimension.smooth 1
+    (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec (.of K))
+  rw [← Q.planeCurveIso_hom_over hM]
+  infer_instance
+
+omit [NeZero (2 : K)] in
+include hM in
 theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate)
     [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField :=
   Q.isFunctionField_functionField hM hQ
@@ -306,8 +319,37 @@ theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme] (k : Fin (Mod
     A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
       ∀ P : TauCeti.Place K A.scheme.functionField,
         P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
-          2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 :=
-  sorry
+          2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
+  have := isIntegral_S A B C hM hA hB hC hS
+  have := isFinite_sToA A B C hM hB hC
+  have := flat_sToA A B C hM hB hC
+  have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
+    rw [finrank_sToA A B C hM hB hC]; norm_num
+  -- `A` is a smooth proper curve.
+  have : Smooth (A.scheme ↘ Spec (.of K)) := smooth_conic hM A hA
+  have : ∀ z : A.scheme, IsRegularLocalRing (A.scheme.presheaf.stalk z) :=
+    isRegularLocalRing_stalk_of_smooth (A.scheme ↘ Spec (.of K))
+  have hDVRA : ∀ x : CodimensionOnePoint A.scheme,
+      IsDiscreteValuationRing (A.scheme.presheaf.stalk (x : A.scheme)) := fun x ↦ inferInstance
+  have hdimA := A.topologicalKrullDim_scheme hM hA
+  have hcohA (x : A.scheme) : coheight x ≤ 1 := by
+    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim x).trans hdimA.le
+  have hexA : ValuativeCriterion.Existence (A.scheme ↘ Spec (.of K)) :=
+    (UniversallyClosed.eq_valuativeCriterion ▸
+      (inferInstance : UniversallyClosed A.toSpecK)).1
+  have hdimS := topologicalKrullDim_S A B C hM hA hB hC
+  have hfin := finrank_functionField (sToA A B C) (finrank_sToA A B C hM hB hC)
+  -- At every place, transversality in the chart of the centre transfers to the chart `k`.
+  have key (P : TauCeti.Place K A.scheme.functionField) :
+      A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
+      P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
+        2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
+    obtain ⟨a, rfl⟩ := CodimensionOnePoint.toPlace_surjective hexA hcohA P
+    obtain ⟨k', _, hcoord, h0, h1⟩ := exists_chart_ord_dualPoly_le_one A B C hM hB hC hdimS.le
+      hdimA.le (isDiscreteValuationRing_stalk A B C hS) hfin a a.2
+    exact A.ord_add_two_mul_le_of_chart hM (dualPoly_isHomogeneous B C hM) _ k k' hcoord h0 h1
+  obtain ⟨P⟩ := TauCeti.Place.nonempty (A.isFunctionField_functionField hM hA)
+  exact ⟨(key P).1, fun P ↦ (key P).2⟩
 
 include hM hA hB hC hS in
 /-- `S` has genus one: `dim_K H¹(S, 𝒪_S) = 1`. -/

@@ -312,71 +312,215 @@ theorem sq_add_eq_zero_of_comm {R₀ S₀ R S : Type*} [CommRing R₀] [CommRing
   rw [← hD, map_mul, map_pow, h3]
   linear_combination h
 
-/-- **A square root of `-D` on the chart `D(ḡ)` of `S → A`.** There are `y` on the chart of `S`
-and a unit `w` on the chart of `A` with `y² + w² D = 0`. -/
+/-- Every element of `R[s]/(f)`, for `f` monic of degree two, is `c₀ + c₁ s`. -/
+theorem AdjoinRoot.exists_eq_add_mul_root {R : Type*} [CommRing R] {f : Polynomial R}
+    (hf : f.Monic) (hdeg : f.natDegree = 2) (z : AdjoinRoot f) :
+    ∃ c₀ c₁ : R, z = algebraMap R _ c₀ + algebraMap R _ c₁ * AdjoinRoot.root f := by
+  obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
+  have hdeg' : (g %ₘ f).natDegree ≤ 1 := by
+    have := Polynomial.natDegree_modByMonic_lt g hf
+      (fun h1 ↦ by rw [h1, Polynomial.natDegree_one] at hdeg; omega)
+    omega
+  have hg := Polynomial.eq_X_add_C_of_natDegree_le_one hdeg'
+  refine ⟨(g %ₘ f).coeff 0, (g %ₘ f).coeff 1, ?_⟩
+  have hmod : AdjoinRoot.mk f g = AdjoinRoot.mk f (g %ₘ f) := by
+    rw [AdjoinRoot.mk_eq_mk]
+    exact ⟨g /ₘ f, by rw [Polynomial.modByMonic_eq_sub_mul_div g f]; ring⟩
+  rw [hmod]
+  conv_lhs => rw [hg]
+  simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X, ← AdjoinRoot.algebraMap_eq]
+  ring
+
+/-- Generation by one element is transported along a commutative square with surjective top. -/
+theorem exists_eq_add_mul_of_comm {R₀ S₀ R S : Type*} [CommRing R₀] [CommRing S₀] [CommRing R]
+    [CommRing S] (κ₀ : R₀ →+* S₀) (κ : R →+* S) (σ : R₀ →+* R) (ρ : S₀ →+* S)
+    (hcomm : ρ.comp κ₀ = κ.comp σ) (hρ : Function.Surjective ρ) (y₀ : S₀)
+    (hgen : ∀ z : S₀, ∃ c₀ c₁ : R₀, z = κ₀ c₀ + κ₀ c₁ * y₀) (z : S) :
+    ∃ r₀ r₁ : R, z = κ r₀ + κ r₁ * ρ y₀ := by
+  obtain ⟨z₀, rfl⟩ := hρ z
+  obtain ⟨c₀, c₁, rfl⟩ := hgen z₀
+  refine ⟨σ c₀, σ c₁, ?_⟩
+  rw [RingHom.map_add, RingHom.map_mul, ← RingHom.comp_apply ρ κ₀, ← RingHom.comp_apply ρ κ₀,
+    hcomm]
+  rfl
+
+/-- Localizing a surjective ring map away from an element gives a surjective map. -/
+theorem surjective_of_algebraMap {R R' S S' : Type*} [CommRing R] [CommRing R'] [CommRing S]
+    [CommRing S'] [Algebra R S] [Algebra R' S'] (f : R →+* R') (hf : Function.Surjective f)
+    (r : R) (r' : R') (hr : f r = r') [IsLocalization.Away r S] [IsLocalization.Away r' S']
+    (ρ : S →+* S') (hρ : ∀ x, ρ (algebraMap R S x) = algebraMap R' S' (f x)) :
+    Function.Surjective ρ := by
+  intro z
+  obtain ⟨⟨x, ⟨_, n, rfl⟩⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers r') z
+  obtain ⟨x₀, rfl⟩ := hf x
+  refine ⟨IsLocalization.mk' S x₀ (⟨r ^ n, n, rfl⟩ : Submonoid.powers r), ?_⟩
+  rw [IsLocalization.eq_mk'_iff_mul_eq]
+  dsimp only
+  rw [← hr, ← map_pow, ← hρ, ← hρ, ← map_mul, IsLocalization.mk'_spec]
+
+/-- The square root `2 s + b` generates `R[s]/(s² + b s + c)` when `2` is invertible. -/
+theorem exists_eq_add_mul_of_ringEquiv {R₀ S₀ : Type*} [CommRing R₀] [CommRing S₀]
+    (h2 : IsUnit (2 : R₀)) {f : Polynomial R₀} (hf : f.Monic) (hdeg : f.natDegree = 2)
+    (κ₀ : R₀ →+* S₀) (e : S₀ ≃+* AdjoinRoot f) (he : ∀ c, e (κ₀ c) = algebraMap R₀ _ c)
+    (z : S₀) : ∃ c₀ c₁ : R₀, z = κ₀ c₀ + κ₀ c₁ *
+      e.symm (2 * AdjoinRoot.root f + algebraMap R₀ _ (f.coeff 1)) := by
+  obtain ⟨c₀, c₁, hz⟩ := AdjoinRoot.exists_eq_add_mul_root hf hdeg (e z)
+  set h := (h2.unit⁻¹ : R₀ˣ)
+  have hh : (2 : R₀) * h = 1 := h2.mul_val_inv
+  refine ⟨c₀ - c₁ * h * f.coeff 1, c₁ * h, e.injective ?_⟩
+  rw [hz, map_add, map_mul, he, he, RingEquiv.apply_symm_apply]
+  have hH : (2 : AdjoinRoot f) * algebraMap R₀ _ h = 1 := by
+    rw [← map_ofNat (algebraMap R₀ (AdjoinRoot f)) 2, ← map_mul, hh, map_one]
+  simp only [map_sub, map_mul]
+  linear_combination (-(algebraMap R₀ _ c₁ * AdjoinRoot.root f)) * hH
+
+/-- The localized chart map from `ℙ²` to `A`. -/
+noncomputable def chartQuotAway :
+    Localization.Away (chartUnit B C hM p a l) →+*
+      Localization.Away (chartQuot A p (chartUnit B C hM p a l)) :=
+  IsLocalization.Away.lift (chartUnit B C hM p a l)
+    (g := (algebraMap (A.chartRing p)
+      (Localization.Away (chartQuot A p (chartUnit B C hM p a l)))).comp
+      (chartQuot A p).toRingHom)
+    (IsLocalization.Away.algebraMap_isUnit (chartQuot A p (chartUnit B C hM p a l)))
+
+theorem chartQuotAway_algebraMap (x : Q0(K, M).chartRing p) :
+    chartQuotAway A B C hM p a l (algebraMap _ _ x) =
+      algebraMap (A.chartRing p) _ (chartQuot A p x) := by
+  simp only [chartQuotAway, IsLocalization.Away.lift, IsLocalization.lift_eq, RingHom.comp_apply]
+  rfl
+
+/-- The localized chart map from `S 0 B C` to `S A B C`. -/
+noncomputable def sChartQuotAway :
+    Localization.Away (sChartMap 0 B C p (linOfVec a) (chartUnit B C hM p a l)) →+*
+      Localization.Away
+        (sChartMap A B C p (linOfVec a) (chartQuot A p (chartUnit B C hM p a l))) :=
+  IsLocalization.Away.lift (sChartMap 0 B C p (linOfVec a) (chartUnit B C hM p a l))
+    (g := (algebraMap (sChartRing A B C p (linOfVec a)) (Localization.Away
+      (sChartMap A B C p (linOfVec a) (chartQuot A p (chartUnit B C hM p a l))))).comp
+        (sChartQuot A B C p (linOfVec a)).toRingHom)
+    (by
+      change IsUnit (algebraMap (sChartRing A B C p (linOfVec a)) (Localization.Away
+        (sChartMap A B C p (linOfVec a) (chartQuot A p (chartUnit B C hM p a l))))
+        (sChartQuot A B C p (linOfVec a) (sChartMap 0 B C p (linOfVec a)
+          (chartUnit B C hM p a l))))
+      rw [← sChartMap_chartQuot]; exact IsLocalization.Away.algebraMap_isUnit _)
+
+theorem sChartQuotAway_algebraMap (x : sChartRing 0 B C p (linOfVec a)) :
+    sChartQuotAway A B C hM p a l (algebraMap _ _ x) =
+      algebraMap (sChartRing A B C p (linOfVec a)) _ (sChartQuot A B C p (linOfVec a) x) := by
+  simp only [sChartQuotAway, IsLocalization.Away.lift, IsLocalization.lift_eq, RingHom.comp_apply]
+  rfl
+
+theorem sChartQuotAway_comp :
+    (sChartQuotAway A B C hM p a l).comp
+        (Localization.awayMap (sChartMap 0 B C p (linOfVec a)) (chartUnit B C hM p a l)) =
+      (Localization.awayMap (sChartMap A B C p (linOfVec a))
+        (chartQuot A p (chartUnit B C hM p a l))).comp (chartQuotAway A B C hM p a l) := by
+  refine IsLocalization.ringHom_ext (Submonoid.powers (chartUnit B C hM p a l))
+    (RingHom.ext fun x ↦ ?_)
+  simp only [RingHom.comp_apply, Localization.awayMap, IsLocalization.Away.map,
+    IsLocalization.map_eq, sChartQuotAway_algebraMap, chartQuotAway_algebraMap]
+  exact congrArg (algebraMap _ _) (sChartMap_chartQuot A B C p (linOfVec a) x).symm
+
+theorem surjective_sChartQuotAway : Function.Surjective (sChartQuotAway A B C hM p a l) :=
+  surjective_of_algebraMap (sChartQuot A B C p (linOfVec a)).toRingHom
+    (fun x ↦ by
+      obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
+      exact ⟨Ideal.Quotient.mk _ y, rfl⟩)
+    (sChartMap 0 B C p (linOfVec a) (chartUnit B C hM p a l))
+    (sChartMap A B C p (linOfVec a) (chartQuot A p (chartUnit B C hM p a l)))
+    (sChartMap_chartQuot A B C p (linOfVec a) (chartUnit B C hM p a l)).symm _
+    (sChartQuotAway_algebraMap A B C hM p a l)
+
+/-- The local model of `S 0 B C` as a ring isomorphism. -/
+noncomputable def localModelEquiv :
+    Localization.Away (sChartMap 0 B C p (linOfVec a) (chartUnit B C hM p a l)) ≃+*
+      AdjoinRoot (lineQuadratic B C hM p a l) :=
+  RingEquiv.ofRingHom (sAwayToModel B C hM p a l) (modelToSChart B C hM p a l)
+    (sAwayToModel_modelToSChart B C hM p a l) (modelToSChart_sAwayToModel B C hM p a l)
+
+theorem localModelEquiv_awayMap (c : Localization.Away (chartUnit B C hM p a l)) :
+    localModelEquiv B C hM p a l
+      (Localization.awayMap (sChartMap 0 B C p (linOfVec a)) (chartUnit B C hM p a l) c) =
+      algebraMap _ _ c := by
+  rw [localModelEquiv, ← RingEquiv.coe_toRingHom, RingEquiv.toRingHom_ofRingHom]
+  exact RingHom.congr_fun (sAwayToModel_comp_kappa B C hM p a l) c
+
+/-- The square root `2 s + b` of the discriminant on the local model of `S 0 B C`. -/
+noncomputable def sqrtDisc₀ :
+    Localization.Away (sChartMap 0 B C p (linOfVec a) (chartUnit B C hM p a l)) :=
+  (localModelEquiv B C hM p a l).symm (2 * AdjoinRoot.root (lineQuadratic B C hM p a l) +
+    algebraMap _ _ ((lineQuadratic B C hM p a l).coeff 1))
+
+theorem sqrtDisc₀_sq [Nontrivial (Localization.Away (chartUnit B C hM p a l))] :
+    sqrtDisc₀ B C hM p a l ^ 2 =
+    Localization.awayMap (sChartMap 0 B C p (linOfVec a)) (chartUnit B C hM p a l)
+      ((lineQuadratic B C hM p a l).coeff 1 ^ 2 - 4 * (lineQuadratic B C hM p a l).coeff 0) := by
+  apply (localModelEquiv B C hM p a l).injective
+  rw [map_pow, sqrtDisc₀, RingEquiv.apply_symm_apply,
+    AdjoinRoot.two_mul_root_add_sq (monic_lineQuadratic B C hM p a l)
+      (natDegree_lineQuadratic B C hM p a l), localModelEquiv_awayMap]
+
+theorem exists_eq_add_mul_sqrtDisc₀ [NeZero (2 : K)]
+    [Nontrivial (Localization.Away (chartUnit B C hM p a l))]
+    (z : Localization.Away (sChartMap 0 B C p (linOfVec a) (chartUnit B C hM p a l))) :
+    ∃ c₀ c₁ : Localization.Away (chartUnit B C hM p a l),
+      z = Localization.awayMap (sChartMap 0 B C p (linOfVec a)) (chartUnit B C hM p a l) c₀ +
+        Localization.awayMap (sChartMap 0 B C p (linOfVec a)) (chartUnit B C hM p a l) c₁ *
+          sqrtDisc₀ B C hM p a l := by
+  have h2 : IsUnit (2 : Localization.Away (chartUnit B C hM p a l)) := by
+    have := (NeZero.ne (2 : K)).isUnit.map
+      (algebraMap K (Localization.Away (chartUnit B C hM p a l)))
+    rwa [map_ofNat] at this
+  exact exists_eq_add_mul_of_ringEquiv h2 (monic_lineQuadratic B C hM p a l)
+    (natDegree_lineQuadratic B C hM p a l) _ (localModelEquiv B C hM p a l)
+    (localModelEquiv_awayMap B C hM p a l) z
+
+/-- The square root of `-w² D` on the chart of `S A B C`. -/
+noncomputable def sqrtDualA :
+    Localization.Away (sChartMap A B C p (linOfVec a) (chartQuot A p (chartUnit B C hM p a l))) :=
+  sChartQuotAway A B C hM p a l (sqrtDisc₀ B C hM p a l)
+
+/-- **A square root of `-D` on the chart `D(ḡ)` of `S → A`.** There is a unit `w` on the chart of
+`A` with `y² + w² D = 0` for the square root `y = sqrtDualA` on the chart of `S`. -/
 theorem exists_sq_eq_dualPoly_A [Nontrivial (Localization.Away (chartUnit B C hM p a l))] :
-    ∃ (y : Localization.Away (sChartMap A B C p (linOfVec a)
-        (chartQuot A p (chartUnit B C hM p a l))))
-      (w : Localization.Away (chartQuot A p (chartUnit B C hM p a l))), IsUnit w ∧
-      y ^ 2 + Localization.awayMap (sChartMap A B C p (linOfVec a))
+    ∃ (w : Localization.Away (chartQuot A p (chartUnit B C hM p a l))), IsUnit w ∧
+      sqrtDualA A B C hM p a l ^ 2 + Localization.awayMap (sChartMap A B C p (linOfVec a))
         (chartQuot A p (chartUnit B C hM p a l))
           (w ^ 2 * algebraMap (A.chartRing p) _
             (Ideal.Quotient.mk (Ideal.span {A.eqn, p - 1}) (dualPoly B C hM))) = 0 := by
-  set g := chartUnit B C hM p a l
-  set q := linOfVec a
-  -- The localized quotient maps from `ℙ²` to `A`.
-  have hσ : IsUnit ((algebraMap (A.chartRing p) (Localization.Away (chartQuot A p g))).comp
-      (chartQuot A p).toRingHom g) :=
-    show IsUnit (algebraMap (A.chartRing p) (Localization.Away (chartQuot A p g))
-      (chartQuot A p g)) from
-      IsLocalization.Away.algebraMap_isUnit _
-  let σ : Localization.Away g →+* Localization.Away (chartQuot A p g) :=
-    IsLocalization.Away.lift g hσ
-  have hρ : IsUnit ((algebraMap (sChartRing A B C p q)
-      (Localization.Away (sChartMap A B C p q (chartQuot A p g)))).comp
-        (sChartQuot A B C p q).toRingHom
-      (sChartMap 0 B C p q g)) := by
-    rw [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-      ← sChartMap_chartQuot]
-    exact IsLocalization.Away.algebraMap_isUnit _
-  let ρ : Localization.Away (sChartMap 0 B C p q g) →+*
-      Localization.Away (sChartMap A B C p q (chartQuot A p g)) :=
-    IsLocalization.Away.lift (sChartMap 0 B C p q g) hρ
-  have hcomm : ρ.comp (Localization.awayMap (sChartMap 0 B C p q) g) =
-      (Localization.awayMap (sChartMap A B C p q) (chartQuot A p g)).comp σ := by
-    refine IsLocalization.ringHom_ext (Submonoid.powers g) (RingHom.ext fun x ↦ ?_)
-    simp only [RingHom.comp_apply, Localization.awayMap, IsLocalization.Away.map,
-      IsLocalization.map_eq, ρ, σ, IsLocalization.Away.lift, IsLocalization.lift_eq]
-    exact congrArg (algebraMap _ (Localization.Away (sChartMap A B C p q (chartQuot A p g))))
-      (sChartMap_chartQuot A B C p q x).symm
-  have hσD : σ (algebraMap (Q0(K, M).chartRing p) _
-      (Ideal.Quotient.mk (Ideal.span {Q0(K, M).eqn, p - 1}) (dualPoly B C hM))) =
-      algebraMap (A.chartRing p) (Localization.Away (chartQuot A p g))
-        (Ideal.Quotient.mk (Ideal.span {A.eqn, p - 1}) (dualPoly B C hM)) := by
-    simp only [σ, IsLocalization.Away.lift, IsLocalization.lift_eq]
-    rfl
-  -- The square root on the local model of `S 0 B C`.
-  have := (monic_lineQuadratic B C hM p a l)
-  obtain ⟨eS, he_def⟩ : ∃ eS, eS = RingEquiv.ofRingHom (sAwayToModel B C hM p a l)
-      (modelToSChart B C hM p a l) (sAwayToModel_modelToSChart B C hM p a l)
-      (modelToSChart_sAwayToModel B C hM p a l) := ⟨_, rfl⟩
-  have hE (x) : eS x = sAwayToModel B C hM p a l x := by
-    rw [← RingEquiv.coe_toRingHom, he_def, RingEquiv.toRingHom_ofRingHom]
-  have he := sAwayToModel_comp_kappa B C hM p a l
-  set y₀ := eS.symm (2 * AdjoinRoot.root (lineQuadratic B C hM p a l) +
-    algebraMap _ _ ((lineQuadratic B C hM p a l).coeff 1))
-  have hy₀ : y₀ ^ 2 = Localization.awayMap (sChartMap 0 B C p q) g
-      ((lineQuadratic B C hM p a l).coeff 1 ^ 2 - 4 * (lineQuadratic B C hM p a l).coeff 0) := by
-    apply eS.injective
-    rw [map_pow, RingEquiv.apply_symm_apply,
-      AdjoinRoot.two_mul_root_add_sq (monic_lineQuadratic B C hM p a l)
-        (natDegree_lineQuadratic B C hM p a l)]
-    rw [hE]
-    exact (RingHom.congr_fun he _).symm
   obtain ⟨w, hw, hdisc⟩ := disc_lineQuadratic_eq_dualPoly B C hM p a l
   have h0 : ((lineQuadratic B C hM p a l).coeff 1 ^ 2 - 4 * (lineQuadratic B C hM p a l).coeff 0)
       + w ^ 2 * algebraMap (Q0(K, M).chartRing p) _
         (Ideal.Quotient.mk (Ideal.span {Q0(K, M).eqn, p - 1}) (dualPoly B C hM)) = 0 := by
     rw [hdisc]; ring
-  exact ⟨ρ y₀, σ w, RingHom.isUnit_map σ hw,
-    sq_add_eq_zero_of_comm _ _ σ ρ hcomm y₀ _ w _ _ hy₀ h0 hσD⟩
+  have hσD : chartQuotAway A B C hM p a l (algebraMap (Q0(K, M).chartRing p) _
+      (Ideal.Quotient.mk (Ideal.span {Q0(K, M).eqn, p - 1}) (dualPoly B C hM))) =
+      algebraMap (A.chartRing p) _
+        (Ideal.Quotient.mk (Ideal.span {A.eqn, p - 1}) (dualPoly B C hM)) := by
+    rw [chartQuotAway_algebraMap]; rfl
+  exact ⟨chartQuotAway A B C hM p a l w, RingHom.isUnit_map _ hw,
+    sq_add_eq_zero_of_comm _ _ _ _ (sChartQuotAway_comp A B C hM p a l) _ _ w _ _
+      (sqrtDisc₀_sq B C hM p a l) h0 hσD⟩
+
+/-- **The square root generates** the chart ring of `S A B C` over that of `A`. -/
+theorem exists_eq_add_mul_sqrtDualA [NeZero (2 : K)]
+    [Nontrivial (Localization.Away (chartUnit B C hM p a l))]
+    (z : Localization.Away (sChartMap A B C p (linOfVec a)
+      (chartQuot A p (chartUnit B C hM p a l)))) :
+    ∃ r₀ r₁, z = Localization.awayMap (sChartMap A B C p (linOfVec a))
+        (chartQuot A p (chartUnit B C hM p a l)) r₀ +
+      Localization.awayMap (sChartMap A B C p (linOfVec a))
+        (chartQuot A p (chartUnit B C hM p a l)) r₁ * sqrtDualA A B C hM p a l := by
+  have hgen := exists_eq_add_mul_sqrtDisc₀ B C hM p a l
+  have hsurj := surjective_sChartQuotAway A B C hM p a l
+  have hcomm := sChartQuotAway_comp A B C hM p a l
+  obtain ⟨z₀, rfl⟩ := hsurj z
+  obtain ⟨c₀, c₁, rfl⟩ := hgen z₀
+  refine ⟨chartQuotAway A B C hM p a l c₀, chartQuotAway A B C hM p a l c₁, ?_⟩
+  rw [RingHom.map_add, RingHom.map_mul, ← RingHom.comp_apply (sChartQuotAway A B C hM p a l),
+    ← RingHom.comp_apply (sChartQuotAway A B C hM p a l), hcomm]
+  rfl
+
+end SquareRoot

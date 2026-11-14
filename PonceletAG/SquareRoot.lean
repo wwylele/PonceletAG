@@ -75,7 +75,8 @@ theorem exists_sq_eq_neg_chartFunction_dualPoly [NeZero (2 : K)] (hM : Module.fi
   have : Nonempty (Spec (.of (A.chartRing (X k)))) := by
     obtain ⟨t⟩ := ‹Nonempty (Spec (.of (Localization.Away gA)))›
     exact ⟨Spec.map (CommRingCat.ofHom (algebraMap _ (Localization.Away gA))) t⟩
-  obtain ⟨yR, w, hw, hyR⟩ := exists_sq_eq_dualPoly_A A B C hM (X k) a l
+  obtain ⟨w, hw, hyR⟩ := exists_sq_eq_dualPoly_A A B C hM (X k) a l
+  set yR := sqrtDualA A B C hM (X k) a l
   set jA := chartAwayιA A (X k) hX gA
   set jS := sAwayιA A B C (X k) hX (linOfVec a) hq gA
   -- Transport along `S → A`.

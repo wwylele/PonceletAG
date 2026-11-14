@@ -107,4 +107,24 @@ theorem Scheme.Hom.toFunctionField_algebraMap {k : Type u} [CommRing k] [X.Over 
     exact congrArg (fun t ↦ (Scheme.ΓSpecIso (.of k)).inv ≫ t) (Scheme.Hom.app_eq_appLE _).symm
   exact (congr(($hmor).hom c)).symm
 
+/-- **Every rational function is a quotient of chart functions**: the function field of `X` is the
+fraction field of the ring of a nonempty affine chart. -/
+theorem Scheme.Hom.exists_eq_toFunctionField_div (f : X.functionField) :
+    ∃ a b : R, j.toFunctionField b ≠ 0 ∧ f = j.toFunctionField a / j.toFunctionField b := by
+  have hU : IsAffineOpen (j ''ᵁ ⊤) := by
+    rw [Scheme.Hom.image_top_eq_opensRange]; exact isAffineOpen_opensRange j
+  have := functionField_isFractionRing_of_isAffineOpen (X := X) (j ''ᵁ ⊤) hU
+  have hsec (s : Γ(X, j ''ᵁ ⊤)) : j.toFunctionField ((Scheme.ΓSpecIso R).hom ((j.appIso ⊤).hom s)) =
+      algebraMap _ X.functionField s := by
+    change X.germToFunctionField (j ''ᵁ ⊤) ((j.appIso ⊤).inv ((Scheme.ΓSpecIso R).inv
+      ((Scheme.ΓSpecIso R).hom ((j.appIso ⊤).hom s)))) = _
+    rw [Iso.hom_inv_id_apply, Iso.hom_inv_id_apply]
+    rfl
+  obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := Γ(X, j ''ᵁ ⊤)) f
+  refine ⟨(Scheme.ΓSpecIso R).hom ((j.appIso ⊤).hom a),
+    (Scheme.ΓSpecIso R).hom ((j.appIso ⊤).hom b), ?_, by rw [hsec, hsec]⟩
+  rw [hsec]
+  exact (IsFractionRing.injective Γ(X, j ''ᵁ ⊤) X.functionField).ne
+    (nonZeroDivisors.ne_zero hb) |>.trans_eq (map_zero _)
+
 end AlgebraicGeometry

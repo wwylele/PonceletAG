@@ -16,6 +16,7 @@ public import PonceletAG.GenusS
 public import PonceletAG.Hom
 public import PonceletAG.Involution
 public import PonceletAG.LocalModelA
+public import PonceletAG.PlaceChart
 public import PonceletAG.Polynomial
 public import PonceletAG.Projection
 public import PonceletAG.QuadInvolution
@@ -27,3 +28,4 @@ public import PonceletAG.SchemeInvolution
 public import PonceletAG.SchemeLemma
 public import PonceletAG.SquareRoot
 public import PonceletAG.Theorem
+public import PonceletAG.Transversal
