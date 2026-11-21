@@ -88,9 +88,9 @@ theorem chartFunction_transition (k' : Fin (Module.finrank K M))
   have : Nonempty V := by
     obtain ⟨x, hx₁, hx₂⟩ := nonempty_preirreducible_inter U'.isOpen U.isOpen
       (by obtain ⟨x⟩ := (inferInstance : Nonempty (Proj.basicOpen Q.grading
-            (Ideal.Quotient.mk Q.ideal (X k')))); exact ⟨x.1, x.2⟩)
+            (Ideal.Quotient.mk Q.ideal (X k')))); exact ⟨x.val, x.property⟩)
       (by obtain ⟨x⟩ := (inferInstance : Nonempty (Proj.basicOpen Q.grading
-            (Ideal.Quotient.mk Q.ideal (X k)))); exact ⟨x.1, x.2⟩)
+            (Ideal.Quotient.mk Q.ideal (X k)))); exact ⟨x.val, x.property⟩)
     exact ⟨⟨x, hV ▸ ⟨hx₁, hx₂⟩⟩⟩
   have hmul := Q.ratioBy_mul q hq (X k') (isHomogeneous_X K k') (X k) (isHomogeneous_X K k) h h'
   have hg (W : Q.scheme.Opens) (hW : V ≤ W) [Nonempty W] (t : Γ(Q.scheme, W)) :

@@ -156,12 +156,12 @@ namespace Poncelet
 open Classical in
 /-- `(X, Y) ↦ (X, Y')`: the other pair with the same point `X`, if any. -/
 noncomputable def flipBPair (z : s A B C) : s A B C :=
-  if h : ∃ w : s A B C, w.1.1 = z.1.1 ∧ w ≠ z then h.choose else z
+  if h : ∃ w : s A B C, w.val.1 = z.val.1 ∧ w ≠ z then h.choose else z
 
 open Classical in
 /-- `(X, Y) ↦ (X', Y)`: the other pair with the same line `Y`, if any. -/
 noncomputable def flipAPair (z : s A B C) : s A B C :=
-  if h : ∃ w : s A B C, w.1.2 = z.1.2 ∧ w ≠ z then h.choose else z
+  if h : ∃ w : s A B C, w.val.2 = z.val.2 ∧ w ≠ z then h.choose else z
 
 variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
   (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
@@ -169,7 +169,7 @@ variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nonde
 omit [NeZero (2 : K)] in
 include hM hB hC in
 /-- At most two pairs share a point `X`. -/
-theorem eq_of_fst_eq_of_ne {z w w' : s A B C} (hw : w.1.1 = z.1.1) (hw' : w'.1.1 = z.1.1)
+theorem eq_of_fst_eq_of_ne {z w w' : s A B C} (hw : w.val.1 = z.val.1) (hw' : w'.val.1 = z.val.1)
     (hwz : w ≠ z) (hw'z : w' ≠ z) : w = w' := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
   obtain ⟨⟨X₁, Y₁⟩, h₁⟩ := w
@@ -191,7 +191,7 @@ theorem eq_of_fst_eq_of_ne {z w w' : s A B C} (hw : w.1.1 = z.1.1) (hw' : w'.1.1
 omit [NeZero (2 : K)] in
 include hM hA hC in
 /-- At most two pairs share a line `Y`. -/
-theorem eq_of_snd_eq_of_ne {z w w' : s A B C} (hw : w.1.2 = z.1.2) (hw' : w'.1.2 = z.1.2)
+theorem eq_of_snd_eq_of_ne {z w w' : s A B C} (hw : w.val.2 = z.val.2) (hw' : w'.val.2 = z.val.2)
     (hwz : w ≠ z) (hw'z : w' ≠ z) : w = w' := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
   obtain ⟨⟨X₁, Y₁⟩, h₁⟩ := w
@@ -213,17 +213,17 @@ theorem eq_of_snd_eq_of_ne {z w w' : s A B C} (hw : w.1.2 = z.1.2) (hw' : w'.1.2
 
 omit [NeZero (2 : K)] in
 include hM hB hC in
-theorem flipBPair_eq {z w : s A B C} (hw : w.1.1 = z.1.1) (hwz : w ≠ z) :
+theorem flipBPair_eq {z w : s A B C} (hw : w.val.1 = z.val.1) (hwz : w ≠ z) :
     flipBPair A B C z = w := by
-  have h : ∃ w : s A B C, w.1.1 = z.1.1 ∧ w ≠ z := ⟨w, hw, hwz⟩
+  have h : ∃ w : s A B C, w.val.1 = z.val.1 ∧ w ≠ z := ⟨w, hw, hwz⟩
   rw [flipBPair, dite_eq_left_of_eq_true (eq_true h)]
   exact eq_of_fst_eq_of_ne A B C hM hB hC h.choose_spec.1 hw h.choose_spec.2 hwz
 
 omit [NeZero (2 : K)] in
 include hM hA hC in
-theorem flipAPair_eq {z w : s A B C} (hw : w.1.2 = z.1.2) (hwz : w ≠ z) :
+theorem flipAPair_eq {z w : s A B C} (hw : w.val.2 = z.val.2) (hwz : w ≠ z) :
     flipAPair A B C z = w := by
-  have h : ∃ w : s A B C, w.1.2 = z.1.2 ∧ w ≠ z := ⟨w, hw, hwz⟩
+  have h : ∃ w : s A B C, w.val.2 = z.val.2 ∧ w ≠ z := ⟨w, hw, hwz⟩
   rw [flipAPair, dite_eq_left_of_eq_true (eq_true h)]
   exact eq_of_snd_eq_of_ne A B C hM hA hC h.choose_spec.1 hw h.choose_spec.2 hwz
 
@@ -231,7 +231,7 @@ omit [NeZero (2 : K)] in
 include hM hA hC in
 @[simp]
 theorem flipAPair_flipAPair (z : s A B C) : flipAPair A B C (flipAPair A B C z) = z := by
-  by_cases h : ∃ w : s A B C, w.1.2 = z.1.2 ∧ w ≠ z
+  by_cases h : ∃ w : s A B C, w.val.2 = z.val.2 ∧ w ≠ z
   · have h1 : flipAPair A B C z = h.choose := by
       unfold flipAPair; exact dite_eq_left_of_eq_true (eq_true h)
     rw [h1]
@@ -246,7 +246,7 @@ theorem flipAPair_injective : Function.Injective (flipAPair A B C) :=
   Function.LeftInverse.injective (flipAPair_flipAPair A B C hM hA hC)
 
 omit [NeZero (2 : K)] in
-theorem sToA_sPt_eq_of_fst_eq [NeZero (2 : K)] {z w : s A B C} (h : z.1.1 = w.1.1) :
+theorem sToA_sPt_eq_of_fst_eq [NeZero (2 : K)] {z w : s A B C} (h : z.val.1 = w.val.1) :
     sToA A B C (sPt z) = sToA A B C (sPt w) := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
   obtain ⟨⟨X', Y'⟩, hw⟩ := w
@@ -255,7 +255,7 @@ theorem sToA_sPt_eq_of_fst_eq [NeZero (2 : K)] {z w : s A B C} (h : z.1.1 = w.1.
   rw [sToA_sPt, sToA_sPt]
 
 omit [NeZero (2 : K)] in
-theorem sToB_sPt_eq_of_snd_eq [NeZero (2 : K)] {z w : s A B C} (h : z.1.2 = w.1.2) :
+theorem sToB_sPt_eq_of_snd_eq [NeZero (2 : K)] {z w : s A B C} (h : z.val.2 = w.val.2) :
     sToB A B C (sPt z) = sToB A B C (sPt w) := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
   obtain ⟨⟨X', Y'⟩, hw⟩ := w
@@ -295,7 +295,7 @@ theorem sCodimPt_surjective [IsAlgClosed K] [IsIntegral (S A B C)]
   fun x ↦ by
     have hdim' : ∀ y : S A B C, coheight y ≤ 1 := fun y ↦ by
       exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim y).trans hdim.le
-    obtain ⟨z, hz⟩ := exists_sPt_eq x.1 (isClosed_singleton_of_coheight_le_one hdim' x)
+    obtain ⟨z, hz⟩ := exists_sPt_eq x.val (isClosed_singleton_of_coheight_le_one hdim' x)
     exact ⟨z, Subtype.ext hz⟩
 
 section Bridge

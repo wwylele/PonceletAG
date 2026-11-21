@@ -64,9 +64,9 @@ theorem exists_chart_localModel [NeZero (2 : K)] (hM : Module.finrank K M = 3)
 `Spec R[s]/(monic quadratic) → Spec R`. -/
 theorem sToA_zero_localModel [NeZero (2 : K)] (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
-    ∃ U : Q0(K, M).scheme.affineOpens, y ∈ U.1 ∧
+    ∃ U : Q0(K, M).scheme.affineOpens, y ∈ U.val ∧
       ∃ (R : Type _) (_ : CommRing R) (f : Polynomial R), f.Monic ∧ f.natDegree = 2 ∧
-        Nonempty (Arrow.mk (sToA 0 B C ∣_ U.1) ≅
+        Nonempty (Arrow.mk (sToA 0 B C ∣_ U.val) ≅
           Arrow.mk (Spec.map (CommRingCat.ofHom (algebraMap R (AdjoinRoot f))))) := by
   obtain ⟨p, hp, q, hq, g, hy, hcont, f, hf, hdeg, e, he⟩ :=
     exists_chart_localModel B C hM hB hC y

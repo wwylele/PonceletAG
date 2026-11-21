@@ -5,6 +5,7 @@ public import TauCeti.FieldTheory.FunctionField.RiemannRoch.Genus
 public import TauCeti.FieldTheory.FunctionField.Divisor.Conorm
 public import TauCeti.FieldTheory.FunctionField.Place.Extension.Galois
 public import TauCeti.FieldTheory.FunctionField.Place.Extension.Degree
+public import TauCeti.FieldTheory.Galois.Basic
 
 /-! # The fibre relation for a quadratic extension of function fields
 
@@ -52,17 +53,9 @@ variable {F' : Type*} [Field F'] [Algebra k F'] [Algebra F F'] [IsScalarTower k 
 
 include h2 hσ in
 /-- The automorphisms of a quadratic Galois extension are `1` and `σ`. -/
-theorem eq_one_or_eq_of_finrank_eq_two (τ : F' ≃ₐ[F] F') : τ = 1 ∨ τ = σ := by
-  classical
-  by_contra h
-  push Not at h
-  have hcard : Fintype.card (F' ≃ₐ[F] F') = 2 := by
-    rw [← h2, ← IsGalois.card_aut_eq_finrank, Nat.card_eq_fintype_card]
-  have : ({1, σ, τ} : Finset (F' ≃ₐ[F] F')).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [hσ.symm, h.1.symm]),
-      Finset.card_pair (Ne.symm h.2)]
-  have := Finset.card_le_univ ({1, σ, τ} : Finset (F' ≃ₐ[F] F'))
-  omega
+theorem eq_one_or_eq_of_finrank_eq_two (τ : F' ≃ₐ[F] F') : τ = 1 ∨ τ = σ :=
+  have : Algebra.IsQuadraticExtension F F' := { finrank_eq_two' := h2 }
+  Algebra.IsQuadraticExtension.algEquiv_eq_one_or_eq F F' hσ τ
 
 instance : ∀ P : Place k F, Finite {P' : Place k F' // P'.restrict k F = P} :=
   fun P ↦ (Place.finite_setOf_restrict_eq (k' := k) (F' := F') k F P).to_subtype

@@ -289,7 +289,7 @@ theorem toZero_toSpecK : Q.toZero ≫ Q0(K, M).toSpecK = Q.toSpecK := by
   refine (Proj.mapAffineOpenCover _ Q.irrelevant_le_map_ringFromZero).openCover.hom_ext _ _
     fun s ↦ ?_
   simp only [Scheme.AffineOpenCover.openCover_f, Proj.mapAffineOpenCover_f, toZero]
-  rw [Proj.awayι_comp_map_assoc _ _ _ _ s.2.2, Proj.awayι_toSpecZero_assoc,
+  rw [Proj.awayι_comp_map_assoc _ _ _ _ s.2.property, Proj.awayι_toSpecZero_assoc,
     Proj.awayι_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp, ← Spec.map_comp]
   refine congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_))
   simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply]

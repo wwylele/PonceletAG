@@ -33,7 +33,7 @@ theorem IsLocalization.map_comap_eq_comap_map
     obtain ⟨⟨a, m⟩, rfl⟩ := IsLocalization.mk'_surjective M s
     rw [Ideal.mem_comap] at hs
     have hρ : ρf (IsLocalization.mk' S a m) =
-        IsLocalization.mk' S' (ρ a) (⟨ρ m, m, m.2, rfl⟩ : M.map ρ) := by
+        IsLocalization.mk' S' (ρ a) (⟨ρ m, m, m.property, rfl⟩ : M.map ρ) := by
       rw [IsLocalization.eq_mk'_iff_mul_eq, ← h', ← map_mul, IsLocalization.mk'_spec, h']
     rw [hρ, IsLocalization.mk'_mem_map_algebraMap_iff] at hs
     obtain ⟨_, ⟨m', hm', rfl⟩, hm⟩ := hs

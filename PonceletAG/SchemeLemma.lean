@@ -97,13 +97,13 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Gluing: a morphism that is locally on the target `Spec R[s]/(monic of degree n) → Spec R`
 is finite and flat of rank `n`. -/
 theorem isFinite_flat_finrank_of_localModel {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
-    (H : ∀ y, ∃ U : Y.affineOpens, y ∈ U.1 ∧
+    (H : ∀ y, ∃ U : Y.affineOpens, y ∈ U.val ∧
       ∃ (R : Type u) (_ : CommRing R) (g : Polynomial R), g.Monic ∧ g.natDegree = n ∧
-        Nonempty (Arrow.mk (f ∣_ U.1) ≅
+        Nonempty (Arrow.mk (f ∣_ U.val) ≅
           Arrow.mk (Spec.map (CommRingCat.ofHom (algebraMap R (AdjoinRoot g)))))) :
     IsFinite f ∧ Flat f ∧ ∀ y, f.finrank y = n := by
   choose U hyU R _ g hg hdeg e using H
-  have hU : ⨆ y, (U y).1 = ⊤ :=
+  have hU : ⨆ y, (U y).val = ⊤ :=
     top_le_iff.mp fun y _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨y, hyU y⟩
   have hmod := fun y ↦ isFinite_flat_SpecMap_adjoinRoot (g y) (hg y)
   have hfin : IsFinite f := IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsFinite) _ hU
@@ -114,11 +114,11 @@ theorem isFinite_flat_finrank_of_localModel {X Y : Scheme.{u}} (f : X ⟶ Y) (n 
   have := (hmod y).1
   have := (hmod y).2.1
   have h₁ := Scheme.Hom.finrank_of_isPullback _ _ _ _
-    (isPullback_morphismRestrict f (U y).1).flip (⟨y, hyU y⟩ : (U y).1)
-  have sq : CommSq (e y).some.hom.left (f ∣_ (U y).1)
+    (isPullback_morphismRestrict f (U y).val).flip (⟨y, hyU y⟩ : (U y).val)
+  have sq : CommSq (e y).some.hom.left (f ∣_ (U y).val)
       (Spec.map (CommRingCat.ofHom (algebraMap (R y) (AdjoinRoot (g y)))))
       (e y).some.hom.right := ⟨(e y).some.hom.w⟩
   have h₂ := Scheme.Hom.finrank_of_isPullback _ _ _ _ (IsPullback.of_horiz_isIso sq)
-    (⟨y, hyU y⟩ : (U y).1)
+    (⟨y, hyU y⟩ : (U y).val)
   rw [← hdeg y, ← (hmod y).2.2 _, ← h₂, h₁]
   rfl

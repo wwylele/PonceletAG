@@ -183,7 +183,7 @@ theorem planeCurveIso_hom_over :
     (Q.ofPlaneRing_comp_toPlaneRing hM))).openCover.hom_ext _ _ fun s ↦ ?_
   simp only [Scheme.AffineOpenCover.openCover_f, Proj.mapAffineOpenCover_f, planeCurveIso,
     HomogeneousIdeal.over_proj_quotientGrading, Proj.toSpecCoeff_def]
-  rw [Proj.awayι_comp_map_assoc _ _ _ _ s.2.2, Proj.awayι_toSpecZero_assoc,
+  rw [Proj.awayι_comp_map_assoc _ _ _ _ s.2.property, Proj.awayι_toSpecZero_assoc,
     Proj.awayι_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp, ← Spec.map_comp]
   refine congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_))
   simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply]
@@ -386,7 +386,7 @@ include hM hQ in
 /-- A nondegenerate conic has dimension one. -/
 theorem topologicalKrullDim_scheme : topologicalKrullDim Q.scheme = 1 := by
   have := Q.fact_irreducible_planeEqn hM hQ
-  rw [(Q.planeCurveIso hM).hom.topologicalKrullDim_eq_of_flat_of_surjective]
+  rw [(Q.planeCurveIso hM).hom.topologicalKrullDim_eq_of_flat_of_surjective_of_locallyQuasiFinite]
   exact (projectivePlaneCurve.isCurveOver (Q.planeEqn_isHomogeneous hM)
     (Q.planeEqn_smooth hM hQ)).topologicalKrullDim_eq_one
 

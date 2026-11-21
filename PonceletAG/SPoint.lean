@@ -3,6 +3,7 @@ module
 public import PonceletAG.ConicPoint
 public import PonceletAG.GenusS
 public import TauCeti.AlgebraicGeometry.AugmentationPoint.ClosedPoints
+public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 
 /-! # `K`-points of `S`
 
@@ -254,28 +255,28 @@ theorem normCoords_self {v : M} {k : Fin (Module.finrank K M)}
 /-- The `K`-point of `S` at a pair `z ∈ s A B C`. -/
 noncomputable def sPPoint (z : s A B C) : Spec (.of K) ⟶ S A B C :=
   sKPoint A B C
-    (aeval_normCoords ((A.pass_iff_rep _).mp z.2.1) (QuadraticForm.exists_coords_ne_zero
-      z.1.1.rep_ne_zero).choose)
-    (aeval_normCoords ((B.pass_iff_rep _).mp z.2.2.1) (QuadraticForm.exists_coords_ne_zero
-      z.1.2.rep_ne_zero).choose)
-    (normCoords_self (QuadraticForm.exists_coords_ne_zero z.1.1.rep_ne_zero).choose_spec)
-    (normCoords_self (QuadraticForm.exists_coords_ne_zero z.1.2.rep_ne_zero).choose_spec)
+    (aeval_normCoords ((A.pass_iff_rep _).mp z.property.1) (QuadraticForm.exists_coords_ne_zero
+      z.val.1.rep_ne_zero).choose)
+    (aeval_normCoords ((B.pass_iff_rep _).mp z.property.2.1) (QuadraticForm.exists_coords_ne_zero
+      z.val.2.rep_ne_zero).choose)
+    (normCoords_self (QuadraticForm.exists_coords_ne_zero z.val.1.rep_ne_zero).choose_spec)
+    (normCoords_self (QuadraticForm.exists_coords_ne_zero z.val.2.rep_ne_zero).choose_spec)
     (by
       rw [eval_poly_smul, eval_poly_coords]
-      have : C z.1.1.rep z.1.2.rep = 0 := by
-        have h := z.2.2.2
-        rw [← Projectivization.mk_rep z.1.1, ← Projectivization.mk_rep z.1.2] at h
+      have : C z.val.1.rep z.val.2.rep = 0 := by
+        have h := z.property.2.2
+        rw [← Projectivization.mk_rep z.val.1, ← Projectivization.mk_rep z.val.2] at h
         exact h
       rw [this, mul_zero])
 
-theorem sPPoint_sToA (z : s A B C) : sPPoint z ≫ sToA A B C = A.pPoint z.1.1 z.2.1 := by
+theorem sPPoint_sToA (z : s A B C) : sPPoint z ≫ sToA A B C = A.pPoint z.val.1 z.property.1 := by
   rw [sPPoint, sKPoint_sToA, QuadraticForm.pPoint, QuadraticForm.kPoint_eq_kPoint_iff]
-  have h := (QuadraticForm.exists_coords_ne_zero (K := K) z.1.1.rep_ne_zero).choose_spec
+  have h := (QuadraticForm.exists_coords_ne_zero (K := K) z.val.1.rep_ne_zero).choose_spec
   exact ⟨_, h, by rw [normCoords, smul_smul, mul_inv_cancel₀ h, one_smul]⟩
 
-theorem sPPoint_sToB (z : s A B C) : sPPoint z ≫ sToB A B C = B.pPoint z.1.2 z.2.2.1 := by
+theorem sPPoint_sToB (z : s A B C) : sPPoint z ≫ sToB A B C = B.pPoint z.val.2 z.property.2.1 := by
   rw [sPPoint, sKPoint_sToB, QuadraticForm.pPoint, QuadraticForm.kPoint_eq_kPoint_iff]
-  have h := (QuadraticForm.exists_coords_ne_zero (K := K) z.1.2.rep_ne_zero).choose_spec
+  have h := (QuadraticForm.exists_coords_ne_zero (K := K) z.val.2.rep_ne_zero).choose_spec
   exact ⟨_, h, by rw [normCoords, smul_smul, mul_inv_cancel₀ h, one_smul]⟩
 
 @[reassoc (attr := simp)]
@@ -315,22 +316,22 @@ theorem exists_eq_sPPoint (t : Spec (.of K) ⟶ S A B C) (ht : t ≫ sToA A B C 
 noncomputable def sPt (z : s A B C) : S A B C := sPPoint z (IsLocalRing.closedPoint K)
 
 theorem sToA_sPt (z : s A B C) :
-    sToA A B C (sPt z) = A.pPoint z.1.1 z.2.1 (IsLocalRing.closedPoint K) := by
+    sToA A B C (sPt z) = A.pPoint z.val.1 z.property.1 (IsLocalRing.closedPoint K) := by
   rw [sPt, ← sPPoint_sToA]
   rfl
 
 theorem sToB_sPt (z : s A B C) :
-    sToB A B C (sPt z) = B.pPoint z.1.2 z.2.2.1 (IsLocalRing.closedPoint K) := by
+    sToB A B C (sPt z) = B.pPoint z.val.2 z.property.2.1 (IsLocalRing.closedPoint K) := by
   rw [sPt, ← sPPoint_sToB]
   rfl
 
 theorem fst_eq_of_sToA_sPt_eq {z w : s A B C} (h : sToA A B C (sPt z) = sToA A B C (sPt w)) :
-    z.1.1 = w.1.1 := by
+    z.val.1 = w.val.1 := by
   rw [sToA_sPt, sToA_sPt] at h
   exact A.eq_of_pPoint_apply_eq _ _ _ _ h
 
 theorem snd_eq_of_sToB_sPt_eq {z w : s A B C} (h : sToB A B C (sPt z) = sToB A B C (sPt w)) :
-    z.1.2 = w.1.2 := by
+    z.val.2 = w.val.2 := by
   rw [sToB_sPt, sToB_sPt] at h
   exact B.eq_of_pPoint_apply_eq _ _ _ _ h
 
@@ -341,58 +342,13 @@ theorem sPt_injective : Function.Injective (sPt (A := A) (B := B) (C := C)) := f
 theorem isClosed_sPt (z : s A B C) : IsClosed {sPt z} :=
   TauCeti.AlgebraicGeometry.isClosed_singleton_of_section (sPPoint_over z)
 
-/-- **Every closed point of `S` is a pair of `s`**: by the Nullstellensatz on a chart. -/
+/-- **Every closed point of `S` is a pair of `s`**: it is the image of a `K`-point
+(`AlgebraicGeometry.pointOfClosedPoint`). -/
 theorem exists_sPt_eq [IsAlgClosed K] (x : S A B C) (hx : IsClosed {x}) :
     ∃ z : s A B C, sPt z = x := by
-  obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    ((iSup_V A B).ge (trivial : sToProd A B C x ∈ ⊤))
-  obtain ⟨l, hkl⟩ := TopologicalSpace.Opens.mem_iSup.mp hk
-  set U := sToProd A B C ⁻¹ᵁ V A B k l
-  set e := sChartIso A B C (X k) (isHomogeneous_X K k) (X l) (isHomogeneous_X K l)
-  set x' : U.toScheme := ⟨x, hkl⟩
-  have hx' : U.ι x' = x := rfl
-  have hcl : IsClosed {e.hom x'} := by
-    have : {e.hom x'} = e.inv ⁻¹' {x'} := by
-      ext q
-      simp only [Set.mem_singleton_iff, Set.mem_preimage]
-      constructor
-      · rintro rfl; exact Scheme.hom_inv_apply e x'
-      · rintro h; rw [← h, Scheme.inv_hom_apply]
-    rw [this]
-    refine IsClosed.preimage e.inv.continuous ?_
-    have : {x'} = U.ι ⁻¹' {x} := by
-      ext q
-      simp only [Set.mem_singleton_iff, Set.mem_preimage]
-      exact ⟨fun h ↦ h ▸ hx', fun h ↦ U.ι.isOpenEmbedding.injective (h.trans hx'.symm)⟩
-    rw [this]
-    exact hx.preimage U.ι.continuous
-  obtain ⟨ψ, hψ⟩ := PrimeSpectrum.exists_kernelPoint_eq_of_isClosed (k := K) _ hcl
-  set t := Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ e.inv ≫ U.ι
-  have ht : t ≫ sToA A B C ≫ A.toSpecK = 𝟙 _ := by
-    simp only [t, Category.assoc]
-    rw [sChartIso_inv_ι_sToA_assoc, QuadraticForm.chartIsoSpec_inv_ι_toSpecK, ← Spec.map_comp,
-      ← Spec.map_comp, ← Spec.map_id]
-    congr 1
-    ext a
-    simp only [sChartMap, CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
-      CommRingCat.hom_id, RingHom.id_apply]
-    change ψ (Ideal.quotientMap _ _ _ (Ideal.Quotient.mk _ (MvPolynomial.C a))) = a
-    rw [Ideal.quotientMap_mk]
-    simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, rename_C]
-    exact ψ.commutes a
-  obtain ⟨z, hz⟩ := exists_eq_sPPoint t ht
-  refine ⟨z, ?_⟩
-  rw [sPt, ← hz]
-  change U.ι (e.inv (Spec.map (CommRingCat.ofHom ψ.toRingHom) (IsLocalRing.closedPoint K))) = x
-  have : Spec.map (CommRingCat.ofHom ψ.toRingHom) (IsLocalRing.closedPoint K) = e.hom x' := by
-    rw [← hψ]
-    apply PrimeSpectrum.ext
-    rw [AlgHom.kernelPoint_asIdeal]
-    change Ideal.comap ψ.toRingHom (IsLocalRing.maximalIdeal K) = _
-    rw [IsLocalRing.maximalIdeal_eq_bot, ← RingHom.ker_eq_comap_bot]
-    rfl
-  rw [this, Scheme.hom_inv_apply]
-  exact hx'
+  obtain ⟨z, hz⟩ := exists_eq_sPPoint (pointOfClosedPoint (sToA A B C ≫ A.toSpecK) x hx)
+    (pointOfClosedPoint_comp _ x hx)
+  exact ⟨z, by rw [sPt, ← hz]; exact pointOfClosedPoint_apply _ x hx _⟩
 
 end Projective
 

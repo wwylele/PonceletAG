@@ -188,15 +188,15 @@ noncomputable abbrev vEqn (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M
 
 noncomputable abbrev openMapper (A B : QuadraticForm K M) (U : (prodAB A B).affineOpens)
     (k l : Fin (Module.finrank K M)) :=
-  (prodAB A B).presheaf.map (homOfLE (inf_le_right : U.1 ⊓ V A B k l ≤ V A B k l)).op
+  (prodAB A B).presheaf.map (homOfLE (inf_le_right : U.val ⊓ V A B k l ≤ V A B k l)).op
 
 noncomputable abbrev openComapper (A B : QuadraticForm K M) (U : (prodAB A B).affineOpens)
     (k l : Fin (Module.finrank K M)) :=
-  (prodAB A B).presheaf.map (homOfLE (inf_le_left : U.1 ⊓ V A B k l ≤ U.1)).op
+  (prodAB A B).presheaf.map (homOfLE (inf_le_left : U.val ⊓ V A B k l ≤ U.val)).op
 
 theorem basicOpen_inf_V (A B : QuadraticForm K M) (U : (prodAB A B).affineOpens)
     (f : Γ(prodAB A B, U)) (k l : Fin (Module.finrank K M)) :
-    ((prodAB A B).affineBasicOpen f).1 ⊓ V A B k l =
+    ((prodAB A B).affineBasicOpen f).val ⊓ V A B k l =
       (prodAB A B).basicOpen (openComapper A B U k l f) := by
   rw [Scheme.basicOpen_res, Scheme.affineBasicOpen_coe, inf_right_comm,
     inf_eq_right.mpr ((prodAB A B).basicOpen_le f)]

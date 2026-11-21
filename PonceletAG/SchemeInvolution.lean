@@ -74,13 +74,13 @@ theorem Scheme.Opens.hom_ext_of_forall_homOfLE {X Z : Scheme.{u}} {P : X.Opens}
     (H : ∀ x ∈ P, ∃ (W : X.Opens) (hW : W ≤ P), x ∈ W ∧ X.homOfLE hW ≫ a = X.homOfLE hW ≫ b) :
     a = b := by
   refine Scheme.hom_ext_of_forall a b fun z ↦ ?_
-  obtain ⟨W, hW, hzW, hab⟩ := H z.1 z.2
+  obtain ⟨W, hW, hzW, hab⟩ := H z.val z.property
   refine ⟨P.ι ⁻¹ᵁ W, hzW, ?_⟩
   let e : (P.ι ⁻¹ᵁ W).toScheme ⟶ W.toScheme :=
     IsOpenImmersion.lift W.ι ((P.ι ⁻¹ᵁ W).ι ≫ P.ι) (by
       rintro _ ⟨y, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact y.2)
+      exact y.property)
   have he : (P.ι ⁻¹ᵁ W).ι = e ≫ X.homOfLE hW := by
     rw [← cancel_mono P.ι, Category.assoc, Scheme.homOfLE_ι]
     exact (IsOpenImmersion.lift_fac _ _ _).symm
@@ -194,57 +194,60 @@ variable {f}
 
 /-- The cover of `X` by the preimages of the free rank-2 charts. -/
 noncomputable def freeRankTwoCover (H : f.IsLocallyFreeRankTwo) : X.OpenCover :=
-  X.openCoverOfIsOpenCover (fun i : f.FreeRankTwoChart ↦ f ⁻¹ᵁ i.1) (by
+  X.openCoverOfIsOpenCover (fun i : f.FreeRankTwoChart ↦ f ⁻¹ᵁ i.val) (by
     refine top_le_iff.mp fun x _ ↦ ?_
     obtain ⟨U, hU, h, hx⟩ := H (f x)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU, h⟩, hx⟩)
 
 theorem localInvolution_compat (i j : f.FreeRankTwoChart) :
-    X.homOfLE (inf_le_left : f ⁻¹ᵁ i.1 ⊓ f ⁻¹ᵁ j.1 ≤ _) ≫ f.localInvolution i.2.1 i.2.2 =
-      X.homOfLE inf_le_right ≫ f.localInvolution j.2.1 j.2.2 := by
+    X.homOfLE (inf_le_left : f ⁻¹ᵁ i.val ⊓ f ⁻¹ᵁ j.val ≤ _) ≫
+        f.localInvolution i.property.1 i.property.2 =
+      X.homOfLE inf_le_right ≫ f.localInvolution j.property.1 j.property.2 := by
   refine Scheme.Opens.hom_ext_of_forall_homOfLE _ _ fun x hx ↦ ?_
-  obtain ⟨r, r', hrr', hr⟩ := exists_basicOpen_le_affine_inter i.2.1 j.2.1 (f x) hx
+  obtain ⟨r, r', hrr', hr⟩ := exists_basicOpen_le_affine_inter i.property.1 j.property.1 (f x) hx
   have : Nonempty (Y.basicOpen r) := ⟨⟨f x, hr⟩⟩
   have : Nonempty (Y.basicOpen r') := ⟨⟨f x, hrr' ▸ hr⟩⟩
-  have hW := i.2.1.basicOpen r
-  obtain ⟨h', -⟩ := exists_sectionInvolution_basicOpen (f := f) i.2.1 i.2.2 r
-  have hle : f ⁻¹ᵁ Y.basicOpen r ≤ f ⁻¹ᵁ i.1 ⊓ f ⁻¹ᵁ j.1 :=
+  have hW := i.property.1.basicOpen r
+  obtain ⟨h', -⟩ := exists_sectionInvolution_basicOpen (f := f) i.property.1 i.property.2 r
+  have hle : f ⁻¹ᵁ Y.basicOpen r ≤ f ⁻¹ᵁ i.val ⊓ f ⁻¹ᵁ j.val :=
     le_inf (f.preimage_mono (Y.basicOpen_le r)) (f.preimage_mono (hrr' ▸ Y.basicOpen_le r'))
   refine ⟨_, hle, hr, ?_⟩
   rw [Scheme.homOfLE_homOfLE_assoc, Scheme.homOfLE_homOfLE_assoc,
-    homOfLE_localInvolution i.2.1 i.2.2 r hW h' rfl,
-    homOfLE_localInvolution j.2.1 j.2.2 r' hW h' hrr']
+    homOfLE_localInvolution i.property.1 i.property.2 r hW h' rfl,
+    homOfLE_localInvolution j.property.1 j.property.2 r' hW h' hrr']
 
 /-- The standard involution of a locally free rank-2 affine morphism. -/
 noncomputable def involution (H : f.IsLocallyFreeRankTwo) : X ⟶ X :=
-  (freeRankTwoCover H).glueMorphisms (fun i : f.FreeRankTwoChart ↦ f.localInvolution i.2.1 i.2.2)
+  (freeRankTwoCover H).glueMorphisms
+    (fun i : f.FreeRankTwoChart ↦ f.localInvolution i.property.1 i.property.2)
     fun (i j : f.FreeRankTwoChart) ↦ by
-    change pullback.fst (f ⁻¹ᵁ i.1).ι (f ⁻¹ᵁ j.1).ι ≫ _ =
-      pullback.snd (f ⁻¹ᵁ i.1).ι (f ⁻¹ᵁ j.1).ι ≫ _
-    have hp := isPullback_opens_inf (f ⁻¹ᵁ i.1) (f ⁻¹ᵁ j.1)
+    change pullback.fst (f ⁻¹ᵁ i.val).ι (f ⁻¹ᵁ j.val).ι ≫ _ =
+      pullback.snd (f ⁻¹ᵁ i.val).ι (f ⁻¹ᵁ j.val).ι ≫ _
+    have hp := isPullback_opens_inf (f ⁻¹ᵁ i.val) (f ⁻¹ᵁ j.val)
     rw [← cancel_epi hp.isoPullback.hom, ← Category.assoc, ← Category.assoc,
       IsPullback.isoPullback_hom_fst, IsPullback.isoPullback_hom_snd]
     exact localInvolution_compat i j
 
 @[reassoc (attr := simp)]
 theorem ι_involution (H : f.IsLocallyFreeRankTwo) (i : f.FreeRankTwoChart) :
-    (f ⁻¹ᵁ i.1).ι ≫ involution H = f.localInvolution i.2.1 i.2.2 :=
+    (f ⁻¹ᵁ i.val).ι ≫ involution H = f.localInvolution i.property.1 i.property.2 :=
   Scheme.Cover.ι_glueMorphisms (freeRankTwoCover H) _ _ i
 
 /-- The involution lies over `Y`. -/
 @[reassoc (attr := simp)]
 theorem involution_comp (H : f.IsLocallyFreeRankTwo) : involution H ≫ f = f := by
   refine Scheme.Cover.hom_ext (freeRankTwoCover H) _ _ fun (i : f.FreeRankTwoChart) ↦ ?_
-  change (f ⁻¹ᵁ i.1).ι ≫ _ = (f ⁻¹ᵁ i.1).ι ≫ f
+  change (f ⁻¹ᵁ i.val).ι ≫ _ = (f ⁻¹ᵁ i.val).ι ≫ f
   rw [ι_involution_assoc, localInvolution]
-  exact IsAffineOpen.ofSectionHom_comp f i.2.1 _ _ (app_sectionInvolution f i.1 i.2.2)
+  exact IsAffineOpen.ofSectionHom_comp f i.property.1 _ _
+    (app_sectionInvolution f i.val i.property.2)
 
 /-- The involution is an involution. -/
 @[reassoc (attr := simp)]
 theorem involution_involution (H : f.IsLocallyFreeRankTwo) :
     involution H ≫ involution H = 𝟙 X := by
   refine Scheme.Cover.hom_ext (freeRankTwoCover H) _ _ fun (i : f.FreeRankTwoChart) ↦ ?_
-  change (f ⁻¹ᵁ i.1).ι ≫ _ = (f ⁻¹ᵁ i.1).ι ≫ 𝟙 X
+  change (f ⁻¹ᵁ i.val).ι ≫ _ = (f ⁻¹ᵁ i.val).ι ≫ 𝟙 X
   rw [ι_involution_assoc, localInvolution, ← IsAffineOpen.endOfSectionHom_ι, Category.assoc,
     ι_involution, localInvolution, IsAffineOpen.endOfSectionHom_ofSectionHom,
     sectionInvolution_sectionInvolution, IsAffineOpen.ofSectionHom_id, Category.comp_id]

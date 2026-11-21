@@ -74,7 +74,7 @@ theorem sIdealSheaf_le_map_of : sIdealSheaf A' B' C' ≤ (sIdealSheaf A B C).map
   rw [RingHom.mem_ker]
   refine (S A B C).sheaf.eq_of_locally_eq'
     (fun kl : Fin (Module.finrank K M) × Fin (Module.finrank K M) ↦
-      g ⁻¹ᵁ (U.1 ⊓ V A' B' kl.1 kl.2)) (g ⁻¹ᵁ U.1)
+      g ⁻¹ᵁ (U.val ⊓ V A' B' kl.1 kl.2)) (g ⁻¹ᵁ U.val)
     (fun kl ↦ homOfLE (g.preimage_mono inf_le_left)) ?_ _ _ fun kl ↦ ?_
   · intro z hz
     have : g z ∈ ⨆ k, ⨆ l, V A' B' k l := by rw [iSup_V]; trivial
@@ -85,11 +85,11 @@ theorem sIdealSheaf_le_map_of : sIdealSheaf A' B' C' ≤ (sIdealSheaf A B C).map
     have hx' := Ideal.mem_iInf.mp (Ideal.mem_iInf.mp hx k) l
     rw [Ideal.mem_comap, Ideal.mem_span_singleton'] at hx'
     obtain ⟨a, ha⟩ := hx'
-    have hW : g ⁻¹ᵁ (U.1 ⊓ V A' B' k l) ≤ g ⁻¹ᵁ (U.1 ⊓ V A' B' k l) := le_rfl
+    have hW : g ⁻¹ᵁ (U.val ⊓ V A' B' k l) ≤ g ⁻¹ᵁ (U.val ⊓ V A' B' k l) := le_rfl
     have e1 : (S A B C).presheaf.map (homOfLE (g.preimage_mono inf_le_left)).op (g.app U x) =
-        g.appLE (U.1 ⊓ V A' B' k l) _ hW (openComapper A' B' U k l x) := by
+        g.appLE (U.val ⊓ V A' B' k l) _ hW (openComapper A' B' U k l x) := by
       rw [g.res_app', g.appLE_res']
-    have e2 : g.appLE (U.1 ⊓ V A' B' k l) _ hW (openMapper A' B' U k l (vEqn A' B' C' k l)) =
+    have e2 : g.appLE (U.val ⊓ V A' B' k l) _ hW (openMapper A' B' U k l (vEqn A' B' C' k l)) =
         0 := by
       rw [g.appLE_res',
         ← g.res_appLE' le_rfl (g.preimage_mono inf_le_right),
@@ -118,7 +118,7 @@ theorem sIdealSheaf_comap_of [IsAffineHom f] :
     have := (Scheme.IdealSheafData.le_map_comap J f) ⟨V A' B' kl.1 kl.2, isAffineOpen_V A' B' _ _⟩
     rw [Scheme.IdealSheafData.ideal_map_of_isAffineHom, sIdealSheaf_ideal_V] at this
     exact this (Ideal.subset_span rfl)
-  have key : ∀ (W : (prodAB A B).affineOpens) (hW : W.1 = f ⁻¹ᵁ V A' B' kl.1 kl.2),
+  have key : ∀ (W : (prodAB A B).affineOpens) (hW : W.val = f ⁻¹ᵁ V A' B' kl.1 kl.2),
       f.appLE (V A' B' kl.1 kl.2) W hW.le (vEqn A' B' C' kl.1 kl.2) ∈ (J.comap f).ideal W := by
     rintro ⟨W, hW'⟩ hW
     simp only at hW

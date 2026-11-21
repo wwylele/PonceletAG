@@ -53,7 +53,7 @@ theorem isClosed_singleton_of_coheight_le_one (hX : ∀ y : X, coheight y ≤ 1)
   have hlt : z < (x : X) := ⟨hs, fun h' ↦ hne (Set.mem_singleton_iff.mpr
     (hs.antisymm (h' : z ⤳ (x : X))).symm.eq)⟩
   have h := coheight_add_one_le hlt
-  rw [x.2] at h
+  rw [x.property] at h
   have := (hX z)
   have : (1 : ℕ∞) + 1 ≤ 1 := h.trans this
   norm_num at this
@@ -76,8 +76,8 @@ theorem residueDegree_eq_one [IsProper (X ↘ Spec (.of K))] (hX : ∀ y : X, co
     (x : CodimensionOnePoint X) : (X ↘ Spec (.of K)).residueDegree x = 1 := by
   set f := X ↘ Spec (.of K)
   have hne := f.residueDegree_ne_zero_of_isClosed (isClosed_singleton_of_coheight_le_one hX x)
-  rw [TauCeti.AlgebraicGeometry.residueDegree_ne_zero_iff] at hne
-  rw [TauCeti.AlgebraicGeometry.residueDegree_eq_one_iff]
+  rw [Scheme.Hom.residueDegree_ne_zero_iff] at hne
+  rw [Scheme.Hom.residueDegree_eq_one_iff]
   have : IsAlgClosed ((Spec (.of K)).residueField (f x)) :=
     IsAlgClosed.of_ringEquiv K _ (residueFieldSpecEquiv (f x))
   let _ := (f.residueFieldMap x).hom.toAlgebra
@@ -297,7 +297,7 @@ theorem topologicalKrullDim_S [IsIntegral (S A B C)] : topologicalKrullDim (S A 
   have : LocallyOfFinitePresentation (sToA A B C) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
   have := surjective_of_isFinite_of_flat (sToA A B C)
-  rw [(sToA A B C).topologicalKrullDim_eq_of_flat_of_surjective]
+  rw [(sToA A B C).topologicalKrullDim_eq_of_flat_of_surjective_of_locallyQuasiFinite]
   exact A.topologicalKrullDim_scheme hM hA
 
 include hM hA hB hC hT in
@@ -361,7 +361,7 @@ theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme] (k : Fin (Mod
         2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
     obtain ⟨a, rfl⟩ := CodimensionOnePoint.toPlace_surjective hexA hcohA P
     obtain ⟨k', _, hcoord, h0, h1⟩ := exists_chart_ord_dualPoly_le_one A B C hM hB hC hdimS.le
-      hdimA.le (isDiscreteValuationRing_stalk A B C hM hA hB hC hT) hfin a a.2
+      hdimA.le (isDiscreteValuationRing_stalk A B C hM hA hB hC hT) hfin a a.property
     exact A.ord_add_two_mul_le_of_chart hM (dualPoly_isHomogeneous B C hM) _ k k' hcoord h0 h1
   obtain ⟨P⟩ := TauCeti.Place.nonempty (A.isFunctionField_functionField hM hA)
   exact ⟨(key P).1, fun P ↦ (key P).2⟩
@@ -409,7 +409,7 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
       (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
     (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM A hA)
-    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
+    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.property)
     (genus_functionField_conic hM A hA) (flipBIso A B C hM hB hC) (flipB_sToA A B C hM hB hC)
     (flipB_ne_id A B C hM hB hC) x y
 
@@ -431,7 +431,7 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
       (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToB A B C) (finrank_sToB A B C hM hA hC)
     (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM B hB)
-    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.2)
+    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.property)
     (genus_functionField_conic hM B hB) (flipAIso A B C hM hA hC) (flipA_sToB A B C hM hA hC)
     (flipA_ne_id A B C hM hA hC) x y
 

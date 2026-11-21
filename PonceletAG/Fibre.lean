@@ -2,7 +2,7 @@ module
 
 public import PonceletAG.FunctionField
 public import PonceletAG.SchemeLemma
-public import TauCeti.AlgebraicGeometry.Morphisms.Finite.FlatDegree
+public import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
 
@@ -39,7 +39,7 @@ noncomputable def Iso.toOrderIso {X Y : Scheme.{u}} (e : X ≅ Y) : X ≃o Y whe
 /-- An isomorphism of schemes maps codimension-one points to codimension-one points. -/
 noncomputable def Iso.codimensionOnePoint {X Y : Scheme.{u}} (e : X ≅ Y) :
     CodimensionOnePoint X → CodimensionOnePoint Y :=
-  fun x ↦ ⟨e.hom x.1, (coheight_orderIso (Iso.toOrderIso e) x.1).trans x.2⟩
+  fun x ↦ ⟨e.hom x.val, (coheight_orderIso (Iso.toOrderIso e) x.val).trans x.property⟩
 
 end AlgebraicGeometry.Scheme
 
@@ -167,17 +167,12 @@ theorem functionFieldAut_ne_one [IsSeparated (X ↘ Spec (.of K))] (σ : X ≅ X
 theorem isGalois_functionField [IsFinite f] [Flat f] (hdeg : ∀ y, f.finrank y = 2)
     [IsSeparated (X ↘ Spec (.of K))] (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) :
     letI := functionFieldAlgebra f
-    IsGalois Y.functionField X.functionField := by
-  classical
-  let _ := functionFieldAlgebra f
-  have h2 := finrank_functionField f hdeg
-  have : FiniteDimensional Y.functionField X.functionField :=
-    Module.finite_of_finrank_eq_succ h2
-  refine IsGalois.of_card_aut_eq_finrank _ _ ?_
-  rw [Nat.card_eq_fintype_card, h2]
-  refine le_antisymm (AlgEquiv.card_le.trans h2.le) ?_
-  rw [← Finset.card_pair (functionFieldAut_ne_one (K := K) f σ hσf hσ).symm]
-  exact Finset.card_le_univ _
+    IsGalois Y.functionField X.functionField :=
+  letI := functionFieldAlgebra f
+  have : Algebra.IsQuadraticExtension Y.functionField X.functionField :=
+    { finrank_eq_two' := finrank_functionField f hdeg }
+  Algebra.IsQuadraticExtension.isGalois_of_algEquiv_ne_one _ _
+    (functionFieldAut_ne_one (K := K) f σ hσf hσ)
 
 theorem toPlace_codimensionOnePoint
     [∀ x : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (x : X))]

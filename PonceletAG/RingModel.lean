@@ -323,7 +323,8 @@ theorem eval₂_linePoly :
       (algebraMap _ _ (yCoord B C p a l))).comp
       (algebraMap K (Polynomial (Localization.Away (chartUnit B C hM p a l)))) =
       algebraMap K _ := RingHom.ext fun k ↦ by
-    simp [Polynomial.algebraMap_apply, chartKappa_algebraMap_K]
+    rw [RingHom.comp_apply, Polynomial.algebraMap_apply, Polynomial.coe_eval₂RingHom,
+      Polynomial.eval₂_C, chartKappa_algebraMap_K]
   change Polynomial.eval₂RingHom _ _ (aeval (lineVec B C hM p a l) B.eqn) = 0
   rw [aeval_def, eval₂_comp_left, h₁]
   have h₂ : (⇑(Polynomial.eval₂RingHom (chartKappa B C hM p a l)

@@ -159,7 +159,7 @@ theorem genus_eq_one_of_sq_eq [IsAlgClosed K] (hF : IsFunctionField K F) (h2 : (
     have := genus_eq_of_isHomogeneous (K := K) hG hsm hx hgen h
     simpa using this
   have key := two_mul_genus_sub_two_eq_of_pow_eq_of_gcd_ord_eq_one hF hex hgen' hz
-    (by exact_mod_cast h2) hu S hS P (hodd P hP)
+    (by exact_mod_cast h2) S hS P (hodd P hP)
   push_cast at key
   rw [hsum, hg0] at key
   push_cast at key

@@ -14,77 +14,6 @@ private instance {V : Type*} [AddCommGroup V] [Module ℝ V]
   simp [hrank.out]
 
 -- by Aristotle
-
-lemma exists_norm_eq_and_inner_eq_of_le_norm (V : Type*)
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (hV : Module.finrank ℝ V ≠ 1) {u : V} {r : ℝ} (hr : 0 < r) (hu : r ≤ ‖u‖) :
-    ∃ v : V, ‖v‖ = r ∧ ⟪v, u⟫ = r ^ 2 := by
-  have h : u ≠ 0 := fun h ↦ by simpa [h] using hr.trans_le hu
-  have h' : ‖u‖ ≠ 0 := by simpa using h
-  obtain ⟨w, hw1, hw2⟩ : ∃ w : V,
-    w ∈ (Submodule.span ℝ {u})ᗮ ∧ ‖w‖ = √(r ^ 2 - r ^ 4 / ‖u‖ ^ 2) := by
-    simp_rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
-    obtain ⟨w, hw⟩ : ∃ w : V, w ∈ (Submodule.span ℝ {u})ᗮ ∧ w ≠ 0 := by
-      by_contra! hl
-      rw [← Submodule.eq_bot_iff, Submodule.orthogonal_eq_bot_iff] at hl
-      obtain hl := congr(Module.finrank ℝ $hl)
-      rw [finrank_span_singleton h, finrank_top] at hl
-      simp [← hl] at hV
-    refine ⟨(√(r ^ 2 - r ^ 4 / ‖u‖ ^ 2) / ‖w‖) • w, ?_, ?_⟩
-    · suffices ⟪u, w⟫ = 0 by simp [real_inner_smul_right, this]
-      simpa using hw.1 u (Submodule.mem_span_singleton_self u)
-    · simp_all [norm_smul]
-  refine ⟨(r ^ 2 / ‖u‖ ^ 2) • u + w, ?_, ?_⟩
-  · have h_norm_sq : ‖(r ^ 2 / ‖u‖ ^ 2) • u + w‖ ^ 2 = ‖(r ^ 2 / ‖u‖ ^ 2) • u‖^ 2 + ‖w‖ ^ 2 := by
-      rw [@norm_add_sq ℝ]
-      aesop
-    rw [← sq_eq_sq₀ ( norm_nonneg _ ) hr.le, h_norm_sq, hw2]
-    rw [Real.sq_sqrt]
-    · rw [norm_smul, norm_div]
-      norm_num
-      field
-    · rw [sub_nonneg]
-      rw [div_le_iff₀ (by simpa [sq_pos_iff] using h)]
-      nlinarith [pow_le_pow_left₀ hr.le hu 2]
-  · rw [Submodule.mem_orthogonal'] at hw1
-    rw [inner_add_left, real_inner_smul_left, hw1 u (by simp)]
-    rw [real_inner_self_eq_norm_sq, add_zero]
-    rw [div_mul_cancel₀ _ ?_]
-    rw [sq_eq_zero_iff.ne]
-    exact (hr.trans_le hu).ne.symm
-
--- by Aristotle
-theorem exists_IsTangent {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] [hrank : Fact (Module.finrank ℝ V = 2)]
-    {i : Sphere P} (hi : 0 < i.radius)
-    {p : P} (hp : i.radius ≤ dist p i.center) :
-    ∃ l : AffineSubspace ℝ P, Module.finrank ℝ l.direction = 1 ∧ p ∈ l ∧ i.IsTangent l := by
-  obtain ⟨v, hv1, hv2⟩ : ∃ v : P, dist v i.center = i.radius ∧
-      inner ℝ (v -ᵥ i.center) (p -ᵥ i.center) = i.radius ^ 2 := by
-    have := exists_norm_eq_and_inner_eq_of_le_norm V (by simp [hrank.out])
-      hi (by simpa [ dist_eq_norm_vsub ] using hp)
-    obtain ⟨ v, hv₁, hv₂ ⟩ := this
-    use v +ᵥ i.center
-    simp_all [dist_eq_norm_vsub]
-  refine ⟨EuclideanGeometry.Sphere.orthRadius i v, ?_, ?_, ?_⟩;
-  · have h_orthogonal_complement :
-        ∀ (u : V), u ≠ 0 → Module.finrank ℝ (Submodule.span ℝ {u} : Submodule ℝ V)ᗮ = 1 :=
-      fun u a ↦ Submodule.finrank_orthogonal_span_singleton a
-    convert h_orthogonal_complement ( v -ᵥ i.center ) _ using 1;
-    · rw [EuclideanGeometry.Sphere.orthRadius, AffineSubspace.direction_mk']
-    · suffices dist v i.center ≠ 0 by simpa
-      rw [hv1]
-      exact hi.ne.symm
-  · rw [dist_eq_norm_vsub] at hv1 hp
-    rw [EuclideanGeometry.Sphere.orthRadius, AffineSubspace.mem_mk',
-      Submodule.mem_orthogonal_singleton_iff_inner_right]
-    rw [show p -ᵥ v = (p -ᵥ i.center) - (v -ᵥ i.center) by rw [vsub_sub_vsub_cancel_right],
-        inner_sub_right, hv2]
-    rw [real_inner_self_eq_norm_sq, hv1, sub_self]
-  · exact ⟨v, by aesop⟩
-
-
--- by Aristotle
 lemma exists_dist_eq_dist_add_radius {V P : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] [Nontrivial V]
     (s : EuclideanGeometry.Sphere P) (c : P) (hs : 0 < s.radius) :
@@ -209,7 +138,7 @@ theorem basis_two {x y : V} (hx : x ≠ 0) (hy : y ≠ 0) (h : ⟪x, y⟫ = 0)
     convert! finrank_span_eq_card hli
   have hspan : Submodule.span ℝ {x, y} = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [hr, hrank.1]
+    rw [hr, hrank.out]
   have := hspan.ge (Submodule.mem_top : v ∈ ⊤)
   rw [Submodule.mem_span_pair] at this
   tauto
@@ -415,7 +344,7 @@ theorem exists_smul_eq_iff_crd {d v : V} (hd : d ≠ 0) :
   have : cf.i.radius ^ 2 ≠ 0 := pow_ne_zero 2 cf.i_pos.ne'
   rw [exists_smul_eq_iff_repr hd]
   simp only [crd, div_mul_div_comm, ← sq]
-  rw [div_left_inj' this]
+  rw [div_left_inj₀ this]
 
 /-- The centre of the outer circle, in coordinates. -/
 noncomputable def ctr (k : Fin 2) : ℝ := cf.crd (cf.o.center -ᵥ cf.i.center) k
@@ -637,14 +566,14 @@ theorem flipAPair_sendS {z z' : P × AffineSubspace ℝ P} (h : cf.ValidPair z)
     cf.fA (cf.sendS z h) = cf.sendS z' h' :=
   Poncelet.flipAPair_eq _ _ _ (Module.finrank_fin_fun ℂ) cf.formA_nondegenerate
     formC_nondegenerate (by simp [sendS, h2])
-    (fun e ↦ hne (cf.sendPoint_injective (congrArg (fun z ↦ z.1.1) e)))
+    (fun e ↦ hne (cf.sendPoint_injective (congrArg (fun z ↦ z.val.1) e)))
 
 theorem flipBPair_sendS {z z' : P × AffineSubspace ℝ P} (h : cf.ValidPair z)
     (h' : cf.ValidPair z') (h1 : z'.1 = z.1) (hne : z'.2 ≠ z.2) :
     cf.fB (cf.sendS z h) = cf.sendS z' h' :=
   Poncelet.flipBPair_eq _ _ _ (Module.finrank_fin_fun ℂ) formB_nondegenerate
     formC_nondegenerate (by simp [sendS, h1])
-    (fun e ↦ hne (cf.sendLine_injective h'.hq h.hq (congrArg (fun z ↦ z.1.2) e)))
+    (fun e ↦ hne (cf.sendLine_injective h'.hq h.hq (congrArg (fun z ↦ z.val.2) e)))
 
 /-! ### The next vertex and edge -/
 
@@ -1031,9 +960,9 @@ theorem iterate_euNext_eq_self {n : ℕ} [NeZero n] {a : Fin n → P} (hao : Ins
     formC_nondegenerate hy
   rw [cf.iterate_flip_sendS h] at hy
   ext1
-  · exact cf.sendPoint_injective (congrArg (fun z ↦ z.1.1) hy)
+  · exact cf.sendPoint_injective (congrArg (fun z ↦ z.val.1) hy)
   · exact cf.sendLine_injective (cf.validPair_iterate_euNext h n).hq h.hq
-      (congrArg (fun z ↦ z.1.2) hy)
+      (congrArg (fun z ↦ z.val.2) hy)
 
 end EuConfig
 
@@ -1053,8 +982,10 @@ theorem EuclideanGeometry.poncelet_of_center_ne {o i : Sphere P}
     center := hcenter
   }
   have hpi : i.radius < dist p i.center := radius_lt_of_inside' _ _ hi hinside hp
-  obtain ⟨l, hldim, hpmem, hl⟩ := exists_IsTangent hi hpi.le
-  have hvalid : cf.ValidPair (p, l) := ⟨hldim, hp, hl, hpmem⟩
+  obtain ⟨l, hl⟩ : (i.tangentsFrom p).Nonempty := Set.nonempty_of_ncard_ne_zero (by
+    rw [Sphere.ncard_tangentsFrom_eq_two_of_radius_lt_dist hi hpi]; norm_num)
+  have hvalid : cf.ValidPair (p, l) := ⟨cf.finrank_of_mem_tangentSet hl.1, hp,
+    Sphere.isTangent_of_mem_tangentsFrom hl, Sphere.mem_of_mem_tangentsFrom hl⟩
   have hclose := cf.iterate_euNext_eq_self hao hai ha hvalid
   exact ⟨cf.polygon (p, l) n, by simp [EuConfig.polygon], cf.inscribe_polygon hvalid n,
     cf.circumscribe_polygon hvalid hclose, cf.isProperPolygon_polygon hvalid hclose⟩
