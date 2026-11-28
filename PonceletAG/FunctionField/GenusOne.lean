@@ -12,7 +12,7 @@ Let `F / K` be the function field of a smooth conic `G = 0`, with affine coordin
 let `D` be a ternary quadratic form. Put `u = D(x, y, 1)` and let `E = (x)_∞ ⊔ (y)_∞` be the
 divisor cut out by the line at infinity, of degree `2`
 (`TauCeti.degree_sup_poles_of_isHomogeneous`). Then `m = (u) + 2E` is the divisor cut out on the
-conic by `D = 0`: it is effective (`ord_add_two_mul_coeff_nonneg`) of degree `4`.
+conic by `D = 0`: it is effective (`ord_aeval_ge_of_isHomogeneous`) of degree `4`.
 
 If `D` meets the conic transversally, that is `m ≤ 1` at every place, then `u` has odd order
 exactly at the four places of `m`. So a quadratic extension `F' = F(√u)` has genus one, by the

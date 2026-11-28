@@ -2,7 +2,7 @@ module
 
 public import PonceletAG.AlgebraicGeometry.CodimensionOnePoint
 public import PonceletAG.FunctionField.QuadraticExtension
-public import PonceletAG.AlgebraicGeometry.SchemeLemma
+public import PonceletAG.AlgebraicGeometry.AppLE
 public import TauCeti.AlgebraicGeometry.Morphisms.Finite.Flat.Degree
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation

@@ -2,8 +2,8 @@ module
 
 public import PonceletAG.Scheme.SDef
 public import PonceletAG.Scheme.Conic
-public import PonceletAG.Algebra.Ring
-public import PonceletAG.AlgebraicGeometry.SchemeLemma
+public import PonceletAG.Algebra.Localization
+public import PonceletAG.AlgebraicGeometry.AppLE
 
 /-! # The curve `S`
 
@@ -12,8 +12,7 @@ projective plane (`s`), then as a closed subscheme of the product `A × B` (`S`)
 
 @[expose] public section
 
-/- Throughout the file, we use K to denote the underlying field, and use `ℙ K (Fin 3 → K)` for
-the projective space, or `Fin 2 → K` when restricting to an affine space. -/
+/- Throughout the file, we use K to denote the underlying field. -/
 
 variable {K : Type*} [Field K]
 

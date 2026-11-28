@@ -1,6 +1,6 @@
 module
 
-public import PonceletAG.Scheme.Hom
+public import PonceletAG.Scheme.FiniteFlat
 public import PonceletAG.AlgebraicGeometry.LocallyFree
 
 /-! # The projections of `S` are locally free of rank two

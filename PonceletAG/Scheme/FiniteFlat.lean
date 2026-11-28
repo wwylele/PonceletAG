@@ -1,7 +1,7 @@
 module
 
-public import PonceletAG.Scheme.RingModel
-public import PonceletAG.Scheme.Containment
+public import PonceletAG.Scheme.LocalModel
+public import PonceletAG.Scheme.ChartContainment
 public import PonceletAG.Scheme.ChartChoice
 
 /-! # Finiteness and flatness of the projections of `S`

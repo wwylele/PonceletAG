@@ -2,7 +2,7 @@ module
 
 public import PonceletAG.Scheme.SDef
 public import PonceletAG.AlgebraicGeometry.CodimensionOnePoint
-import PonceletAG.Scheme.Involution
+import PonceletAG.Scheme.ProjectionLocallyFree
 
 /-! # The involutions of `S`: definitions
 

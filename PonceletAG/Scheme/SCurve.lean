@@ -1,12 +1,12 @@
 module
 
-public import PonceletAG.Scheme.Involution
+public import PonceletAG.Scheme.ProjectionLocallyFree
 public import PonceletAG.Scheme.FlipDef
 public import PonceletAG.Scheme.Branch
-public import PonceletAG.Scheme.Transversal
+public import PonceletAG.Scheme.DualConic
 public import PonceletAG.Scheme.Regular
 public import PonceletAG.Algebra.Closure
-public import PonceletAG.AlgebraicGeometry.Fibre
+public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.Scheme.PlaneCurve
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.RiemannRoch.Finiteness
@@ -222,7 +222,7 @@ private theorem connectedSpace_of_subsingleton_fibre {X Y : Scheme.{u}} (f : X �
 
 include hM hB hC in
 /-- Over an algebraically closed field, some fibre of `S → A` has a single point: over a point of
-`A` on the conic `C`-dual to `B`, the two tangents to `B` coincide (`Branch.lean`). -/
+`A` on the conic `C`-dual to `B`, the two tangents to `B` coincide (`PonceletAG.Scheme.Branch`). -/
 theorem exists_subsingleton_fibre_sToA [IsAlgClosed K] :
     ∃ a : A.scheme, ∀ z₁ z₂ : S A B C, sToA A B C z₁ = a → sToA A B C z₂ = a → z₁ = z₂ :=
   _root_.exists_subsingleton_fibre_sToA A B C hM hB hC

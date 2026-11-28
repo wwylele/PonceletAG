@@ -7,6 +7,24 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Geometry.Euclidean.Sphere.SecondInter
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
+/-! # Poncelet's closure theorem for two circles
+
+`EuclideanGeometry.poncelet`: let the circle `i` lie inside the circle `o` in a Euclidean plane.
+If a proper `n`-gon is inscribed in `o` and circumscribed about `i`, then from every point of `o`
+starts another such `n`-gon.
+
+* Distinct centres (`EuclideanGeometry.poncelet_of_center_ne`). In coordinates where `i` is the
+  unit circle (`EuConfig`), points and lines of the plane become points of `ℙ(ℂ³)` (`sendPoint`,
+  `sendLine`): `o` becomes the conic `formA`, the tangent lines of `i` the conic `formB`, and
+  incidence the bilinear form `formC`. A vertex with an edge through it is sent into
+  `s formA formB formC` (`sendS`), and stepping to the next vertex and edge becomes
+  `flipBPair ∘ flipAPair` (`flip_sendS`). Since the centres differ, `formA` and the dual of
+  `formB` meet transversally (`transversal`), so `Poncelet.iterate_eq_of_iterate_eq_flipPair`
+  applies.
+* Equal centres (`EuclideanGeometry.poncelet_of_center_eq`). Here the conics are not
+  transversal, and the theorem is proved directly: the polygon is moved by a rotation about the
+  common centre (`Concentric`). -/
+
 open EuclideanGeometry Real RealInnerProductSpace
 open scoped LinearAlgebra.Projectivization
 

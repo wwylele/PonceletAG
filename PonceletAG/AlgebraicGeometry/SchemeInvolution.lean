@@ -1,7 +1,7 @@
 module
 
 public import PonceletAG.Algebra.QuadInvolution
-public import PonceletAG.AlgebraicGeometry.SchemeLemma
+public import PonceletAG.AlgebraicGeometry.AppLE
 
 /-! # The standard involution of a locally free rank-2 morphism
 

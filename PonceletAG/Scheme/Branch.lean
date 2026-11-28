@@ -1,6 +1,6 @@
 module
 
-public import PonceletAG.Scheme.Hom
+public import PonceletAG.Scheme.FiniteFlat
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ClosedImmersion

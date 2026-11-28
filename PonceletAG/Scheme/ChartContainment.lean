@@ -2,7 +2,7 @@ module
 
 public import PonceletAG.Scheme.ChartData
 
-/-! # Containment
+/-! # Chart containment
 
 Over `D(g)` with `B(v) ∣ g`, all of `S 0 B C` lies in the chart `W p q` (`sToA_preimage_le_W`). -/
 

@@ -1,7 +1,7 @@
 module
 
 public import PonceletAG.AlgebraicGeometry.FunctionFieldChart
-public import PonceletAG.AlgebraicGeometry.Fibre
+public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import TauCeti.AlgebraicGeometry.Scheme.Place.Proper
 
 /-! # Places attached to points, seen through affine charts

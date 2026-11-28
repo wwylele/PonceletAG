@@ -11,8 +11,9 @@ import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 
 The conics `A` and `B*`, the point conic dual to `B`, *meet transversally* (`Transversal`) if no
 point `X` of `A` has a tangent line `Y` that is also a line of `B` touching `B*` at `X`. Under this
-hypothesis `S` is regular at its closed points, hence integral with discrete valuation rings at its
-closed points (`isIntegral_S_of_transversal`, `isDiscreteValuationRing_stalk_of_transversal`).
+hypothesis `S` is regular at its closed points (`isRegularLocalRing_stalk_of_isClosed`); from this,
+`PonceletAG.Scheme.SCurve` deduces that `S` is integral with discrete valuation rings at its
+closed points (`isIntegral_S`, `isDiscreteValuationRing_stalk`).
 
 ## The Jacobian bound
 

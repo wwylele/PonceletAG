@@ -2,7 +2,7 @@ module
 
 public import PonceletAG.Scheme.SquareRoot
 public import PonceletAG.FunctionField.GenusOne
-public import PonceletAG.AlgebraicGeometry.Fibre
+public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.Scheme.PlaneCurve
 
 /-! # The genus of `K(S)`

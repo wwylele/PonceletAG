@@ -3,7 +3,7 @@ module
 public import PonceletAG.Scheme.Conic
 public import TauCeti.AlgebraicGeometry.Curves.PlaneCurve.Genus
 public import TauCeti.FieldTheory.FunctionField.RiemannRoch.Equiv
-public import PonceletAG.AlgebraicGeometry.Fibre
+public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dimension
 
 /-! # A conic as a plane curve

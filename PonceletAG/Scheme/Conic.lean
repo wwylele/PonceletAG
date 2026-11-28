@@ -13,9 +13,10 @@ public import TauCeti.RingTheory.GradedAlgebra.Homogeneous.Quotient
 
 /-! # Conics as schemes
 
-A quadratic form `Q` on a 3-dimensional space gives the conic `Proj K[x]/(Q)`. This file sets up
-its coordinate ring and grading, the inclusion into `ℙ²` (`QuadraticForm.toZero`), the ratios
-`q / p` of linear forms on the charts `D₊(p)`, and the chart rings `K[x]/(Q, p - 1)`. -/
+The conic `Q.scheme = Proj K[x]/(Q)` of `PonceletAG.Scheme.ConicDef`: its coordinates
+(`QuadraticForm.coord`), which cover it by the charts `D₊(x k)`, its properness over `Spec K`, the
+inclusion into `ℙ²` (`QuadraticForm.toZero`), the ratios `q / p` of linear forms on the charts
+`D₊(p)`, and the chart rings `K[x]/(Q, p - 1)`. -/
 
 @[expose] public section
 
