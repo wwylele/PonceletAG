@@ -1,6 +1,7 @@
 module
 
 public import PonceletAG.Scheme.Discriminant
+import PonceletAG.Algebra.QuadraticForm
 
 /-! # Local charts of `S → A` for a general conic `A`
 
@@ -212,7 +213,7 @@ end ContainmentA
 
 /-- Around every point of `A` there is a chart `D(ḡ)` of `D₊(x k)`, with `ḡ` the image of a
 `chartUnit`. -/
-theorem exists_mem_chartAwayιA [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+theorem exists_mem_chartAwayιA (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (z : A.scheme) :
     ∃ (k : Fin (Module.finrank K M)) (a : Fin (Module.finrank K M) → K)
       (l : Fin (Module.finrank K M)),

@@ -827,7 +827,7 @@ and the inner circle (which is its own dual conic for `B` and `C`) are not tange
 the circular points at infinity because the centres differ, and elsewhere because one circle is
 strictly inside the other. -/
 private theorem transversal : Poncelet.Transversal cf.formA formB formC := by
-  intro X Y hX hY hAX hBY α β h1 h2
+  intro X Y hX hY hAX hBY α β ⟨h1, h2⟩
   set a : ℂ := (cf.ctr 0 : ℂ)
   set b : ℂ := (cf.ctr 1 : ℂ)
   set r : ℂ := (cf.rad : ℂ)

@@ -34,32 +34,20 @@ theorem isUnit_two [NeZero (2 : K)] (U : Q.scheme.Opens) : IsUnit (2 : Γ(Q.sche
 
 end QuadraticForm
 
-section FlipB
-
-variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hB : B.polarBilin.Nondegenerate)
-  (hC : C.Nondegenerate)
-
-include hM hB hC in
 /-- `S → A` is locally free of rank 2. -/
-theorem isLocallyFreeRankTwo_sToA : (sToA A B C).IsLocallyFreeRankTwo := by
+theorem isLocallyFreeRankTwo_sToA (hM : Module.finrank K M = 3)
+    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    (sToA A B C).IsLocallyFreeRankTwo := by
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have := A.isLocallyNoetherian_scheme
   exact (sToA A B C).isLocallyFreeRankTwo_of_finrank_eq_two (finrank_sToA A B C hM hB hC)
 
-end FlipB
-
-section FlipA
-
-variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-  (hC : C.Nondegenerate)
-
-include hM hA hC in
 /-- `S → B` is locally free of rank 2. -/
-theorem isLocallyFreeRankTwo_sToB : (sToB A B C).IsLocallyFreeRankTwo := by
+theorem isLocallyFreeRankTwo_sToB (hM : Module.finrank K M = 3)
+    (hA : A.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    (sToB A B C).IsLocallyFreeRankTwo := by
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
   have := B.isLocallyNoetherian_scheme
   exact (sToB A B C).isLocallyFreeRankTwo_of_finrank_eq_two (finrank_sToB A B C hM hA hC)
-
-end FlipA

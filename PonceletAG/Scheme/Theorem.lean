@@ -23,19 +23,16 @@ open AlgebraicGeometry TauCeti.AlgebraicGeometry
 
 universe u
 
-variable {K : Type u} [Field K]
-variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
-
 namespace Poncelet
 
-variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-  (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (hT : Transversal A B C)
-
-include hT in
 /-- **Poncelet's closure theorem.** If the Poncelet map `flipA ∘ flipB` returns some closed point
 of `S` to itself after `n` steps, it returns every closed point to itself after `n` steps. -/
-theorem iterate_eq_of_iterate_eq_flip [IsAlgClosed K] (n : ℕ) (x₀ : CodimensionOnePoint (S A B C))
+theorem iterate_eq_of_iterate_eq_flip {K : Type u} [Field K]
+    {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
+    (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
+    (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
+    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (hT : Transversal A B C)
+    [IsAlgClosed K] (n : ℕ) (x₀ : CodimensionOnePoint (S A B C))
     (h₀ : (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] x₀ = x₀)
     (y : CodimensionOnePoint (S A B C)) :
     (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] y = y := by

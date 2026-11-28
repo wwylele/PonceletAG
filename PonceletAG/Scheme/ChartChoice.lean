@@ -1,6 +1,7 @@
 module
 
 public import PonceletAG.Scheme.ChartData
+import PonceletAG.Algebra.QuadraticForm
 
 /-! # Choosing the chart
 
@@ -114,11 +115,12 @@ private theorem totalDegree_crossPoly_le : (crossPoly B hM c).totalDegree ≤ 2 
 end CrossPoly
 
 /-- On a fixed chart `D₊(x k)`, every prime has `a`, `l` with `chartUnit` outside it. -/
-theorem exists_chartUnit_of_prime [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+theorem exists_chartUnit_of_prime (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (k : Fin (Module.finrank K M))
     (P : PrimeSpectrum (Q0(K, M).chartRing (X k))) :
     ∃ (a : Fin (Module.finrank K M) → K) (l : Fin (Module.finrank K M)),
       chartUnit B C hM (X k) a l ∉ P.asIdeal := by
+  have := B.neZero_two_of_finrank_eq_three hM hB
   set φ := algebraMap (Q0(K, M).chartRing (X k)) P.asIdeal.ResidueField
   set e := finCongr hM
   let c3 : Fin 3 → P.asIdeal.ResidueField := fun b ↦ φ (cVec C (X k) (e.symm b))
@@ -179,7 +181,7 @@ theorem exists_chartUnit_of_prime [NeZero (2 : K)] (hM : Module.finrank K M = 3)
   exact mul_ne_zero ha3 hl3
 
 /-- On a fixed chart `D₊(x k)`, every point has `a`, `l` with `chartUnit` nonzero there. -/
-theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+theorem exists_chartUnit_of_mem (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (k : Fin (Module.finrank K M))
     (y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme) :
     ∃ (a : Fin (Module.finrank K M) → K) (l : Fin (Module.finrank K M)),
@@ -187,7 +189,7 @@ theorem exists_chartUnit_of_mem [NeZero (2 : K)] (hM : Module.finrank K M = 3)
         ((Q0(K, M).chartIsoSpec (X k) (isHomogeneous_X K k)).hom y').asIdeal :=
   exists_chartUnit_of_prime B C hM hB hC k _
 
-private theorem exists_chartUnit' [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+private theorem exists_chartUnit' (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
     ∃ (k : Fin (Module.finrank K M)) (a : Fin (Module.finrank K M) → K)
       (l : Fin (Module.finrank K M)),
@@ -203,7 +205,7 @@ end ChoiceProof
 
 /-- (Choice) Around every point of `ℙ²` there is a chart `D₊(x k)` and `a`, `l` with
 `chartUnit` nonzero. -/
-theorem exists_chartUnit [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+theorem exists_chartUnit (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
     ∃ (k : Fin (Module.finrank K M)) (a : Fin (Module.finrank K M) → K)
       (l : Fin (Module.finrank K M)),

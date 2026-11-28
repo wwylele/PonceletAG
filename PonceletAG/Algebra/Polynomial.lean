@@ -17,10 +17,9 @@ point over a subfield, homogeneity under scaling, and cross-product identities i
 
 namespace MvPolynomial
 
-variable {R : Type*} [CommRing R]
-
 /-- Substituting polynomials of degree at most `1` into `p` gives degree at most `totalDegree p`. -/
-theorem natDegree_aeval_le_of_totalDegree_le {σ S : Type*} [CommRing S] [Algebra R S]
+theorem natDegree_aeval_le_of_totalDegree_le {R : Type*} [CommRing R] {σ S : Type*} [CommRing S]
+    [Algebra R S]
     {p : MvPolynomial σ R} {d : ℕ} (hp : p.totalDegree ≤ d) (g : σ → Polynomial S)
     (hg : ∀ i, (g i).natDegree ≤ 1) : (aeval g p).natDegree ≤ d := by
   rw [aeval_def, eval₂_eq]

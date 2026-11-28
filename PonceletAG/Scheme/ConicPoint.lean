@@ -2,6 +2,7 @@ module
 
 public import PonceletAG.Scheme.Branch
 public import PonceletAG.Quadratic.PairDef
+import Mathlib.LinearAlgebra.QuadraticForm.Basis
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ChartEquality
 public import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
@@ -245,13 +246,17 @@ theorem toBilin'_coords (B : LinearMap.BilinForm K M) (v w : M) :
   simp [Module.Basis.equivFun_apply]
 
 /-- The equation of the conic evaluated at the coordinates of `v` is `Q v`. -/
-theorem aeval_coords_eqn [NeZero (2 : K)] (v : M) : aeval (coords K v) Q.eqn = Q v := by
-  have h := Q.toBilin'_polarMatrix_self (L := K) (coords K v)
-  have hmap : Q.polarMatrix.map (algebraMap K K) = Q.polarMatrix := by ext; simp
-  rw [hmap, toBilin'_coords,
-    QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self] at h
-  rw [nsmul_eq_mul, Nat.cast_ofNat] at h
-  exact mul_right_injective₀ (NeZero.ne (2 : K)) h.symm
+theorem aeval_coords_eqn (v : M) : aeval (coords K v) Q.eqn = Q v := by
+  have h := congr($(Q.toQuadraticMap_toBilin (Module.finBasis K M)) v)
+  rw [LinearMap.BilinMap.toQuadraticMap_apply] at h
+  rw [← h]
+  conv_rhs => rw [← (Module.finBasis K M).sum_equivFun v]
+  simp only [eqn, map_sum, map_mul, aeval_X, aeval_C, map_smul, LinearMap.sum_apply,
+    LinearMap.smul_apply, QuadraticMap.toBilin_apply, smul_eq_mul, Algebra.algebraMap_self,
+    RingHom.id_apply, quadCoeff, coords, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
 
 theorem exists_coords_ne_zero {v : M} (hv : v ≠ 0) : ∃ k, coords K v k ≠ 0 := by
   by_contra! h
@@ -264,7 +269,6 @@ theorem pass_iff_rep (X : ℙ K M) : Q.pass X ↔ Q X.rep = 0 := by
   conv_lhs => rw [← Projectivization.mk_rep X]
   exact Iff.rfl
 
-variable [NeZero (2 : K)]
 
 variable (Q) in
 /-- The `K`-point of the conic at a projective point `X` on it. -/

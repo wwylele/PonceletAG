@@ -4,6 +4,7 @@ public import PonceletAG.Algebra.Closure
 public import PonceletAG.Algebra.Localization
 public import PonceletAG.Algebra.Polynomial
 public import PonceletAG.Algebra.QuadInvolution
+public import PonceletAG.Algebra.QuadraticForm
 public import PonceletAG.AlgebraicGeometry.AppLE
 public import PonceletAG.AlgebraicGeometry.CodimensionOnePoint
 public import PonceletAG.AlgebraicGeometry.DoubleCover

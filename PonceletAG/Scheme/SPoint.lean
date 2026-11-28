@@ -231,7 +231,7 @@ private theorem sPoint_ext {t₁ t₂ : Spec (.of K) ⟶ S A B C} (h₁ : t₁ �
   rw [← cancel_mono (sToProd A B C)]
   exact pullback.hom_ext (by simpa using h₁) (by simpa using h₂)
 
-variable [NeZero (2 : K)] {A B C}
+variable {A B C}
 
 /-- The normalized coordinates `v / v k` of a nonzero vector. -/
 noncomputable abbrev normCoords (v : M) (k : Fin (Module.finrank K M)) :
@@ -249,7 +249,6 @@ theorem aeval_normCoords {Q : QuadraticForm K M} {v : M} (hv : Q v = 0)
   have : eval (normCoords v k) Q.eqn = 0 := by rw [normCoords, h, h', mul_zero]
   simpa [coe_aeval_eq_eval] using this
 
-omit [NeZero (2 : K)] in
 theorem normCoords_self {v : M} {k : Fin (Module.finrank K M)}
     (hk : QuadraticForm.coords K v k ≠ 0) : normCoords v k k = 1 := by
   rw [normCoords, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hk]

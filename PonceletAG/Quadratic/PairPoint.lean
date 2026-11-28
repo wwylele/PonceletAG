@@ -105,15 +105,12 @@ private theorem QuadraticForm.mk_eq_of_isotropic (Q : QuadraticForm K M)
 
 namespace Poncelet
 
-section DoubleCover
-
-variable {X Y : Scheme.{u}} [X.Over (Spec (.of K))] [Y.Over (Spec (.of K))]
-  [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [f.IsOver (Spec (.of K))] [IsDominant f]
-
 /-- **The fibres of a double cover are the orbits of its involution.** Two closed points over the
 same point of the base are equal or swapped by `σ`: their places restrict to the same place of the
 base, so they are conjugate under the Galois group `{1, σ}`. -/
-private theorem eq_or_eq_of_map_eq [X.IsSeparated] [IsSeparated (X ↘ Spec (.of K))]
+private theorem eq_or_eq_of_map_eq {X Y : Scheme.{u}} [X.Over (Spec (.of K))]
+    [Y.Over (Spec (.of K))] [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [f.IsOver (Spec (.of K))]
+    [IsDominant f] [X.IsSeparated] [IsSeparated (X ↘ Spec (.of K))]
     [∀ x : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (x : X))]
     [IsFinite f] [Flat f] (hdeg : ∀ y, f.finrank y = 2)
     (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) {x x' : CodimensionOnePoint X}
@@ -150,16 +147,9 @@ private theorem eq_or_eq_of_map_eq [X.IsSeparated] [IsSeparated (X ↘ Spec (.of
     rw [toPlace_codimensionOnePoint f σ hσf]
     exact hτ.symm
 
-end DoubleCover
-
-end Poncelet
-
-namespace Poncelet
-
-variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
+variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
   (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
 
-omit [NeZero (2 : K)] in
 include hM hB hC in
 /-- At most two pairs share a point `X`. -/
 private theorem eq_of_fst_eq_of_ne {z w w' : s A B C} (hw : w.val.1 = z.val.1)
@@ -182,7 +172,6 @@ private theorem eq_of_fst_eq_of_ne {z w w' : s A B C} (hw : w.val.1 = z.val.1)
     (fun h ↦ hx (hC.1 x fun y ↦ by simpa using LinearMap.congr_fun h y)) hy hy₁ hy₂
     hz.2.1 h₁.2.1 h₂.2.1 hz.2.2 h₁.2.2 h₂.2.2 hY₁ hY₂
 
-omit [NeZero (2 : K)] in
 include hM hA hC in
 /-- At most two pairs share a line `Y`. -/
 private theorem eq_of_snd_eq_of_ne {z w w' : s A B C} (hw : w.val.2 = z.val.2)
@@ -206,7 +195,6 @@ private theorem eq_of_snd_eq_of_ne {z w w' : s A B C} (hw : w.val.2 = z.val.2)
     h₂.1 hz.2.2 h₁.2.2 h₂.2.2
     hX₁ hX₂
 
-omit [NeZero (2 : K)] in
 include hM hB hC in
 theorem flipBPair_eq {z w : s A B C} (hw : w.val.1 = z.val.1) (hwz : w ≠ z) :
     flipBPair A B C z = w := by
@@ -214,7 +202,6 @@ theorem flipBPair_eq {z w : s A B C} (hw : w.val.1 = z.val.1) (hwz : w ≠ z) :
   rw [flipBPair, dite_eq_left_of_eq_true (eq_true h)]
   exact eq_of_fst_eq_of_ne A B C hM hB hC h.choose_spec.1 hw h.choose_spec.2 hwz
 
-omit [NeZero (2 : K)] in
 include hM hA hC in
 theorem flipAPair_eq {z w : s A B C} (hw : w.val.2 = z.val.2) (hwz : w ≠ z) :
     flipAPair A B C z = w := by
@@ -222,7 +209,6 @@ theorem flipAPair_eq {z w : s A B C} (hw : w.val.2 = z.val.2) (hwz : w ≠ z) :
   rw [flipAPair, dite_eq_left_of_eq_true (eq_true h)]
   exact eq_of_snd_eq_of_ne A B C hM hA hC h.choose_spec.1 hw h.choose_spec.2 hwz
 
-omit [NeZero (2 : K)] in
 include hM hA hC in
 @[simp]
 private theorem flipAPair_flipAPair (z : s A B C) : flipAPair A B C (flipAPair A B C z) = z := by
@@ -235,13 +221,11 @@ private theorem flipAPair_flipAPair (z : s A B C) : flipAPair A B C (flipAPair A
       unfold flipAPair; exact dite_eq_right_of_eq_false (eq_false h)
     rw [h1, h1]
 
-omit [NeZero (2 : K)] in
 include hM hA hC in
 theorem flipAPair_injective : Function.Injective (flipAPair A B C) :=
   Function.LeftInverse.injective (flipAPair_flipAPair A B C hM hA hC)
 
-omit [NeZero (2 : K)] in
-private theorem sToA_sPt_eq_of_fst_eq [NeZero (2 : K)] {z w : s A B C} (h : z.val.1 = w.val.1) :
+private theorem sToA_sPt_eq_of_fst_eq {z w : s A B C} (h : z.val.1 = w.val.1) :
     sToA A B C (sPt z) = sToA A B C (sPt w) := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
   obtain ⟨⟨X', Y'⟩, hw⟩ := w
@@ -249,8 +233,7 @@ private theorem sToA_sPt_eq_of_fst_eq [NeZero (2 : K)] {z w : s A B C} (h : z.va
   subst h
   rw [sToA_sPt, sToA_sPt]
 
-omit [NeZero (2 : K)] in
-private theorem sToB_sPt_eq_of_snd_eq [NeZero (2 : K)] {z w : s A B C} (h : z.val.2 = w.val.2) :
+private theorem sToB_sPt_eq_of_snd_eq {z w : s A B C} (h : z.val.2 = w.val.2) :
     sToB A B C (sPt z) = sToB A B C (sPt w) := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
   obtain ⟨⟨X', Y'⟩, hw⟩ := w
@@ -258,7 +241,6 @@ private theorem sToB_sPt_eq_of_snd_eq [NeZero (2 : K)] {z w : s A B C} (h : z.va
   subst h
   rw [sToB_sPt, sToB_sPt]
 
-omit [NeZero (2 : K)] in
 include hM in
 /-- The stalks of a nondegenerate conic at its closed points are discrete valuation rings. -/
 private theorem isDiscreteValuationRing_stalk_conic (Q : QuadraticForm K M)

@@ -4,6 +4,7 @@ public import PonceletAG.Scheme.SquareRoot
 public import PonceletAG.FunctionField.GenusOne
 public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.Scheme.PlaneCurve
+import PonceletAG.Algebra.QuadraticForm
 
 /-! # The genus of `K(S)`
 
@@ -151,7 +152,7 @@ instance : (sToA A B C).IsOver (Spec (.of K)) := ⟨rfl⟩
 
 /-- **`K(S)` has genus one**, given that the dual conic `D = 0` meets `A` transversally: in every
 chart `D₊(x k)`, `D/x_k²` is nonzero and, at every place, `D` vanishes to order at most one. -/
-theorem genus_functionField_S [IsAlgClosed K] [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+theorem genus_functionField_S [IsAlgClosed K] (hM : Module.finrank K M = 3)
     (hA : A.polarBilin.Nondegenerate) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
     [IsIntegral A.scheme] [IsIntegral (S A B C)] [Surjective (sToA A B C)] [IsFinite (sToA A B C)]
     [Flat (sToA A B C)] (hfr : ∀ y, (sToA A B C).finrank y = 2)
@@ -162,6 +163,7 @@ theorem genus_functionField_S [IsAlgClosed K] [NeZero (2 : K)] (hM : Module.finr
       P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
         2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1) :
     TauCeti.genus K (S A B C).functionField = 1 := by
+  have := A.neZero_two_of_finrank_eq_three hM hA
   obtain ⟨k, hne, z, hz⟩ := exists_sq_eq_neg_chartFunction_dualPoly A B C hM hB hC
   let _ := functionFieldAlgebra (sToA A B C)
   have := isScalarTower_functionField (K := K) (sToA A B C)

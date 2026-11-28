@@ -21,7 +21,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {K : Type u} [Field K]
 variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 namespace QuadraticForm
 
@@ -41,7 +40,8 @@ noncomputable def chartFunction [IsIntegral Q.scheme] (k : Fin (Module.finrank K
 end QuadraticForm
 
 /-- **`-D` is a square in `K(S)`.** -/
-theorem exists_sq_eq_neg_chartFunction_dualPoly [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
+    (C : LinearMap.BilinForm K M) (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) [IsIntegral A.scheme]
     [IsIntegral (S A B C)] [Surjective (sToA A B C)] :
     ∃ (k : Fin (Module.finrank K M)) (_ : Nonempty (Spec (.of (A.chartRing (X k)))))

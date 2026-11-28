@@ -110,7 +110,7 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 namespace Poncelet
 
-variable [NeZero (2 : K)] (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
+variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
   (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
 
 /-! ### Geometric inputs -/
@@ -136,14 +136,12 @@ instance : (sToB A B C).IsOver (Spec (.of K)) :=
       sToProd A B C ≫ Limits.pullback.fst _ _ ≫ A.toSpecK by
     rw [Limits.pullback.condition]⟩
 
-omit [NeZero (2 : K)] in
 include hM in
 /-- A nondegenerate conic is integral. -/
 theorem isIntegral_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
     IsIntegral Q.scheme :=
   Q.isIntegral_scheme hM hQ
 
-omit [NeZero (2 : K)] in
 include hM in
 /-- A nondegenerate conic over an algebraically closed field has genus zero. -/
 private theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M)
@@ -151,7 +149,6 @@ private theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M
     TauCeti.genus K Q.scheme.functionField = 0 :=
   Q.genus_functionField hM hQ
 
-omit [NeZero (2 : K)] in
 include hM in
 /-- A nondegenerate conic is smooth over `K`: it is a nonsingular plane curve. -/
 theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
@@ -164,13 +161,11 @@ theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
   rw [← Q.planeCurveIso_hom_over hM]
   infer_instance
 
-omit [NeZero (2 : K)] in
 include hM in
 private theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate)
     [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField :=
   Q.isFunctionField_functionField hM hQ
 
-omit [NeZero (2 : K)] in
 /-- A finite flat morphism of finite presentation from a nonempty scheme onto a connected scheme
 is surjective: its image is open and closed. -/
 private theorem surjective_of_isFinite_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] [Flat f]
@@ -179,7 +174,6 @@ private theorem surjective_of_isFinite_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) 
   have hop : IsOpen (Set.range f) := f.isOpenMap.isOpen_range
   exact ⟨Set.range_eq_univ.mp (IsClopen.eq_univ ⟨hcl, hop⟩ (Set.range_nonempty f))⟩
 
-omit [NeZero (2 : K)] in
 private theorem isLocallyNoetherian_conic (Q : QuadraticForm K M) : IsLocallyNoetherian Q.scheme
     := by
   have : LocallyOfFiniteType (Q.scheme ↘ Spec (.of K)) := by
@@ -201,7 +195,6 @@ theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominan
 theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ :=
   _root_.flipB_ne_id A B C hM hB hC
 
-omit [NeZero (2 : K)] in
 /-- A finite flat finitely presented morphism to a connected scheme, one of whose fibres has at
 most one point, has connected source: the images of two complementary clopen sets would both be
 everything, so that fibre would meet both. -/
@@ -299,11 +292,9 @@ theorem isDiscreteValuationRing_stalk [IsAlgClosed K] [IsIntegral (S A B C)]
 theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ :=
   _root_.flipA_ne_id A B C hM hA hC
 
-omit [NeZero (2 : K)] in
 theorem isSeparated_S : (S A B C).IsSeparated :=
   ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec (.of K))]; infer_instance⟩
 
-omit [NeZero (2 : K)] in
 private theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec (.of K)) :=
   (UniversallyClosed.eq_valuativeCriterion ▸
     (inferInstance : UniversallyClosed (S A B C ↘ Spec (.of K)))).1

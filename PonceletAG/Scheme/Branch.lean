@@ -4,6 +4,7 @@ public import PonceletAG.Scheme.FiniteFlat
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ClosedImmersion
+import PonceletAG.Algebra.QuadraticForm
 
 /-! # A branch point of `S → A`
 
@@ -308,7 +309,6 @@ section Tangent
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 open Matrix
 
@@ -329,11 +329,13 @@ private theorem QuadraticForm.dotProduct_polarMatrix_mulVec (Q : QuadraticForm K
 /-- **The branch point.** Over an algebraically closed field there are a point `x` of `A` and a
 point `Y` of `B` such that `C(x, ·)` is the polar of `Y` with respect to `B`: the line
 `C(x, ·) = 0` is the tangent to `B` at `Y`. -/
-private theorem exists_branch_data [IsAlgClosed K] [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+private theorem exists_branch_data (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
+    [IsAlgClosed K] (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
     ∃ x Y : Fin (Module.finrank K M) → K, x ≠ 0 ∧ Y ≠ 0 ∧ aeval x A.eqn = 0 ∧
       aeval Y B.eqn = 0 ∧
       x ᵥ* LinearMap.BilinForm.toMatrix (Module.finBasis K M) C = Y ᵥ* B.polarMatrix := by
+  have := B.neZero_two_of_finrank_eq_three hM hB
   set Cm := LinearMap.BilinForm.toMatrix (Module.finBasis K M) C
   have hCm : IsUnit Cm.det := (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero
     (Module.finBasis K M)).mp hC |>.isUnit
@@ -724,7 +726,7 @@ open Matrix
 
 /-- Over the image `y` in `ℙ²` of the branch point `x`, the fibre of `S 0 B C → ℙ²` has a single
 point. The point `y` is described by the linear forms vanishing at it. -/
-private theorem eq_of_sToA_zero_eq [NeZero (2 : K)] (hM : Module.finrank K M = 3)
+private theorem eq_of_sToA_zero_eq (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
     (x Y : Fin (Module.finrank K M) → K) (hY0 : Y ≠ 0) (hYB : aeval Y B.eqn = 0)
     (hxY : x ᵥ* LinearMap.BilinForm.toMatrix (Module.finBasis K M) C = Y ᵥ* B.polarMatrix)
@@ -732,6 +734,7 @@ private theorem eq_of_sToA_zero_eq [NeZero (2 : K)] (hM : Module.finrank K M = 3
     (hy : ∀ q : MvPolynomial (Fin (Module.finrank K M)) K, q.IsHomogeneous 1 →
       (y ∈ Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ q) ↔ eval x q ≠ 0))
     (w₁ w₂ : S 0 B C) (h₁ : sToA 0 B C w₁ = y) (h₂ : sToA 0 B C w₂ = y) : w₁ = w₂ := by
+  have := B.neZero_two_of_finrank_eq_three hM hB
   have hyk : y ∈ Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k)) :=
     (hy _ (isHomogeneous_X K k)).mpr (by simpa using hxk)
   let y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme := ⟨y, hyk⟩
@@ -792,7 +795,7 @@ private theorem eq_of_sToA_zero_eq [NeZero (2 : K)] (hM : Module.finrank K M = 3
 
 /-- **Over an algebraically closed field, some fibre of `S → A` has a single point:** over a
 point of `A` whose polar line `C(x, ·) = 0` is tangent to `B`. -/
-theorem exists_subsingleton_fibre_sToA [IsAlgClosed K] [NeZero (2 : K)]
+theorem exists_subsingleton_fibre_sToA [IsAlgClosed K]
     (hM : Module.finrank K M = 3) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
     ∃ a : A.scheme, ∀ z₁ z₂ : S A B C, sToA A B C z₁ = a → sToA A B C z₂ = a → z₁ = z₂ := by
   obtain ⟨x, Y, hx0, hY0, hxA, hYB, hxY⟩ := exists_branch_data A B C hM hB hC

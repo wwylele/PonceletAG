@@ -2,6 +2,7 @@ module
 
 public import PonceletAG.Scheme.GenusS
 public import PonceletAG.AlgebraicGeometry.PlaceChart
+import PonceletAG.Algebra.QuadraticForm
 
 /-! # The dual conic meets `A` transversally
 
@@ -174,16 +175,14 @@ end TauCeti
 
 namespace Poncelet
 
-variable {K : Type u} [Field K]
-variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-variable [NeZero (2 : K)]
-
 open TauCeti TauCeti.AlgebraicGeometry
 
 /-- **The local transversality statement.** At the place of a closed point `a` of `A`, in a chart
 `D₊(x k)` containing `a`, the coordinates are integral and `D/x_k²` is nonzero and vanishes to
 order at most one. -/
-theorem exists_chart_ord_dualPoly_le_one (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
+theorem exists_chart_ord_dualPoly_le_one {K : Type u} [Field K]
+    {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
+    (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
     (hM : Module.finrank K M = 3) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
     [IsIntegral A.scheme] [IsIntegral (S A B C)] [Surjective (sToA A B C)]
     (hdimS : topologicalKrullDim (S A B C) ≤ 1) (hdimA : topologicalKrullDim A.scheme ≤ 1)
@@ -198,6 +197,7 @@ theorem exists_chart_ord_dualPoly_le_one (A B : QuadraticForm K M) (C : LinearMa
       A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
       (A.scheme.toPlace (k := K) a).ord
         (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) ≤ 1 := by
+  have := B.neZero_two_of_finrank_eq_three hM hB
   -- The chart `D(gA)` around `a`, and the matching chart of `S`.
   obtain ⟨k, av, l, hza⟩ := exists_mem_chartAwayιA A B C hM hB hC a
   set g := chartUnit B C hM (X k) av l
@@ -337,15 +337,14 @@ end Poncelet
 
 namespace QuadraticForm
 
-variable {K : Type u} [Field K]
-variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-
 open TauCeti
 
 /-- **The divisor of `D` on `A` does not depend on the chart.** If at a place `P` the coordinates
 of a chart `k'` are integral and `D/x_{k'}²` has order at most one, then in any chart `k`,
 `ord_P (D/x_k²) + 2 E_P ≤ 1`, where `E` is the line at infinity `x_k = 0`. -/
-theorem ord_add_two_mul_le_of_chart (Q : QuadraticForm K M) [IsIntegral Q.scheme]
+theorem ord_add_two_mul_le_of_chart {K : Type u} [Field K]
+    {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
+    (Q : QuadraticForm K M) [IsIntegral Q.scheme]
     (hM : Module.finrank K M = 3) {D : MvPolynomial (Fin (Module.finrank K M)) K}
     (hD : D.IsHomogeneous 2) (P : Place K Q.scheme.functionField)
     (k k' : Fin (Module.finrank K M)) [Nonempty (Spec (.of (Q.chartRing (X k))))]
