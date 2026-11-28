@@ -38,9 +38,9 @@ namespace Poncelet
 
 section Curve
 
-variable {K : Type u} [Field K] [IsAlgClosed K] {X : Scheme.{u}} [X.Over (Spec (.of K))]
+variable {K : Type u} [Field K] [IsAlgClosed K] {X : Scheme.{u}} [X.Over (Spec ↧K)]
 
-omit [IsAlgClosed K] [X.Over (Spec (.of K))] in
+omit [IsAlgClosed K] [X.Over (Spec ↧K)] in
 /-- A codimension-one point is closed when every point has coheight at most one. -/
 theorem isClosed_singleton_of_coheight_le_one (hX : ∀ y : X, coheight y ≤ 1)
     (x : CodimensionOnePoint X) : IsClosed {(x : X)} := by
@@ -58,8 +58,8 @@ theorem isClosed_singleton_of_coheight_le_one (hX : ∀ y : X, coheight y ≤ 1)
 
 omit [IsAlgClosed K] in
 /-- The residue field of `Spec K` at its point is `K`. -/
-noncomputable def residueFieldSpecEquiv (p : Spec (.of K)) :
-    K ≃+* (Spec (.of K)).residueField p :=
+noncomputable def residueFieldSpecEquiv (p : Spec ↧K) :
+    K ≃+* (Spec ↧K).residueField p :=
   have := p.isPrime
   (RingEquiv.ofBijective (algebraMap K p.asIdeal.ResidueField) (by
     have hmax : p.asIdeal.IsMaximal := p.isPrime.isMaximal'
@@ -67,26 +67,26 @@ noncomputable def residueFieldSpecEquiv (p : Spec (.of K)) :
     obtain ⟨a, rfl⟩ := (Ideal.bijective_algebraMap_quotient_residueField p.asIdeal).2 y
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective a
     exact ⟨b, (IsScalarTower.algebraMap_apply K (K ⧸ p.asIdeal) _ b).symm⟩)).trans
-    (Scheme.Spec.residueFieldIso (.of K) p).commRingCatIsoToRingEquiv.symm
+    (Scheme.Spec.residueFieldIso ↧K p).commRingCatIsoToRingEquiv.symm
 
 /-- Over an algebraically closed field, closed points of a curve have residue degree one. -/
-private theorem residueDegree_eq_one [IsProper (X ↘ Spec (.of K))] (hX : ∀ y : X, coheight y ≤ 1)
-    (x : CodimensionOnePoint X) : (X ↘ Spec (.of K)).residueDegree x = 1 := by
-  set f := X ↘ Spec (.of K)
+private theorem residueDegree_eq_one [IsProper (X ↘ Spec ↧K)] (hX : ∀ y : X, coheight y ≤ 1)
+    (x : CodimensionOnePoint X) : (X ↘ Spec ↧K).residueDegree x = 1 := by
+  set f := X ↘ Spec ↧K
   have hne := f.residueDegree_ne_zero_of_isClosed (isClosed_singleton_of_coheight_le_one hX x)
   rw [Scheme.Hom.residueDegree_ne_zero_iff] at hne
   rw [Scheme.Hom.residueDegree_eq_one_iff]
-  have : IsAlgClosed ((Spec (.of K)).residueField (f x)) :=
+  have : IsAlgClosed ((Spec ↧K).residueField (f x)) :=
     IsAlgClosed.of_ringEquiv K _ (residueFieldSpecEquiv (f x))
   let _ := (f.residueFieldMap x).hom.toAlgebra
-  have : Module.Finite ((Spec (.of K)).residueField (f x)) (X.residueField x) := hne
+  have : Module.Finite ((Spec ↧K).residueField (f x)) (X.residueField x) := hne
   exact IsAlgClosed.algebraMap_bijective_of_isIntegral
 
 /-- On a proper integral curve of genus one over an algebraically closed field, with discrete
 valuation rings at its closed points, distinct closed points are not linearly equivalent. -/
 private theorem eq_of_linearlyEquivalent_of_genus_eq_one [IsIntegral X] [IsNoetherian X]
     [∀ y : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (y : X))]
-    [IsProper (X ↘ Spec (.of K))] (hdim : topologicalKrullDim X = 1)
+    [IsProper (X ↘ Spec ↧K)] (hdim : topologicalKrullDim X = 1)
     (hg : Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial X).obj 1) = 1)
     (x y : CodimensionOnePoint X)
     (h : WeilDivisor.ofPoint x - WeilDivisor.ofPoint y ∈
@@ -115,23 +115,23 @@ variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
 
 /-! ### Geometric inputs -/
 
-instance isProper_S : IsProper (S A B C ↘ Spec (.of K)) := by
+instance isProper_S : IsProper (S A B C ↘ Spec ↧K) := by
   change IsProper (sToA A B C ≫ A.toSpecK)
   infer_instance
 
 instance isNoetherian_S : IsNoetherian (S A B C) := by
-  have : LocallyOfFiniteType (S A B C ↘ Spec (.of K)) := by
+  have : LocallyOfFiniteType (S A B C ↘ Spec ↧K) := by
     change LocallyOfFiniteType (sToA A B C ≫ A.toSpecK)
     infer_instance
   have : IsLocallyNoetherian (S A B C) :=
-    LocallyOfFiniteType.isLocallyNoetherian (S A B C ↘ Spec (.of K))
+    LocallyOfFiniteType.isLocallyNoetherian (S A B C ↘ Spec ↧K)
   have : CompactSpace (S A B C) :=
-    (quasiCompact_iff_compactSpace (S A B C ↘ Spec (.of K))).mp inferInstance
+    (quasiCompact_iff_compactSpace (S A B C ↘ Spec ↧K)).mp inferInstance
   exact {}
 
 variable (hT : Transversal A B C)
 
-instance : (sToB A B C).IsOver (Spec (.of K)) :=
+instance : (sToB A B C).IsOver (Spec ↧K) :=
   ⟨show sToProd A B C ≫ Limits.pullback.snd _ _ ≫ B.toSpecK =
       sToProd A B C ≫ Limits.pullback.fst _ _ ≫ A.toSpecK by
     rw [Limits.pullback.condition]⟩
@@ -152,12 +152,12 @@ private theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M
 include hM in
 /-- A nondegenerate conic is smooth over `K`: it is a nonsingular plane curve. -/
 theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
-    Smooth (Q.scheme ↘ Spec (.of K)) := by
+    Smooth (Q.scheme ↘ Spec ↧K) := by
   have := Q.fact_irreducible_planeEqn hM hQ
   have := projectivePlaneCurve.smoothOfRelativeDimension (Q.planeEqn_isHomogeneous hM)
     (Q.planeEqn_smooth hM hQ)
   have := SmoothOfRelativeDimension.smooth 1
-    (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec (.of K))
+    (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec ↧K)
   rw [← Q.planeCurveIso_hom_over hM]
   infer_instance
 
@@ -176,10 +176,10 @@ private theorem surjective_of_isFinite_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) 
 
 private theorem isLocallyNoetherian_conic (Q : QuadraticForm K M) : IsLocallyNoetherian Q.scheme
     := by
-  have : LocallyOfFiniteType (Q.scheme ↘ Spec (.of K)) := by
+  have : LocallyOfFiniteType (Q.scheme ↘ Spec ↧K) := by
     change LocallyOfFiniteType Q.toSpecK
     infer_instance
-  exact LocallyOfFiniteType.isLocallyNoetherian (Q.scheme ↘ Spec (.of K))
+  exact LocallyOfFiniteType.isLocallyNoetherian (Q.scheme ↘ Spec ↧K)
 
 include hM hB hC in
 theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) := by
@@ -293,11 +293,11 @@ theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ :=
   _root_.flipA_ne_id A B C hM hA hC
 
 theorem isSeparated_S : (S A B C).IsSeparated :=
-  ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec (.of K))]; infer_instance⟩
+  ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec ↧K)]; infer_instance⟩
 
-private theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec (.of K)) :=
+private theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec ↧K) :=
   (UniversallyClosed.eq_valuativeCriterion ▸
-    (inferInstance : UniversallyClosed (S A B C ↘ Spec (.of K)))).1
+    (inferInstance : UniversallyClosed (S A B C ↘ Spec ↧K))).1
 
 include hM hA hB hC hT in
 /-- **Regularity of `S` makes the dual conic transversal to `A`**: on every chart `D₊(x k)` of `A`,
@@ -305,7 +305,7 @@ include hM hA hB hC hT in
 (the order of `D/x_k²` plus twice the line at infinity) has coefficient at most one. -/
 private theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme]
     (k : Fin (Module.finrank K M))
-    [Nonempty (Spec (.of (A.chartRing (MvPolynomial.X k))))] :
+    [Nonempty (Spec ↧(A.chartRing (MvPolynomial.X k)))] :
     A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
       ∀ P : TauCeti.Place K A.scheme.functionField,
         P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
@@ -316,15 +316,15 @@ private theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme]
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
     rw [finrank_sToA A B C hM hB hC]; norm_num
   -- `A` is a smooth proper curve.
-  have : Smooth (A.scheme ↘ Spec (.of K)) := smooth_conic hM A hA
+  have : Smooth (A.scheme ↘ Spec ↧K) := smooth_conic hM A hA
   have : ∀ z : A.scheme, IsRegularLocalRing (A.scheme.presheaf.stalk z) :=
-    isRegularLocalRing_stalk_of_smooth (A.scheme ↘ Spec (.of K))
+    isRegularLocalRing_stalk_of_smooth (A.scheme ↘ Spec ↧K)
   have hDVRA : ∀ x : CodimensionOnePoint A.scheme,
       IsDiscreteValuationRing (A.scheme.presheaf.stalk (x : A.scheme)) := fun x ↦ inferInstance
   have hdimA := A.topologicalKrullDim_scheme hM hA
   have hcohA (x : A.scheme) : coheight x ≤ 1 := by
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim x).trans hdimA.le
-  have hexA : ValuativeCriterion.Existence (A.scheme ↘ Spec (.of K)) :=
+  have hexA : ValuativeCriterion.Existence (A.scheme ↘ Spec ↧K) :=
     (UniversallyClosed.eq_valuativeCriterion ▸
       (inferInstance : UniversallyClosed A.toSpecK)).1
   have hdimS := topologicalKrullDim_S A B C hM hA hB hC

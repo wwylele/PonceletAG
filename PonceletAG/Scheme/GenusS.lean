@@ -31,12 +31,12 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 namespace QuadraticForm
 
 variable (Q : QuadraticForm K M) [IsIntegral Q.scheme] (k : Fin (Module.finrank K M))
-  [Nonempty (Spec (.of (Q.chartRing (X k))))]
+  [Nonempty (Spec ↧(Q.chartRing (X k)))]
 
 /-- Rational functions of the chart are `K`-linear. -/
 private theorem chartFunction_algebraMap (c : K) :
     Q.chartFunction k (algebraMap K _ c) = algebraMap K Q.scheme.functionField c := by
-  have hj : Q.chartι (X k) (isHomogeneous_X K k) ≫ (Q.scheme ↘ Spec (.of K)) =
+  have hj : Q.chartι (X k) (isHomogeneous_X K k) ≫ (Q.scheme ↘ Spec ↧K) =
       Spec.map (CommRingCat.ofHom (algebraMap K (Q.chartRing (X k)))) := by
     rw [Category.assoc]
     exact Q.chartIsoSpec_inv_ι_toSpecK (X k) _
@@ -78,7 +78,7 @@ private theorem chartPerm_self (hM : Module.finrank K M = 3) (k : Fin (Module.fi
 section Coordinates
 
 variable (Q : QuadraticForm K M) [IsIntegral Q.scheme] (hM : Module.finrank K M = 3)
-  (k : Fin (Module.finrank K M)) [Nonempty (Spec (.of (Q.chartRing (X k))))]
+  (k : Fin (Module.finrank K M)) [Nonempty (Spec ↧(Q.chartRing (X k)))]
 
 /-- The affine coordinates `(x, y)` of the chart `D₊(x k)`, with `1` in the last place. -/
 noncomputable abbrev QuadraticForm.chartCoords : Fin 3 → Q.scheme.functionField :=
@@ -146,9 +146,9 @@ private theorem exists_aeval_pderiv_rename_eqn_ne_zero (Q : QuadraticForm K M)
 namespace Poncelet
 
 /-- `S` lies over `Spec K`. -/
-noncomputable instance : (S A B C).Over (Spec (.of K)) := ⟨sToA A B C ≫ A.toSpecK⟩
+noncomputable instance : (S A B C).Over (Spec ↧K) := ⟨sToA A B C ≫ A.toSpecK⟩
 
-instance : (sToA A B C).IsOver (Spec (.of K)) := ⟨rfl⟩
+instance : (sToA A B C).IsOver (Spec ↧K) := ⟨rfl⟩
 
 /-- **`K(S)` has genus one**, given that the dual conic `D = 0` meets `A` transversally: in every
 chart `D₊(x k)`, `D/x_k²` is nonzero and, at every place, `D` vanishes to order at most one. -/
@@ -156,9 +156,9 @@ theorem genus_functionField_S [IsAlgClosed K] (hM : Module.finrank K M = 3)
     (hA : A.polarBilin.Nondegenerate) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
     [IsIntegral A.scheme] [IsIntegral (S A B C)] [Surjective (sToA A B C)] [IsFinite (sToA A B C)]
     [Flat (sToA A B C)] (hfr : ∀ y, (sToA A B C).finrank y = 2)
-    (hu : ∀ (k : Fin (Module.finrank K M)) [Nonempty (Spec (.of (A.chartRing (X k))))],
+    (hu : ∀ (k : Fin (Module.finrank K M)) [Nonempty (Spec ↧(A.chartRing (X k)))],
       A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0)
-    (hloc : ∀ (k : Fin (Module.finrank K M)) [Nonempty (Spec (.of (A.chartRing (X k))))]
+    (hloc : ∀ (k : Fin (Module.finrank K M)) [Nonempty (Spec ↧(A.chartRing (X k)))]
       (P : TauCeti.Place K A.scheme.functionField),
       P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
         2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1) :

@@ -29,8 +29,8 @@ namespace Poncelet
 
 section DoubleCover
 
-variable {K : Type u} [Field K] {X Y : Scheme.{u}} [X.Over (Spec (.of K))] [Y.Over (Spec (.of K))]
-  [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [f.IsOver (Spec (.of K))] [IsDominant f]
+variable {K : Type u} [Field K] {X Y : Scheme.{u}} [X.Over (Spec ↧K)] [Y.Over (Spec ↧K)]
+  [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [f.IsOver (Spec ↧K)] [IsDominant f]
 
 /-- `K(X)` as a `K(Y)`-algebra, by pullback along `f`. -/
 noncomputable abbrev functionFieldAlgebra : Algebra Y.functionField X.functionField :=
@@ -51,9 +51,9 @@ theorem isScalarTower_functionField :
     Scheme.Hom.germToFunctionField_functionFieldMap, CommRingCat.comp_apply,
     Scheme.Hom.app_eq_appLE, CommRingCat.comp_apply ((Scheme.ΓSpecIso _).inv),
     CommRingCat.comp_apply (f.appLE _ _ _)]
-  have h := f.appLE_appLE' (Y ↘ Spec (.of K)) (U := ⊤) (V := ⊤) (W := f ⁻¹ᵁ ⊤) le_top le_rfl
-    ((Scheme.ΓSpecIso (.of K)).inv c)
-  rw [Scheme.Hom.appLE_of_eq (comp_over f (Spec (.of K))) _ le_top] at h
+  have h := f.appLE_appLE' (Y ↘ Spec ↧K) (U := ⊤) (V := ⊤) (W := f ⁻¹ᵁ ⊤) le_top le_rfl
+    ((Scheme.ΓSpecIso ↧K).inv c)
+  rw [Scheme.Hom.appLE_of_eq (comp_over f (Spec ↧K)) _ le_top] at h
   exact congrArg (X.germToFunctionField (f ⁻¹ᵁ ⊤)).hom h.symm
 
 theorem finrank_functionField [IsFinite f] [Flat f] (hdeg : ∀ y, f.finrank y = 2) :
@@ -122,7 +122,7 @@ private theorem functionFieldAut_symm_apply (σ : X ≅ X) (hσf : σ.hom ≫ f 
     : letI := functionFieldAlgebra f
     (functionFieldAut f σ hσf).symm a = σ.hom.functionFieldMap a := rfl
 
-theorem functionFieldAut_ne_one [IsSeparated (X ↘ Spec (.of K))] (σ : X ≅ X)
+theorem functionFieldAut_ne_one [IsSeparated (X ↘ Spec ↧K)] (σ : X ≅ X)
     (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) :
     letI := functionFieldAlgebra f
     functionFieldAut f σ hσf ≠ 1 := by
@@ -132,18 +132,18 @@ theorem functionFieldAut_ne_one [IsSeparated (X ↘ Spec (.of K))] (σ : X ≅ X
   have hinv : σ.inv ≫ f = f := by
     calc σ.inv ≫ f = σ.inv ≫ σ.hom ≫ f := by rw [hσf]
       _ = f := Iso.inv_hom_id_assoc _ _
-  have : σ.inv.IsOver (Spec (.of K)) :=
-    ⟨by rw [← comp_over f (Spec (.of K)), reassoc_of% hinv]⟩
+  have : σ.inv.IsOver (Spec ↧K) :=
+    ⟨by rw [← comp_over f (Spec ↧K), reassoc_of% hinv]⟩
   have h1 : σ.inv.functionFieldMap = Scheme.Hom.functionFieldMap (𝟙 X) := by
     rw [Scheme.Hom.functionFieldMap_id]
     ext a
     exact congr($h a)
-  have h2 : σ.inv = 𝟙 X := Scheme.Hom.ext_of_functionFieldMap_eq (Spec (.of K)) h1
+  have h2 : σ.inv = 𝟙 X := Scheme.Hom.ext_of_functionFieldMap_eq (Spec ↧K) h1
   calc σ.hom = σ.hom ≫ σ.inv := by rw [h2, Category.comp_id]
     _ = 𝟙 X := σ.hom_inv_id
 
 theorem isGalois_functionField [IsFinite f] [Flat f] (hdeg : ∀ y, f.finrank y = 2)
-    [IsSeparated (X ↘ Spec (.of K))] (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) :
+    [IsSeparated (X ↘ Spec ↧K)] (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) :
     letI := functionFieldAlgebra f
     IsGalois Y.functionField X.functionField :=
   letI := functionFieldAlgebra f
@@ -176,10 +176,10 @@ theorem toPlace_codimensionOnePoint
 
 /-- **The fibre relation for a double cover of curves.** -/
 theorem add_sub_add_mem_principalSubgroup [IsAlgClosed K] [IsNoetherian X] [X.IsSeparated]
-    [IsSeparated (X ↘ Spec (.of K))]
+    [IsSeparated (X ↘ Spec ↧K)]
     [∀ x : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (x : X))]
     [IsFinite f] [Flat f] (hdeg : ∀ y, f.finrank y = 2)
-    (hex : ValuativeCriterion.Existence (X ↘ Spec (.of K))) (hdim : ∀ x : X, coheight x ≤ 1)
+    (hex : ValuativeCriterion.Existence (X ↘ Spec ↧K)) (hdim : ∀ x : X, coheight x ≤ 1)
     (hF : IsFunctionField K Y.functionField) (hF' : IsFunctionField K X.functionField)
     (hg : genus K Y.functionField = 0)
     (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) (x y : CodimensionOnePoint X) :

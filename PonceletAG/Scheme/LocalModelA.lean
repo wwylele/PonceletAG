@@ -33,7 +33,7 @@ variable (p : MvPolynomial (Fin (Module.finrank K M)) K) (hp : p.IsHomogeneous 1
 /-- The basic open `D(g)` of the chart `D₊(p) ≅ Spec K[x]/(p - 1)` of `ℙ²`, for
 `g ∈ K[x]/(p - 1)`, as an open immersion `Spec (K[x]/(p - 1))_g ⟶ ℙ²`. -/
 noncomputable def chartAwayιA (g : A.chartRing p) :
-    Spec (.of (Localization.Away g)) ⟶ A.scheme :=
+    Spec ↧(Localization.Away g) ⟶ A.scheme :=
   Spec.map (CommRingCat.ofHom (algebraMap _ _)) ≫ (A.chartIsoSpec p hp).inv ≫
     (Proj.basicOpen A.grading (Ideal.Quotient.mk _ p)).ι
 
@@ -44,7 +44,7 @@ variable (g : A.chartRing p)
 
 /-- The basic open `D(g)` of the chart `W p q` of `S A B C`, as an open immersion. -/
 noncomputable def sAwayιA :
-    Spec (.of (Localization.Away (sChartMap A B C p q g))) ⟶ S A B C :=
+    Spec ↧(Localization.Away (sChartMap A B C p q g)) ⟶ S A B C :=
   Spec.map (CommRingCat.ofHom (algebraMap _ _)) ≫ (sChartIso A B C p hp q hq).inv ≫
     (sToProd A B C ⁻¹ᵁ W A B p q).ι
 

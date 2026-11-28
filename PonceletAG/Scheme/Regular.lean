@@ -505,16 +505,16 @@ theorem isRegularLocalRing_stalk_of_isClosed [IsAlgClosed K]
   -- the stalk of `S` at `x` is the stalk of the chart at `ψ`
   have i2 : IsIso (e.hom.stalkMap x') := inferInstance
   let φ : (S A B C).presheaf.stalk x ≅
-      (Spec (.of (sChartRing A B C (X k) (X l)))).presheaf.stalk (e.hom x') :=
+      (Spec ↧(sChartRing A B C (X k) (X l))).presheaf.stalk (e.hom x') :=
     (U.stalkIso x').symm ≪≫ (asIso (e.hom.stalkMap x')).symm
   have hreg : IsRegularLocalRing
-      ((Spec (.of (sChartRing A B C (X k) (X l)))).presheaf.stalk (AlgHom.kernelPoint ψ)) := by
+      ((Spec ↧(sChartRing A B C (X k) (X l))).presheaf.stalk (AlgHom.kernelPoint ψ)) := by
     rw [AlgHom.isRegularLocalRing_kernelStalk_iff]
     have h1 : (Module.finrank K (RingHom.ker ψ).Cotangent : WithBot ℕ∞) ≤ 1 := by
       exact_mod_cast finrank_cotangent_sChart_le_one hM hA hB hT ψ
     have h2 := AlgHom.ringKrullDim_kernelStalk_le_finrank_kernelCotangent ψ
     have h3 : 1 ≤ ringKrullDim
-        ((Spec (.of (sChartRing A B C (X k) (X l)))).presheaf.stalk (AlgHom.kernelPoint ψ)) := by
+        ((Spec ↧(sChartRing A B C (X k) (X l))).presheaf.stalk (AlgHom.kernelPoint ψ)) := by
       rw [hψ, ← ringKrullDim_eq_of_ringEquiv φ.commRingCatIsoToRingEquiv,
         ringKrullDim_stalk_eq_coheight]
       exact_mod_cast hcoh

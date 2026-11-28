@@ -62,14 +62,14 @@ end AlgebraicGeometry.Scheme.Hom
 universe u
 
 /-- A point of `Spec R` is in the image of `Spec R_g` iff `g` is not in it. -/
-theorem mem_range_Spec_away {R : Type*} [CommRing R] (r : R) (x : Spec (.of R)) :
+theorem mem_range_Spec_away {R : Type*} [CommRing R] (r : R) (x : Spec ↧R) :
     x ∈ Set.range (Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away r)))) ↔
       r ∉ x.asIdeal := by
   have := PrimeSpectrum.localization_away_comap_range (Localization.Away r) r
   exact (Set.ext_iff.mp this x).trans Iff.rfl
 
 theorem nontrivial_of_mem_opensRange {X : Scheme} {R : Type*} [CommRing R]
-    {f : Spec (.of R) ⟶ X} [IsOpenImmersion f] {x : X} (hx : x ∈ f.opensRange) :
+    {f : Spec ↧R ⟶ X} [IsOpenImmersion f] {x : X} (hx : x ∈ f.opensRange) :
     Nontrivial R := by
   obtain ⟨z, -⟩ := hx
   exact PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨z⟩

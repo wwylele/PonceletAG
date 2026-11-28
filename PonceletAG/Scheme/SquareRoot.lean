@@ -28,12 +28,12 @@ variable (Q : QuadraticForm K M)
 
 /-- The chart `D₊(p) ≅ Spec K[x]/(Q, p - 1)` as an open immersion into the conic. -/
 noncomputable abbrev chartι (p : MvPolynomial (Fin (Module.finrank K M)) K)
-    (hp : p.IsHomogeneous 1) : Spec (.of (Q.chartRing p)) ⟶ Q.scheme :=
+    (hp : p.IsHomogeneous 1) : Spec ↧(Q.chartRing p) ⟶ Q.scheme :=
   (Q.chartIsoSpec p hp).inv ≫ (Proj.basicOpen Q.grading (Ideal.Quotient.mk _ p)).ι
 
 /-- The rational function on the conic of an element `f / x kᵈ` of the chart ring of `D₊(x k)`. -/
 noncomputable def chartFunction [IsIntegral Q.scheme] (k : Fin (Module.finrank K M))
-    [Nonempty (Spec (.of (Q.chartRing (X k))))] :
+    [Nonempty (Spec ↧(Q.chartRing (X k)))] :
     Q.chartRing (X k) →+* Q.scheme.functionField :=
   (Q.chartι (X k) (isHomogeneous_X K k)).toFunctionField.hom
 
@@ -44,7 +44,7 @@ theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
     (C : LinearMap.BilinForm K M) (hM : Module.finrank K M = 3)
     (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) [IsIntegral A.scheme]
     [IsIntegral (S A B C)] [Surjective (sToA A B C)] :
-    ∃ (k : Fin (Module.finrank K M)) (_ : Nonempty (Spec (.of (A.chartRing (X k)))))
+    ∃ (k : Fin (Module.finrank K M)) (_ : Nonempty (Spec ↧(A.chartRing (X k))))
       (y : (S A B C).functionField),
       y ^ 2 = (sToA A B C).functionFieldMap
         (-A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) := by
@@ -55,11 +55,11 @@ theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
   set gA := chartQuot A (X k) g
   have hX := isHomogeneous_X K k
   have hq := linOfVec_isHomogeneous (K := K) (M := M) a
-  have : Nonempty (Spec (.of (Localization.Away gA))) := by
+  have : Nonempty (Spec ↧(Localization.Away gA)) := by
     obtain ⟨t, -⟩ := hz; exact ⟨t⟩
   have hcont := sToA_preimage_le_W_A A B C hM (X k) hX a gA
     (Dvd.intro _ (map_mul (chartQuot A (X k)) _ _).symm)
-  have : Nonempty (Spec (.of (Localization.Away (sChartMap A B C (X k) (linOfVec a) gA)))) := by
+  have : Nonempty (Spec ↧(Localization.Away (sChartMap A B C (X k) (linOfVec a) gA))) := by
     obtain ⟨s, hs⟩ := (sToA A B C).surjective z
     have hs' : s ∈ sToA A B C ⁻¹ᵁ (chartAwayιA A (X k) hX gA).opensRange := by
       rw [Scheme.Hom.mem_preimage, hs]; exact hz
@@ -68,12 +68,12 @@ theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
     obtain ⟨t, -⟩ := this
     exact ⟨t⟩
   have : Nontrivial (Localization.Away gA) := by
-    obtain ⟨t⟩ := ‹Nonempty (Spec (.of (Localization.Away gA)))›
+    obtain ⟨t⟩ := ‹Nonempty (Spec ↧(Localization.Away gA))›
     exact PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨t⟩
   have : Nontrivial (Localization.Away g) :=
     (Localization.awayMap (chartQuot A (X k)).toRingHom g).domain_nontrivial
-  have : Nonempty (Spec (.of (A.chartRing (X k)))) := by
-    obtain ⟨t⟩ := ‹Nonempty (Spec (.of (Localization.Away gA)))›
+  have : Nonempty (Spec ↧(A.chartRing (X k))) := by
+    obtain ⟨t⟩ := ‹Nonempty (Spec ↧(Localization.Away gA))›
     exact ⟨Spec.map (CommRingCat.ofHom (algebraMap _ (Localization.Away gA))) t⟩
   obtain ⟨w, hw, hyR⟩ := exists_sq_eq_dualPoly_A A B C hM (X k) a l
   set yR := sqrtDualA A B C hM (X k) a l

@@ -409,7 +409,7 @@ theorem awayEquivChartRing_symm_mk {d : ℕ} {f : MvPolynomial (Fin (Module.finr
 /-- The chart `D₊(p)` of the conic is `Spec K[x]/(Q(x), p(x) - 1)`. -/
 noncomputable def chartIsoSpec :
     (Proj.basicOpen Q.grading (Ideal.Quotient.mk Q.ideal p)).toScheme ≅
-      Spec (.of (Q.chartRing p)) :=
+      Spec ↧(Q.chartRing p) :=
   Proj.basicOpenIsoSpec Q.grading _ (Q.lin_mem p hp) one_pos ≪≫
     (Scheme.Spec.mapIso (Q.awayEquivChartRing p hp).toCommRingCatIso.op).symm
 

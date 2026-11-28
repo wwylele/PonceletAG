@@ -31,10 +31,10 @@ variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 namespace QuadraticForm
 
 variable (Q : QuadraticForm K M) [IsIntegral Q.scheme] (k : Fin (Module.finrank K M))
-  [Nonempty (Spec (.of (Q.chartRing (X k))))]
+  [Nonempty (Spec ↧(Q.chartRing (X k)))]
 
 instance : Nonempty (Proj.basicOpen Q.grading (Ideal.Quotient.mk Q.ideal (X k))) := by
-  obtain ⟨t⟩ := ‹Nonempty (Spec (.of (Q.chartRing (X k))))›
+  obtain ⟨t⟩ := ‹Nonempty (Spec ↧(Q.chartRing (X k)))›
   exact ⟨(Q.chartIsoSpec (X k) (isHomogeneous_X K k)).inv t⟩
 
 /-- The rational function of `q / x k` is the germ of the section `q / x k` of `D₊(x k)`. -/
@@ -46,7 +46,7 @@ private theorem chartFunction_eq_germ (q : MvPolynomial (Fin (Module.finrank K M
   set U := Proj.basicOpen Q.grading (Ideal.Quotient.mk Q.ideal (X k))
   set e := Q.chartIsoSpec (X k) (isHomogeneous_X K k)
   have := j.isDominant_of_isOpenImmersion
-  have : IsIntegral (Spec (.of (Q.chartRing (X k)))) := isIntegral_of_isOpenImmersion j
+  have : IsIntegral (Spec ↧(Q.chartRing (X k))) := isIntegral_of_isOpenImmersion j
   apply j.functionFieldMap.hom.injective
   have h1 := congr(($(j.toFunctionField_functionFieldMap)).hom (Ideal.Quotient.mk _ q))
   have h2 := congr(($(Scheme.Hom.germToFunctionField_functionFieldMap j U)).hom (Q.ratio q hq k))
@@ -61,7 +61,7 @@ private theorem chartFunction_eq_germ (q : MvPolynomial (Fin (Module.finrank K M
     rw [Scheme.Opens.ι_appLE, Scheme.Opens.topIso_inv]
     rfl
   have hkey : j.app U (Q.ratio q hq k) =
-      (Spec (.of (Q.chartRing (X k)))).presheaf.map (homOfLE le_top : j ⁻¹ᵁ U ⟶ ⊤).op
+      (Spec ↧(Q.chartRing (X k))).presheaf.map (homOfLE le_top : j ⁻¹ᵁ U ⟶ ⊤).op
         ((Scheme.ΓSpecIso _).inv (Ideal.Quotient.mk _ q)) := by
     rw [Scheme.Hom.app_eq_appLE, ← Scheme.Hom.appLE_comp_appLE e.inv U.ι U ⊤ (j ⁻¹ᵁ U)
       (by simp) le_top, hι, CommRingCat.comp_apply, ← hinv]
@@ -71,7 +71,7 @@ private theorem chartFunction_eq_germ (q : MvPolynomial (Fin (Module.finrank K M
 
 /-- **Chart transition**: on `A`, `q / x k' = (x k / x k') (q / x k)`. -/
 private theorem chartFunction_transition (k' : Fin (Module.finrank K M))
-    [Nonempty (Spec (.of (Q.chartRing (X k'))))] (q : MvPolynomial (Fin (Module.finrank K M)) K)
+    [Nonempty (Spec ↧(Q.chartRing (X k')))] (q : MvPolynomial (Fin (Module.finrank K M)) K)
     (hq : q.IsHomogeneous 1) :
     Q.chartFunction k' (Ideal.Quotient.mk _ q) =
       Q.chartFunction k' (Ideal.Quotient.mk _ (X k)) *
@@ -192,7 +192,7 @@ theorem exists_chart_ord_dualPoly_le_one {K : Type u} [Field K]
       Module.finrank A.scheme.functionField (S A B C).functionField = 2)
     (a : A.scheme) (ha : Order.coheight a = 1)
     [IsDiscreteValuationRing (A.scheme.presheaf.stalk a)] :
-    ∃ (k : Fin (Module.finrank K M)) (_ : Nonempty (Spec (.of (A.chartRing (X k))))),
+    ∃ (k : Fin (Module.finrank K M)) (_ : Nonempty (Spec ↧(A.chartRing (X k)))),
       (∀ i, 0 ≤ (A.scheme.toPlace (k := K) a).ord (A.coordFunction k i)) ∧
       A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
       (A.scheme.toPlace (k := K) a).ord
@@ -206,14 +206,14 @@ theorem exists_chart_ord_dualPoly_le_one {K : Type u} [Field K]
   have hq := linOfVec_isHomogeneous (K := K) (M := M) av
   set jA := chartAwayιA A (X k) hX gA
   set jS := sAwayιA A B C (X k) hX (linOfVec av) hq gA
-  have : Nonempty (Spec (.of (Localization.Away gA))) := by
+  have : Nonempty (Spec ↧(Localization.Away gA)) := by
     obtain ⟨t, -⟩ := hza; exact ⟨t⟩
   have : Nontrivial (Localization.Away gA) := by
-    obtain ⟨t⟩ := ‹Nonempty (Spec (.of (Localization.Away gA)))›
+    obtain ⟨t⟩ := ‹Nonempty (Spec ↧(Localization.Away gA))›
     exact PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨t⟩
   have : Nontrivial (Localization.Away g) := (chartQuotAway A B C hM (X k) av l).domain_nontrivial
-  have : Nonempty (Spec (.of (A.chartRing (X k)))) := by
-    obtain ⟨t⟩ := ‹Nonempty (Spec (.of (Localization.Away gA)))›
+  have : Nonempty (Spec ↧(A.chartRing (X k))) := by
+    obtain ⟨t⟩ := ‹Nonempty (Spec ↧(Localization.Away gA))›
     exact ⟨Spec.map (CommRingCat.ofHom (algebraMap _ (Localization.Away gA))) t⟩
   have hcont := sToA_preimage_le_W_A A B C hM (X k) hX av gA
     (Dvd.intro _ (map_mul (chartQuot A (X k)) _ _).symm)
@@ -224,7 +224,7 @@ theorem exists_chart_ord_dualPoly_le_one {K : Type u} [Field K]
       change sToA A B C s ∈ jA.opensRange; rw [hs]; exact hza
     rw [← range_sAwayιA A B C (X k) hX (linOfVec av) hq gA hcont] at this
     exact this
-  have : Nonempty (Spec (.of (Localization.Away (sChartMap A B C (X k) (linOfVec av) gA)))) := by
+  have : Nonempty (Spec ↧(Localization.Away (sChartMap A B C (X k) (linOfVec av) gA))) := by
     obtain ⟨t, -⟩ := hsS; exact ⟨t⟩
   have hsc : Order.coheight s = 1 := by
     rw [TauCeti.AlgebraicGeometry.Scheme.coheight_eq_one_iff_ne_genericPoint hdimS]
@@ -347,8 +347,8 @@ theorem ord_add_two_mul_le_of_chart {K : Type u} [Field K]
     (Q : QuadraticForm K M) [IsIntegral Q.scheme]
     (hM : Module.finrank K M = 3) {D : MvPolynomial (Fin (Module.finrank K M)) K}
     (hD : D.IsHomogeneous 2) (P : Place K Q.scheme.functionField)
-    (k k' : Fin (Module.finrank K M)) [Nonempty (Spec (.of (Q.chartRing (X k))))]
-    [Nonempty (Spec (.of (Q.chartRing (X k'))))]
+    (k k' : Fin (Module.finrank K M)) [Nonempty (Spec ↧(Q.chartRing (X k)))]
+    [Nonempty (Spec ↧(Q.chartRing (X k')))]
     (hcoord : ∀ i, 0 ≤ P.ord (Q.coordFunction k' i))
     (h0 : Q.chartFunction k' (Ideal.Quotient.mk _ D) ≠ 0)
     (h1 : P.ord (Q.chartFunction k' (Ideal.Quotient.mk _ D)) ≤ 1) :

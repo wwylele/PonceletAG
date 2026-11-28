@@ -81,7 +81,7 @@ noncomputable def wPullbackIso : (W A B p q).toScheme ≅
     rw [Scheme.Opens.range_ι, range_wι])
 
 /-- `W p q ≅ Spec (K[x]/(A, p - 1) ⊗_K K[y]/(B, q - 1))`. -/
-noncomputable def wIso : (W A B p q).toScheme ≅ Spec (.of (A.chartRing p ⊗[K] B.chartRing q)) :=
+noncomputable def wIso : (W A B p q).toScheme ≅ Spec ↧(A.chartRing p ⊗[K] B.chartRing q) :=
   wPullbackIso A B p q ≪≫
     asIso (pullback.map _ _ (Spec.map (CommRingCat.ofHom (algebraMap K (A.chartRing p))))
       (Spec.map (CommRingCat.ofHom (algebraMap K (B.chartRing q))))
@@ -122,7 +122,7 @@ private theorem wIso_hom_includeRight :
 /-- `Γ(W p q) ≅ K[x]/(A, p - 1) ⊗_K K[y]/(B, q - 1)` in `CommRingCat`. -/
 noncomputable def wRingIso :
     CommRingCat.of (A.chartRing p ⊗[K] B.chartRing q) ≅ Γ(prodAB A B, W A B p q) :=
-  (Scheme.ΓSpecIso (.of (A.chartRing p ⊗[K] B.chartRing q))).symm ≪≫
+  (Scheme.ΓSpecIso ↧(A.chartRing p ⊗[K] B.chartRing q)).symm ≪≫
     Scheme.Γ.mapIso (wIso A B p hp q hq).op ≪≫ (W A B p q).topIso
 
 private theorem wRingIso_hom_apply (x : A.chartRing p ⊗[K] B.chartRing q) :
@@ -361,7 +361,7 @@ instance : IsOpenImmersion ((sIdealSheaf A B C).subschemeCover.f (wAff A B p hp 
 
 /-- The chart of `S` over `W p q` is `Spec (sChartRing A B C p q)`. -/
 noncomputable def sChartIso :
-    (sToProd A B C ⁻¹ᵁ W A B p q).toScheme ≅ Spec (.of (sChartRing A B C p q)) :=
+    (sToProd A B C ⁻¹ᵁ W A B p q).toScheme ≅ Spec ↧(sChartRing A B C p q) :=
   IsOpenImmersion.isoOfRangeEq (sToProd A B C ⁻¹ᵁ W A B p q).ι
     ((sIdealSheaf A B C).subschemeCover.f (wAff A B p hp q hq)) (by
       rw [Scheme.Opens.range_ι, ← Scheme.Hom.coe_opensRange,
@@ -421,7 +421,7 @@ theorem sChartIso_hom_sChartMap :
   change (Spec.map (CommRingCat.ofHom (sChartRingEquiv A B C p hp q hq).toRingHom) ≫
       Spec.map (CommRingCat.ofHom (sChartMap A B C p q)) ≫ (A.chartIsoSpec p hp).inv ≫
         (Proj.basicOpen A.grading (Ideal.Quotient.mk _ p)).ι :
-      Spec (.of (Γ(prodAB A B, W A B p q) ⧸ (sIdealSheaf A B C).ideal (wAff A B p hp q hq))) ⟶
+      Spec ↧(Γ(prodAB A B, W A B p q) ⧸ (sIdealSheaf A B C).ideal (wAff A B p hp q hq)) ⟶
         A.scheme) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫
       (isAffineOpen_W A B p hp q hq).isoSpec.inv ≫ (W A B p q).ι ≫ pullback.fst _ _
@@ -492,7 +492,7 @@ theorem sChartIso_hom_sChartMapB :
   change (Spec.map (CommRingCat.ofHom (sChartRingEquiv A B C p hp q hq).toRingHom) ≫
       Spec.map (CommRingCat.ofHom (sChartMapB A B C p q)) ≫ (B.chartIsoSpec q hq).inv ≫
         (Proj.basicOpen B.grading (Ideal.Quotient.mk _ q)).ι :
-      Spec (.of (Γ(prodAB A B, W A B p q) ⧸ (sIdealSheaf A B C).ideal (wAff A B p hp q hq))) ⟶
+      Spec ↧(Γ(prodAB A B, W A B p q) ⧸ (sIdealSheaf A B C).ideal (wAff A B p hp q hq)) ⟶
         B.scheme) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫
       (isAffineOpen_W A B p hp q hq).isoSpec.inv ≫ (W A B p q).ι ≫ pullback.snd _ _

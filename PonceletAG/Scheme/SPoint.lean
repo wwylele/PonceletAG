@@ -63,7 +63,7 @@ private theorem sEval_mk (hx : aeval x A.eqn = 0) (hy : aeval y B.eqn = 0) (hxk 
 
 /-- The `K`-point `(x, y)` of `S`, read on the chart `V k l`. -/
 noncomputable def sKPoint (hx : aeval x A.eqn = 0) (hy : aeval y B.eqn = 0) (hxk : x k = 1)
-    (hyl : y l = 1) (hc : eval (Sum.elim x y) C.poly = 0) : Spec (.of K) ⟶ S A B C :=
+    (hyl : y l = 1) (hc : eval (Sum.elim x y) C.poly = 0) : Spec ↧K ⟶ S A B C :=
   Spec.map (CommRingCat.ofHom (sEval A B C hx hy hxk hyl hc)) ≫
     (sChartIso A B C (X k) (isHomogeneous_X K k) (X l) (isHomogeneous_X K l)).inv ≫
       (sToProd A B C ⁻¹ᵁ V A B k l).ι
@@ -136,7 +136,7 @@ private theorem sKPoint_sToB (hx : aeval x A.eqn = 0) (hy : aeval y B.eqn = 0) (
     one_smul]
 
 /-- **Every `K`-point of `S` is a solution on a chart.** -/
-private theorem exists_eq_sKPoint (t : Spec (.of K) ⟶ S A B C)
+private theorem exists_eq_sKPoint (t : Spec ↧K ⟶ S A B C)
     (ht : t ≫ sToA A B C ≫ A.toSpecK = 𝟙 _) :
     ∃ (k l : Fin (Module.finrank K M)) (x y : Fin (Module.finrank K M) → K)
       (hx : aeval x A.eqn = 0) (hy : aeval y B.eqn = 0) (hxk : x k = 1) (hyl : y l = 1)
@@ -226,7 +226,7 @@ private theorem eval_poly_coords (v w : M) :
       ring
 
 /-- Two `K`-points of `S` with the same projections are equal. -/
-private theorem sPoint_ext {t₁ t₂ : Spec (.of K) ⟶ S A B C} (h₁ : t₁ ≫ sToA A B C = t₂ ≫ sToA A B C)
+private theorem sPoint_ext {t₁ t₂ : Spec ↧K ⟶ S A B C} (h₁ : t₁ ≫ sToA A B C = t₂ ≫ sToA A B C)
     (h₂ : t₁ ≫ sToB A B C = t₂ ≫ sToB A B C) : t₁ = t₂ := by
   rw [← cancel_mono (sToProd A B C)]
   exact pullback.hom_ext (by simpa using h₁) (by simpa using h₂)
@@ -254,7 +254,7 @@ theorem normCoords_self {v : M} {k : Fin (Module.finrank K M)}
   rw [normCoords, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hk]
 
 /-- The `K`-point of `S` at a pair `z ∈ s A B C`. -/
-noncomputable def sPPoint (z : s A B C) : Spec (.of K) ⟶ S A B C :=
+noncomputable def sPPoint (z : s A B C) : Spec ↧K ⟶ S A B C :=
   sKPoint A B C
     (aeval_normCoords ((A.pass_iff_rep _).mp z.property.1) (QuadraticForm.exists_coords_ne_zero
       z.val.1.rep_ne_zero).choose)
@@ -287,7 +287,7 @@ private theorem sPPoint_over (z : s A B C) : sPPoint z ≫ sToA A B C ≫ A.toSp
   rw [← Category.assoc, sPPoint_sToA, QuadraticForm.pPoint_toSpecK]
 
 /-- **Every `K`-point of `S` is a pair of `s`.** -/
-private theorem exists_eq_sPPoint (t : Spec (.of K) ⟶ S A B C)
+private theorem exists_eq_sPPoint (t : Spec ↧K ⟶ S A B C)
     (ht : t ≫ sToA A B C ≫ A.toSpecK = 𝟙 _) :
     ∃ z : s A B C, t = sPPoint z := by
   obtain ⟨k, l, x, y, hx, hy, hxk, hyl, hc, rfl⟩ := exists_eq_sKPoint A B C t ht

@@ -63,7 +63,7 @@ theorem isUnit_evalRing_coord (hx : aeval x Q.eqn = 0) {k : Fin (Module.finrank 
 variable (Q) in
 /-- The `K`-point of the conic with homogeneous coordinates `x`, read on the chart `D₊(x k)`. -/
 noncomputable def kPoint (hx : aeval x Q.eqn = 0) (k : Fin (Module.finrank K M)) (hk : x k ≠ 0) :
-    Spec (.of K) ⟶ Q.scheme :=
+    Spec ↧K ⟶ Q.scheme :=
   Spec.map (CommRingCat.ofHom (Away.lift Q.grading (Q.evalRing hx) (isUnit_evalRing_coord hx hk)))
     ≫ Proj.awayι Q.grading (Q.coord k) (Q.X_mem_grading k) one_pos
 
@@ -87,7 +87,7 @@ private theorem kPoint_toSpecK (hx : aeval x Q.eqn = 0) {k : Fin (Module.finrank
 
 /-- The point `kPoint` lies on the chart `D₊(x j)` exactly when `x j ≠ 0`. -/
 private theorem kPoint_mem_basicOpen_iff (hx : aeval x Q.eqn = 0) {k : Fin (Module.finrank K M)}
-    (hk : x k ≠ 0) (p : Spec (.of K)) (j : Fin (Module.finrank K M)) :
+    (hk : x k ≠ 0) (p : Spec ↧K) (j : Fin (Module.finrank K M)) :
     Q.kPoint hx k hk p ∈ Proj.basicOpen Q.grading (Q.coord j) ↔ x j ≠ 0 := by
   rw [← Scheme.Hom.mem_preimage, kPoint, Scheme.Hom.comp_preimage,
     Proj.awayι_preimage_basicOpen _ _ one_pos (Q.X_mem_grading j) one_pos,
@@ -140,7 +140,7 @@ private theorem comp_awayEquivChartRing_symm_mk (k : Fin (Module.finrank K M))
       RingEquiv.coe_toRingHom, Q.awayEquivChartRing_symm_mk _ _ (isHomogeneous_X K j)]
 
 /-- **Every `K`-point of the conic has homogeneous coordinates.** -/
-private theorem exists_eq_kPoint (f : Spec (.of K) ⟶ Q.scheme) (hf : f ≫ Q.toSpecK = 𝟙 _) :
+private theorem exists_eq_kPoint (f : Spec ↧K ⟶ Q.scheme) (hf : f ≫ Q.toSpecK = 𝟙 _) :
     ∃ (x : Fin (Module.finrank K M) → K) (hx : aeval x Q.eqn = 0)
       (k : Fin (Module.finrank K M)) (hk : x k ≠ 0), f = Q.kPoint hx k hk := by
   obtain ⟨k, hk⟩ : ∃ k, f (IsLocalRing.closedPoint K) ∈ Proj.basicOpen Q.grading (Q.coord k) :=
@@ -223,7 +223,7 @@ theorem chartEval_kPoint (hx : aeval x Q.eqn = 0) {k : Fin (Module.finrank K M)}
 /-- Two `K`-points of the conic taking the same value are equal. -/
 private theorem kPoint_eq_of_apply_eq {y : Fin (Module.finrank K M) → K} (hx : aeval x Q.eqn = 0)
     (hy : aeval y Q.eqn = 0) {k l : Fin (Module.finrank K M)} (hk : x k ≠ 0) (hl : y l ≠ 0)
-    (p q : Spec (.of K)) (h : Q.kPoint hx k hk p = Q.kPoint hy l hl q) :
+    (p q : Spec ↧K) (h : Q.kPoint hx k hk p = Q.kPoint hy l hl q) :
     Q.kPoint hx k hk = Q.kPoint hy l hl := by
   have e := (TauCeti.AlgebraicGeometry.comp_eq_comp_iff_of_section (kPoint_toSpecK hx hk)
     (kPoint_toSpecK hy hl) (𝟙 _) p).mpr (by
@@ -272,7 +272,7 @@ theorem pass_iff_rep (X : ℙ K M) : Q.pass X ↔ Q X.rep = 0 := by
 
 variable (Q) in
 /-- The `K`-point of the conic at a projective point `X` on it. -/
-noncomputable def pPoint (X : ℙ K M) (hX : Q.pass X) : Spec (.of K) ⟶ Q.scheme :=
+noncomputable def pPoint (X : ℙ K M) (hX : Q.pass X) : Spec ↧K ⟶ Q.scheme :=
   Q.kPoint (((Q.aeval_coords_eqn _).trans ((Q.pass_iff_rep X).mp hX)))
     (exists_coords_ne_zero X.rep_ne_zero).choose (exists_coords_ne_zero X.rep_ne_zero).choose_spec
 
@@ -295,7 +295,7 @@ theorem pPoint_toSpecK (X : ℙ K M) (hX : Q.pass X) : Q.pPoint X hX ≫ Q.toSpe
   kPoint_toSpecK _ _
 
 /-- Two points of the conic with the same value are the same projective point. -/
-theorem eq_of_pPoint_apply_eq {X Y : ℙ K M} (hX : Q.pass X) (hY : Q.pass Y) (p q : Spec (.of K))
+theorem eq_of_pPoint_apply_eq {X Y : ℙ K M} (hX : Q.pass X) (hY : Q.pass Y) (p q : Spec ↧K)
     (h : Q.pPoint X hX p = Q.pPoint Y hY q) : X = Y := by
   have e := kPoint_eq_of_apply_eq _ _ _ _ p q h
   rw [kPoint_eq_kPoint_iff] at e

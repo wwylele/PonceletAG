@@ -108,9 +108,9 @@ namespace Poncelet
 /-- **The fibres of a double cover are the orbits of its involution.** Two closed points over the
 same point of the base are equal or swapped by `σ`: their places restrict to the same place of the
 base, so they are conjugate under the Galois group `{1, σ}`. -/
-private theorem eq_or_eq_of_map_eq {X Y : Scheme.{u}} [X.Over (Spec (.of K))]
-    [Y.Over (Spec (.of K))] [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [f.IsOver (Spec (.of K))]
-    [IsDominant f] [X.IsSeparated] [IsSeparated (X ↘ Spec (.of K))]
+private theorem eq_or_eq_of_map_eq {X Y : Scheme.{u}} [X.Over (Spec ↧K)]
+    [Y.Over (Spec ↧K)] [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [f.IsOver (Spec ↧K)]
+    [IsDominant f] [X.IsSeparated] [IsSeparated (X ↘ Spec ↧K)]
     [∀ x : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (x : X))]
     [IsFinite f] [Flat f] (hdeg : ∀ y, f.finrank y = 2)
     (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (hσ : σ.hom ≠ 𝟙 X) {x x' : CodimensionOnePoint X}
@@ -246,9 +246,9 @@ include hM in
 private theorem isDiscreteValuationRing_stalk_conic (Q : QuadraticForm K M)
     (hQ : Q.polarBilin.Nondegenerate) [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
     IsDiscreteValuationRing (Q.scheme.presheaf.stalk y) := by
-  have : Smooth (Q.scheme ↘ Spec (.of K)) := smooth_conic hM Q hQ
+  have : Smooth (Q.scheme ↘ Spec ↧K) := smooth_conic hM Q hQ
   have : ∀ z : Q.scheme, IsRegularLocalRing (Q.scheme.presheaf.stalk z) :=
-    isRegularLocalRing_stalk_of_smooth (Q.scheme ↘ Spec (.of K))
+    isRegularLocalRing_stalk_of_smooth (Q.scheme ↘ Spec ↧K)
   have h : ∀ x : CodimensionOnePoint Q.scheme,
       IsDiscreteValuationRing (Q.scheme.presheaf.stalk (x : Q.scheme)) := fun x ↦ inferInstance
   exact h ⟨y, Scheme.coheight_eq_one_of_isClosed (Q.topologicalKrullDim_scheme hM hQ) hy⟩

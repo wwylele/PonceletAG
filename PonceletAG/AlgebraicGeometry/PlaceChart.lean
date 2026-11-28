@@ -27,7 +27,7 @@ open CategoryTheory TauCeti TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry
 
-variable {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X] [X.Over (Spec (.of k))]
+variable {k : Type u} [Field k] {X : Scheme.{u}} [IsIntegral X] [X.Over (Spec ↧k)]
 
 section Stalk
 
@@ -58,7 +58,7 @@ end Stalk
 
 section Dominant
 
-variable {Y : Scheme.{u}} [IsIntegral Y] [Y.Over (Spec (.of k))] (f : Y ⟶ X) [IsDominant f]
+variable {Y : Scheme.{u}} [IsIntegral Y] [Y.Over (Spec ↧k)] (f : Y ⟶ X) [IsDominant f]
   (y : Y) [IsDiscreteValuationRing (Y.presheaf.stalk y)]
   [IsDiscreteValuationRing (X.presheaf.stalk (f y))]
 

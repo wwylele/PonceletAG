@@ -36,8 +36,8 @@ private theorem TauCeti.IsFunctionField.of_algEquiv {F F' : Type u} [Field F] [F
 /-- An isomorphism of integral schemes over `Spec K` induces a `K`-algebra isomorphism of
 function fields, by pulling back rational functions. -/
 noncomputable def AlgebraicGeometry.Scheme.Iso.functionFieldAlgEquiv {X Y : Scheme.{u}}
-    [X.Over (Spec (.of K))] [Y.Over (Spec (.of K))] [IsIntegral X] [IsIntegral Y] (φ : X ≅ Y)
-    [φ.hom.IsOver (Spec (.of K))] : Y.functionField ≃ₐ[K] X.functionField :=
+    [X.Over (Spec ↧K)] [Y.Over (Spec ↧K)] [IsIntegral X] [IsIntegral Y] (φ : X ≅ Y)
+    [φ.hom.IsOver (Spec ↧K)] : Y.functionField ≃ₐ[K] X.functionField :=
   letI := Poncelet.functionFieldAlgebra φ.hom
   haveI := Poncelet.isScalarTower_functionField (K := K) φ.hom
   { toFun := φ.hom.functionFieldMap.hom
@@ -59,7 +59,7 @@ namespace QuadraticForm
 variable (Q : QuadraticForm K M) (hM : Module.finrank K M = 3)
 
 /-- A conic lies over `Spec K`. -/
-noncomputable instance : Q.scheme.Over (Spec (.of K)) := ⟨Q.toSpecK⟩
+noncomputable instance : Q.scheme.Over (Spec ↧K) := ⟨Q.toSpecK⟩
 
 /-- The equation of the conic, as a ternary form. -/
 noncomputable abbrev planeEqn : MvPolynomial (Fin 3) K := rename (finCongr hM) Q.eqn
@@ -177,8 +177,8 @@ set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 theorem planeCurveIso_hom_over :
     (Q.planeCurveIso hM).hom ≫
-      (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec (.of K)) =
-        Q.scheme ↘ Spec (.of K) := by
+      (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec ↧K) =
+        Q.scheme ↘ Spec ↧K := by
   change _ = Q.toSpecK
   refine (Proj.mapAffineOpenCover _ (irrelevant_le_map_of_comp_eq_id _ _
     (Q.ofPlaneRing_comp_toPlaneRing hM))).openCover.hom_ext _ _ fun s ↦ ?_
@@ -358,7 +358,7 @@ section Transport
 
 variable (hQ : Q.polarBilin.Nondegenerate)
 
-instance : (Q.planeCurveIso hM).hom.IsOver (Spec (.of K)) := ⟨Q.planeCurveIso_hom_over hM⟩
+instance : (Q.planeCurveIso hM).hom.IsOver (Spec ↧K) := ⟨Q.planeCurveIso_hom_over hM⟩
 
 include hQ in
 theorem fact_irreducible_planeEqn : Fact (Irreducible (Q.planeEqn hM)) :=

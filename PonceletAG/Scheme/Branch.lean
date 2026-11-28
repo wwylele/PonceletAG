@@ -420,7 +420,7 @@ theorem chartEval_mk (f : MvPolynomial (Fin (Module.finrank K M)) K) :
   Ideal.Quotient.lift_mk ..
 
 /-- The point `x / x k` of `Spec K[x]/(Q, x k - 1)`. -/
-noncomputable def chartPrime : Spec (.of (Q.chartRing (X k))) :=
+noncomputable def chartPrime : Spec ↧(Q.chartRing (X k)) :=
   ⟨RingHom.ker (Q.chartEval k x hxk hx), RingHom.ker_isPrime _⟩
 
 /-- The point `x` of the conic, on the chart `D₊(x k)`. -/
@@ -757,7 +757,7 @@ private theorem eq_of_sToA_zero_eq (hM : Module.finrank K M = 3)
   have hw₁ : sToA 0 B C w₁ ∈ (chartAwayι (X k) (isHomogeneous_X K k) g).opensRange :=
     h₁ ▸ hymem
   refine eq_of_arrowIso (sToA 0 B C) _ _ E hw₁ (h₂.trans h₁.symm) fun z₁ z₂ hz₁ hz₂ ↦ ?_
-  set t : Spec (.of (Localization.Away g)) := E.hom.right ⟨sToA 0 B C w₁, hw₁⟩
+  set t : Spec ↧(Localization.Away g) := E.hom.right ⟨sToA 0 B C w₁, hw₁⟩
   have := t.isPrime
   have := z₁.isPrime
   have := z₂.isPrime
