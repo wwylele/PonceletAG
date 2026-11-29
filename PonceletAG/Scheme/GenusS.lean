@@ -166,7 +166,6 @@ theorem genus_functionField_S [IsAlgClosed K] (hM : Module.finrank K M = 3)
   have := A.neZero_two_of_finrank_eq_three hM hA
   obtain ⟨k, hne, z, hz⟩ := exists_sq_eq_neg_chartFunction_dualPoly A B C hM hB hC
   let _ := functionFieldAlgebra (sToA A B C)
-  have := isScalarTower_functionField (K := K) (sToA A B C)
   have hfin := finrank_functionField (sToA A B C) hfr
   have hF := A.isFunctionField_functionField hM hA
   set σ := chartPerm (K := K) (M := M) hM k

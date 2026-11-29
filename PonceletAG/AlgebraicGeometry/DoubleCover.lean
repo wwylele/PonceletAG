@@ -36,7 +36,7 @@ variable {K : Type u} [Field K] {X Y : Scheme.{u}} [X.Over (Spec ↧K)] [Y.Over 
 noncomputable abbrev functionFieldAlgebra : Algebra Y.functionField X.functionField :=
   f.functionFieldMap.hom.toAlgebra
 
-theorem isScalarTower_functionField :
+instance isScalarTower_functionField :
     letI := functionFieldAlgebra f
     IsScalarTower K Y.functionField X.functionField := by
   let _ := functionFieldAlgebra f
@@ -156,11 +156,9 @@ theorem toPlace_codimensionOnePoint
     [∀ x : CodimensionOnePoint X, IsDiscreteValuationRing (X.presheaf.stalk (x : X))]
     (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (x : CodimensionOnePoint X) :
     letI := functionFieldAlgebra f
-    haveI := isScalarTower_functionField (K := K) f
     X.toPlace (k := K) (Scheme.Iso.codimensionOnePoint σ x : X) =
       functionFieldAut f σ hσf • X.toPlace (k := K) (x : X) := by
   let _ := functionFieldAlgebra f
-  have := isScalarTower_functionField (K := K) f
   refine Place.integers_injective (SetLike.ext fun g ↦ ?_)
   rw [Place.mem_integers_smul_iff, Scheme.mem_toPlace_integers_iff_exists_stalk,
     Scheme.mem_toPlace_integers_iff_exists_stalk, functionFieldAut_symm_apply]
@@ -187,7 +185,6 @@ theorem add_sub_add_mem_principalSubgroup [IsAlgClosed K] [IsNoetherian X] [X.Is
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (Scheme.Iso.codimensionOnePoint σ y)) ∈
       (WeilDivisor.OrderSystem.ofScheme X).principalSubgroup := by
   let _ := functionFieldAlgebra f
-  have := isScalarTower_functionField (K := K) f
   have : FiniteDimensional Y.functionField X.functionField :=
     Module.finite_of_finrank_eq_succ (finrank_functionField f hdeg)
   have := isGalois_functionField (K := K) f hdeg σ hσf hσ

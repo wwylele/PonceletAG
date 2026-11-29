@@ -39,7 +39,6 @@ noncomputable def AlgebraicGeometry.Scheme.Iso.functionFieldAlgEquiv {X Y : Sche
     [X.Over (Spec ↧K)] [Y.Over (Spec ↧K)] [IsIntegral X] [IsIntegral Y] (φ : X ≅ Y)
     [φ.hom.IsOver (Spec ↧K)] : Y.functionField ≃ₐ[K] X.functionField :=
   letI := Poncelet.functionFieldAlgebra φ.hom
-  haveI := Poncelet.isScalarTower_functionField (K := K) φ.hom
   { toFun := φ.hom.functionFieldMap.hom
     invFun := φ.inv.functionFieldMap.hom
     left_inv a := by

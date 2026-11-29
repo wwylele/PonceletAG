@@ -23,7 +23,7 @@ namespace QuadraticForm
 variable (Q : QuadraticForm K M)
 
 /-- A conic is locally noetherian. -/
-private theorem isLocallyNoetherian_scheme : IsLocallyNoetherian Q.scheme :=
+instance isLocallyNoetherian_scheme : IsLocallyNoetherian Q.scheme :=
   LocallyOfFiniteType.isLocallyNoetherian Q.toSpecK
 
 /-- `2` is invertible on every open of a conic when it is invertible in `K`. -/
@@ -40,7 +40,6 @@ theorem isLocallyFreeRankTwo_sToA (hM : Module.finrank K M = 3)
     (sToA A B C).IsLocallyFreeRankTwo := by
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
-  have := A.isLocallyNoetherian_scheme
   exact (sToA A B C).isLocallyFreeRankTwo_of_finrank_eq_two (finrank_sToA A B C hM hB hC)
 
 /-- `S → B` is locally free of rank 2. -/
@@ -49,5 +48,4 @@ theorem isLocallyFreeRankTwo_sToB (hM : Module.finrank K M = 3)
     (sToB A B C).IsLocallyFreeRankTwo := by
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
-  have := B.isLocallyNoetherian_scheme
   exact (sToB A B C).isLocallyFreeRankTwo_of_finrank_eq_two (finrank_sToB A B C hM hA hC)

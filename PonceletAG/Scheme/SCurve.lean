@@ -174,18 +174,10 @@ private theorem surjective_of_isFinite_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) 
   have hop : IsOpen (Set.range f) := f.isOpenMap.isOpen_range
   exact ⟨Set.range_eq_univ.mp (IsClopen.eq_univ ⟨hcl, hop⟩ (Set.range_nonempty f))⟩
 
-private theorem isLocallyNoetherian_conic (Q : QuadraticForm K M) : IsLocallyNoetherian Q.scheme
-    := by
-  have : LocallyOfFiniteType (Q.scheme ↘ Spec ↧K) := by
-    change LocallyOfFiniteType Q.toSpecK
-    infer_instance
-  exact LocallyOfFiniteType.isLocallyNoetherian (Q.scheme ↘ Spec ↧K)
-
 include hM hB hC in
 theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominant (sToA A B C) := by
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
-  have := isLocallyNoetherian_conic A
   have : LocallyOfFinitePresentation (sToA A B C) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
   have := surjective_of_isFinite_of_flat (sToA A B C)
@@ -228,7 +220,6 @@ theorem isIntegral_S [IsAlgClosed K] : IsIntegral (S A B C) := by
   have := isIntegral_conic hM A hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
-  have := isLocallyNoetherian_conic A
   have : LocallyOfFinitePresentation (sToA A B C) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
@@ -258,7 +249,6 @@ include hM hA hC in
 theorem isDominant_sToB [IsIntegral (S A B C)] [IsIntegral B.scheme] : IsDominant (sToB A B C) := by
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
-  have := isLocallyNoetherian_conic B
   have : LocallyOfFinitePresentation (sToB A B C) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
   have := surjective_of_isFinite_of_flat (sToB A B C)
@@ -269,7 +259,6 @@ theorem topologicalKrullDim_S [IsIntegral (S A B C)] : topologicalKrullDim (S A 
   have := isIntegral_conic hM A hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
-  have := isLocallyNoetherian_conic A
   have : LocallyOfFinitePresentation (sToA A B C) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
   have := surjective_of_isFinite_of_flat (sToA A B C)
@@ -292,7 +281,7 @@ theorem isDiscreteValuationRing_stalk [IsAlgClosed K] [IsIntegral (S A B C)]
 theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ :=
   _root_.flipA_ne_id A B C hM hA hC
 
-theorem isSeparated_S : (S A B C).IsSeparated :=
+instance isSeparated_S : (S A B C).IsSeparated :=
   ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec ↧K)]; infer_instance⟩
 
 private theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec ↧K) :=
@@ -358,7 +347,6 @@ private theorem genus_S [IsAlgClosed K] :
   have : ∀ y : CodimensionOnePoint (S A B C),
       IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) :=
     isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isSeparated_S A B C
   have hgen := SchemeWeilDivisor.genus_eq_genus_functionField (k := K) (X := S A B C)
     (Scheme.IsCurveOver.valuativeCriterion_existence K _)
     (Scheme.IsCurveOver.coheight_le_one (k := K)) Scheme.IsCurveOver.isFunctionField
@@ -378,7 +366,6 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
   have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
-  have := isSeparated_S A B C
   have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
       (topologicalKrullDim_S A B C hM hA hB hC).le
@@ -400,7 +387,6 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
   have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
-  have := isSeparated_S A B C
   have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
       (topologicalKrullDim_S A B C hM hA hB hC).le

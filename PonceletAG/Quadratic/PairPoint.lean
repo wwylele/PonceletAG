@@ -117,7 +117,6 @@ private theorem eq_or_eq_of_map_eq {X Y : Scheme.{u}} [X.Over (Spec ↧K)]
     (hy : IsDiscreteValuationRing (Y.presheaf.stalk (f x))) (h : f x' = f x) :
     x' = x ∨ x' = Scheme.Iso.codimensionOnePoint σ x := by
   let _ := functionFieldAlgebra f
-  have := isScalarTower_functionField (K := K) f
   have : FiniteDimensional Y.functionField X.functionField :=
     Module.finite_of_finrank_eq_succ (finrank_functionField f hdeg)
   have := isGalois_functionField (K := K) f hdeg σ hσf hσ
@@ -284,7 +283,6 @@ theorem sCodimPt_flipBPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     (z : s A B C) :
     sCodimPt A B C hdim (flipBPair A B C z) = σB A B C hM hB hC (sCodimPt A B C hdim z) := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isSeparated_S A B C
   have := isIntegral_conic hM A hA
   have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
@@ -320,7 +318,6 @@ theorem sCodimPt_flipAPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     (z : s A B C) :
     sCodimPt A B C hdim (flipAPair A B C z) = σA A B C hM hA hC (sCodimPt A B C hdim z) := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isSeparated_S A B C
   have := isIntegral_conic hM B hB
   have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
