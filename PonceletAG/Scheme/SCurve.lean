@@ -110,8 +110,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 namespace Poncelet
 
-variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-  (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+variable (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hA : A.Nondegenerate)
+  (hB : B.Nondegenerate) (hC : C.Nondegenerate)
 
 /-! ### Geometric inputs -/
 
@@ -138,20 +138,20 @@ instance : (sToB A B C).IsOver (Spec ↧K) :=
 
 include hM in
 /-- A nondegenerate conic is integral. -/
-theorem isIntegral_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
+theorem isIntegral_conic (Q : QuadraticForm K M) (hQ : Q.Nondegenerate) :
     IsIntegral Q.scheme :=
   Q.isIntegral_scheme hM hQ
 
 include hM in
 /-- A nondegenerate conic over an algebraically closed field has genus zero. -/
 private theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M)
-    (hQ : Q.polarBilin.Nondegenerate) [IsIntegral Q.scheme] :
+    (hQ : Q.Nondegenerate) [IsIntegral Q.scheme] :
     TauCeti.genus K Q.scheme.functionField = 0 :=
   Q.genus_functionField hM hQ
 
 include hM in
 /-- A nondegenerate conic is smooth over `K`: it is a nonsingular plane curve. -/
-theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
+theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.Nondegenerate) :
     Smooth (Q.scheme ↘ Spec ↧K) := by
   have := Q.fact_irreducible_planeEqn hM hQ
   have := projectivePlaneCurve.smoothOfRelativeDimension (Q.planeEqn_isHomogeneous hM)
@@ -162,7 +162,7 @@ theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate) :
   infer_instance
 
 include hM in
-private theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.polarBilin.Nondegenerate)
+private theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.Nondegenerate)
     [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField :=
   Q.isFunctionField_functionField hM hQ
 
@@ -183,10 +183,6 @@ theorem isDominant_sToA [IsIntegral (S A B C)] [IsIntegral A.scheme] : IsDominan
   have := surjective_of_isFinite_of_flat (sToA A B C)
   infer_instance
 
-/-- `flipB` is not the identity. -/
-theorem flipB_ne_id [IsIntegral (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ :=
-  _root_.flipB_ne_id A B C hM hB hC
-
 /-- A finite flat finitely presented morphism to a connected scheme, one of whose fibres has at
 most one point, has connected source: the images of two complementary clopen sets would both be
 everything, so that fibre would meet both. -/
@@ -204,13 +200,6 @@ private theorem connectedSpace_of_subsingleton_fibre {X Y : Scheme.{u}} (f : X �
   obtain ⟨x₂, hx₂, h₂⟩ : y ∈ f '' Uᶜ := by
     rw [himg Uᶜ hU.compl (Set.nonempty_compl.mpr h.2)]; trivial
   exact hx₂ (hy x₁ x₂ h₁ h₂ ▸ hx₁)
-
-include hM hB hC in
-/-- Over an algebraically closed field, some fibre of `S → A` has a single point: over a point of
-`A` on the conic `C`-dual to `B`, the two tangents to `B` coincide (`PonceletAG.Scheme.Branch`). -/
-theorem exists_subsingleton_fibre_sToA [IsAlgClosed K] :
-    ∃ a : A.scheme, ∀ z₁ z₂ : S A B C, sToA A B C z₁ = a → sToA A B C z₂ = a → z₁ = z₂ :=
-  _root_.exists_subsingleton_fibre_sToA A B C hM hB hC
 
 include hM hA hB hC hT in
 /-- `S` is integral: its stalks are domains, since `S` is regular at its closed points
@@ -277,13 +266,10 @@ theorem isDiscreteValuationRing_stalk [IsAlgClosed K] [IsIntegral (S A B C)]
     (isClosed_singleton_of_coheight_le_one hdim y)
   infer_instance
 
-/-- `flipA` is not the identity. -/
-theorem flipA_ne_id [IsIntegral (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ :=
-  _root_.flipA_ne_id A B C hM hA hC
-
 instance isSeparated_S : (S A B C).IsSeparated :=
   ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec ↧K)]; infer_instance⟩
 
+omit [NeZero (2 : K)] in
 private theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec ↧K) :=
   (UniversallyClosed.eq_valuativeCriterion ▸
     (inferInstance : UniversallyClosed (S A B C ↘ Spec ↧K))).1

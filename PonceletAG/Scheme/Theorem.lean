@@ -30,8 +30,8 @@ of `S` to itself after `n` steps, it returns every closed point to itself after 
 theorem iterate_eq_of_iterate_eq_flip {K : Type u} [Field K]
     {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
     (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
-    (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (hT : Transversal A B C)
+    (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hA : A.Nondegenerate)
+    (hB : B.Nondegenerate) (hC : C.Nondegenerate) (hT : Transversal A B C)
     [IsAlgClosed K] (n : ℕ) (x₀ : CodimensionOnePoint (S A B C))
     (h₀ : (σA A B C hM hA hC ∘ σB A B C hM hB hC)^[n] x₀ = x₀)
     (y : CodimensionOnePoint (S A B C)) :

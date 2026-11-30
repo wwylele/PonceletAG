@@ -3,7 +3,7 @@ module
 public import PonceletAG.Scheme.SDef
 public import PonceletAG.AlgebraicGeometry.CodimensionOnePoint
 import PonceletAG.Scheme.ProjectionLocallyFree
-import PonceletAG.Algebra.QuadraticForm
+public import PonceletAG.Algebra.QuadraticForm
 
 /-! # The involutions of `S`: definitions
 
@@ -27,9 +27,11 @@ variable {K : Type u} [Field K]
 variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
+namespace Poncelet
+
 section FlipB
 
-variable (hM : Module.finrank K M = 3) (hB : B.polarBilin.Nondegenerate)
+variable (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hB : B.Nondegenerate)
   (hC : C.Nondegenerate)
 
 /-- The involution `(X, Y) ↦ (X, Y')` of `S` over `A`. -/
@@ -51,7 +53,6 @@ theorem flipB_flipB : flipB A B C hM hB hC ≫ flipB A B C hM hB hC = 𝟙 _ := 
 
 /-- `flipB` is not the identity. -/
 theorem flipB_ne_id [Nonempty (S A B C)] : flipB A B C hM hB hC ≠ 𝟙 _ := by
-  have := B.neZero_two_of_finrank_eq_three hM hB
   have := isFinite_sToA A B C hM hB hC
   exact Scheme.Hom.involution_ne_id _ _ A.isUnit_two
 
@@ -59,7 +60,7 @@ end FlipB
 
 section FlipA
 
-variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
+variable (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hA : A.Nondegenerate)
   (hC : C.Nondegenerate)
 
 /-- The involution `(X, Y) ↦ (X', Y)` of `S` over `B`. -/
@@ -81,11 +82,12 @@ theorem flipA_flipA : flipA A B C hM hA hC ≫ flipA A B C hM hA hC = 𝟙 _ := 
 
 /-- `flipA` is not the identity. -/
 theorem flipA_ne_id [Nonempty (S A B C)] : flipA A B C hM hA hC ≠ 𝟙 _ := by
-  have := A.neZero_two_of_finrank_eq_three hM hA
   have := isFinite_sToB A B C hM hA hC
   exact Scheme.Hom.involution_ne_id _ _ B.isUnit_two
 
 end FlipA
+
+end Poncelet
 
 end
 
@@ -97,8 +99,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 namespace Poncelet
 
-variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-  (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+variable (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hA : A.Nondegenerate)
+  (hB : B.Nondegenerate) (hC : C.Nondegenerate)
 
 /-- `flipB` as an automorphism of `S`. -/
 noncomputable def flipBIso : S A B C ≅ S A B C :=

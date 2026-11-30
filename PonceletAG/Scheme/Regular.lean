@@ -255,8 +255,8 @@ private theorem bilin_equivFun_symm_basis (F : LinearMap.BilinForm K M)
 variable {A B C}
 
 /-- **Transversality makes the five equations of `S` independent** at every point of a chart. -/
-private theorem linearIndependent_sGens (hA : A.polarBilin.Nondegenerate)
-    (hB : B.polarBilin.Nondegenerate) (hT : Transversal A B C) {k l : Fin (Module.finrank K M)}
+private theorem linearIndependent_sGens [NeZero (2 : K)] (hA : A.Nondegenerate)
+    (hB : B.Nondegenerate) (hT : Transversal A B C) {k l : Fin (Module.finrank K M)}
     (p : Fin (Module.finrank K M) ⊕ Fin (Module.finrank K M) → K)
     (hpA : eval (p ∘ Sum.inl) A.eqn = 0) (hpB : eval (p ∘ Sum.inr) B.eqn = 0)
     (hpk : p (Sum.inl k) = 1) (hpl : p (Sum.inr l) = 1) (hpC : eval p C.poly = 0) :
@@ -407,14 +407,14 @@ private theorem linearIndependent_sGens (hA : A.polarBilin.Nondegenerate)
       linear_combination -h
   have hc0 : c 0 = 0 := by
     by_contra h0
-    refine hX0 (hA.2 X0 fun v ↦ ?_)
+    refine hX0 (hA.polarBilin.2 X0 fun v ↦ ?_)
     have h := hvA v
     rw [hc4, zero_mul, add_zero] at h
     rw [QuadraticMap.polarBilin_apply_apply]
     exact (mul_eq_zero.mp h).resolve_left h0
   have hc1 : c 1 = 0 := by
     by_contra h1
-    refine hY0 (hB.2 Y0 fun w ↦ ?_)
+    refine hY0 (hB.polarBilin.2 Y0 fun w ↦ ?_)
     have h := hvB w
     rw [hc4, zero_mul, add_zero] at h
     rw [QuadraticMap.polarBilin_apply_apply]
@@ -430,7 +430,7 @@ private theorem linearIndependent_sGens (hA : A.polarBilin.Nondegenerate)
 /-- **The Jacobian bound on `S`**: at a `K`-point of a chart of `S`, the cotangent space has
 dimension at most one. -/
 private theorem finrank_cotangent_sChart_le_one (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hB : B.polarBilin.Nondegenerate) (hT : Transversal A B C)
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hB : B.Nondegenerate) (hT : Transversal A B C)
     {k l : Fin (Module.finrank K M)} (ψ : sChartRing A B C (X k) (X l) →ₐ[K] K) :
     Module.finrank K (RingHom.ker ψ).Cotangent ≤ 1 := by
   set J := Ideal.span {rename Sum.inl A.eqn, rename Sum.inr B.eqn, rename Sum.inl (X k) - 1,
@@ -453,7 +453,7 @@ variable (A B C)
 /-- A closed point of `S` is not a generic point: by flatness over `A`, the generic point of `A`
 lifts to a generization of it. -/
 private theorem one_le_coheight_of_isClosed (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hB : B.Nondegenerate) (hC : C.Nondegenerate)
     {x : S A B C} (hx : IsClosed {x}) : 1 ≤ Order.coheight x := by
   have := A.isIntegral_scheme hM hA
   have := isFinite_sToA A B C hM hB hC
@@ -475,8 +475,8 @@ private theorem one_le_coheight_of_isClosed (hM : Module.finrank K M = 3)
 
 /-- **`S` is regular at its closed points** when `A` and the dual of `B` meet transversally. -/
 theorem isRegularLocalRing_stalk_of_isClosed [IsAlgClosed K]
-    (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (hT : Transversal A B C)
+    (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hA : A.Nondegenerate)
+    (hB : B.Nondegenerate) (hC : C.Nondegenerate) (hT : Transversal A B C)
     (x : S A B C) (hx : IsClosed {x}) : IsRegularLocalRing ((S A B C).presheaf.stalk x) := by
   have hcoh := one_le_coheight_of_isClosed A B C hM hA hB hC hx
   obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp

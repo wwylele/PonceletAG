@@ -39,10 +39,12 @@ noncomputable def chartFunction [IsIntegral Q.scheme] (k : Fin (Module.finrank K
 
 end QuadraticForm
 
+namespace Poncelet
+
 /-- **`-D` is a square in `K(S)`.** -/
 theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
     (C : LinearMap.BilinForm K M) (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) [IsIntegral A.scheme]
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) [IsIntegral A.scheme]
     [IsIntegral (S A B C)] [Surjective (sToA A B C)] :
     ∃ (k : Fin (Module.finrank K M)) (_ : Nonempty (Spec ↧(A.chartRing (X k))))
       (y : (S A B C).functionField),
@@ -117,3 +119,5 @@ theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
   change (ψS yR / c) ^ 2 = Φ (-DK)
   rw [RingHom.map_neg, div_pow, eq_neg_of_add_eq_zero_left key, neg_div,
     mul_div_cancel_left₀ _ (pow_ne_zero 2 hc)]
+
+end Poncelet

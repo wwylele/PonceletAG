@@ -211,7 +211,7 @@ theorem aeval_pderiv_eqn (y : Fin (Module.finrank K M) → L) (k : Fin (Module.f
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- For a nondegenerate `Q`, the gradient of its equation vanishes only at `0`. -/
-theorem exists_aeval_pderiv_eqn_ne_zero (hQ : Q.polarBilin.Nondegenerate)
+theorem exists_aeval_pderiv_eqn_ne_zero [NeZero (2 : K)] (hQ : Q.Nondegenerate)
     (y : Fin (Module.finrank K M) → L) (hy : y ≠ 0) :
     ∃ k, aeval y (pderiv k Q.eqn) ≠ 0 := by
   classical
@@ -220,13 +220,13 @@ theorem exists_aeval_pderiv_eqn_ne_zero (hQ : Q.polarBilin.Nondegenerate)
     rw [show (Q.polarMatrix.map (algebraMap K L)).det = algebraMap K L Q.polarMatrix.det from
       (RingHom.map_det _ _).symm]
     exact (map_ne_zero _).mpr
-      ((LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hQ)
+      ((LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hQ.polarBilin)
   refine hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨y, hy, funext fun k ↦ ?_⟩)
   rw [Pi.zero_apply, ← h k, aeval_pderiv_eqn, Matrix.mulVec, dotProduct]
   rfl
 
 /-- The plane equation of a nondegenerate conic is nonsingular. -/
-private theorem exists_aeval_pderiv_planeEqn_ne_zero (hQ : Q.polarBilin.Nondegenerate)
+private theorem exists_aeval_pderiv_planeEqn_ne_zero [NeZero (2 : K)] (hQ : Q.Nondegenerate)
     (b : Fin 3 → L) (hb : b ≠ 0) : ∃ j, aeval b (pderiv j (Q.planeEqn hM)) ≠ 0 := by
   obtain ⟨k, hk⟩ := Q.exists_aeval_pderiv_eqn_ne_zero hQ (b ∘ finCongr hM) (fun h ↦ hb (by
     funext j
@@ -308,7 +308,7 @@ private theorem aeval_sum_smul_X [Fintype σ] (α b : σ → K) :
 
 /-- **The plane equation of a nondegenerate conic is irreducible**: a factorization into two
 linear forms would give a common zero `b ≠ 0`, where the gradient `p ∇q + q ∇p` vanishes. -/
-private theorem irreducible_planeEqn (hQ : Q.polarBilin.Nondegenerate) : Irreducible
+private theorem irreducible_planeEqn [NeZero (2 : K)] (hQ : Q.Nondegenerate) : Irreducible
     (Q.planeEqn hM) := by
   classical
   have hG := Q.planeEqn_isHomogeneous hM
@@ -355,7 +355,7 @@ end Irreducible
 
 section Transport
 
-variable (hQ : Q.polarBilin.Nondegenerate)
+variable [NeZero (2 : K)] (hQ : Q.Nondegenerate)
 
 instance : (Q.planeCurveIso hM).hom.IsOver (Spec ↧K) := ⟨Q.planeCurveIso_hom_over hM⟩
 

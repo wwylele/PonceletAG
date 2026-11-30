@@ -15,6 +15,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 section Containment
@@ -155,3 +157,5 @@ theorem sToA_preimage_le_W (hM : Module.finrank K M = 3)
   exact ⟨hzp, hzq⟩
 
 end Containment
+
+end Poncelet

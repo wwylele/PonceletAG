@@ -38,6 +38,8 @@ variable (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-
@@ -97,11 +99,11 @@ theorem isAffineOpen_V (A B : QuadraticForm K M) (k l : Fin (Module.finrank K M)
   isAffineOpen_W A B _ (isHomogeneous_X K k) _ (isHomogeneous_X K l)
 
 /-- The linear form `x ↦ C(x, e j)`. -/
-noncomputable def LinearMap.BilinForm.linForm (C : LinearMap.BilinForm K M)
+noncomputable def _root_.LinearMap.BilinForm.linForm (C : LinearMap.BilinForm K M)
     (j : Fin (Module.finrank K M)) : MvPolynomial (Fin (Module.finrank K M)) K :=
   ∑ i, MvPolynomial.C (C (Module.finBasis K M i) (Module.finBasis K M j)) * X i
 
-theorem LinearMap.BilinForm.linForm_isHomogeneous (C : LinearMap.BilinForm K M)
+theorem _root_.LinearMap.BilinForm.linForm_isHomogeneous (C : LinearMap.BilinForm K M)
     (j : Fin (Module.finrank K M)) : (C.linForm j).IsHomogeneous 1 :=
   IsHomogeneous.sum _ _ _ fun i _ ↦ by
     simpa using (isHomogeneous_C _ _).mul (isHomogeneous_X K i)
@@ -201,3 +203,5 @@ noncomputable abbrev sToB : S A B C ⟶ B.scheme :=
   sToProd A B C ≫ pullback.snd _ _
 
 end ProductScheme
+
+end Poncelet

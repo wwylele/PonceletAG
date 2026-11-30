@@ -19,8 +19,10 @@ to the two direction vectors `w = c × e l` and `v = a × c` of the line, whose 
 open MvPolynomial Matrix
 open AlgebraicGeometry CategoryTheory Limits
 
+namespace Poncelet
+
 /-- For a symmetric `3 × 3` matrix `P`: `(uᵀPv)² - (uᵀPu)(vᵀPv) = -(u × v)ᵀ adj(P) (u × v)`. -/
-private theorem Matrix.dotProduct_mulVec_sq_sub {R : Type*} [CommRing R]
+private theorem _root_.Matrix.dotProduct_mulVec_sq_sub {R : Type*} [CommRing R]
     (P : Matrix (Fin 3) (Fin 3) R)
     (hP : Pᵀ = P) (u v : Fin 3 → R) :
     (u ⬝ᵥ P *ᵥ v) ^ 2 - (u ⬝ᵥ P *ᵥ u) * (v ⬝ᵥ P *ᵥ v) =
@@ -55,7 +57,7 @@ theorem dualPoly_isHomogeneous : (dualPoly B C hM).IsHomogeneous 2 :=
       (C.linForm_isHomogeneous _)
 
 /-- The polar form in coordinates is `αᵀ P β` on `Fin 3`. -/
-private theorem QuadraticForm.polarCoord_eq_dotProduct {T : Type*} [CommRing T] [Algebra K T]
+private theorem _root_.QuadraticForm.polarCoord_eq_dotProduct {T : Type*} [CommRing T] [Algebra K T]
     (Q : QuadraticForm K M) (α β : Fin (Module.finrank K M) → T) :
     Q.polarCoord α β = (α ∘ (finCongr hM).symm) ⬝ᵥ
       ((Q.polarMatrix.reindex (finCongr hM) (finCongr hM)).map (algebraMap K T)) *ᵥ
@@ -156,3 +158,5 @@ theorem disc_lineQuadratic_eq_dualPoly :
       (iv * algebraMap _ R (crossVec C hM p a l) + 1)) * hiv
 
 end Dual
+
+end Poncelet

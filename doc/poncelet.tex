@@ -1,0 +1,190 @@
+\documentclass[]{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{listings}
+\usepackage
+[
+left=2cm,
+right=2cm,
+top=2cm,
+bottom=2cm,
+]
+{geometry}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{reduction}{Reduction}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+
+\newcommand{\lean}[1]{\lstinline|#1|}
+
+\title{Poncelet's Closure Theorem}
+
+\begin{document}
+\maketitle
+
+\section{Elementary Projective Geometry}
+
+We first state the theorem in elementary projective geometry. Let $K$ be a field, $M$ be a vector space of $K$, $A$ and $B$ be quadratic forms over $M$, and $C$ be a bilinear form over $M$. We make the following definitions 
+
+\begin{definition} (\lean{Poncelet.Transversal})
+Quadratic forms $A$ and $B$ are \textbf{transversal} over bilinear form $C$ if there is no pair of projective points $X$ on $A$ and $Y$ on $B$ such that $Y$ is the tangent at $X$ and $X$ is the tangent at $Y$, 
+\end{definition}
+\begin{remark}
+Here the bilinear form $C$ represents point-line incidence (i.e. dot product of projective coordinates). Pay attention to how both $X$ and $Y$ play role of points and tangents. This geometric meaning of this definition is that the conic of $A$ and the \textit{dual conic} of $B$ (denoted as $B^*$) meet transversally. So this is the same to say that for a point $X$ on $A$ with its tangent $Y$, $X$ cannot be also a point on $B^*$ with the same tangent $Y$. In other words, $A$ and $B^*$ are not tangent to each other.
+\end{remark}
+
+\begin{definition} (\lean{Poncelet.s})
+$s_{A,B,C} \subseteq \mathbb{P}(M) \times \mathbb{P}(M)$ is the set of pairs of projective points $(X, Y)$ such that $X$ is on $A$, $Y$ is on $B$, and $C(X, Y) = 0$.
+\end {definition}
+\begin{remark}
+In other words, $X$ is a point on $A$ with its tangent $Y$ also tangent to $B^*$.
+\end{remark}
+
+\begin{definition} (\lean{Poncelet.flipAPair})
+$f_A : s_{A,B,C} \to s_{A,B,C}$ is the function that sends $(X, Y)$ to $(X', Y)$, requiring $X \ne X'$ whenever possible.
+\end{definition}
+\begin{definition} (\lean{Poncelet.flipBPair})
+$f_B : s_{A,B,C} \to s_{A,B,C}$ is the function that sends $(X, Y)$ to $(X, Y')$, requiring $Y \ne Y'$ whenever possible.
+\end{definition}
+\begin{remark}
+We need to show that these definitions uniquely decides the function. It follows from the next lemma
+\end{remark}
+\begin{lemma} \label{flip-unique} (\lean{Poncelet.flipAPair_eq}, \lean{Poncelet.flipBPair_eq})
+Assume $K$ is not of characteristic 2, $M$ is three-dimensional, and $A$, $B$, and $C$ are non-degenerate. For $(X, Y) \in s_{A,B,C}$ and $(X', Y) \in s_{A,B,C}$, if $X \ne X'$, then $(X', Y) = f_A(X, Y)$. Similarly, for $(X, Y') \in s_{A,B,C}$, if $Y \ne Y'$ then $(X, Y') = f_B(X, Y)$
+\end{lemma}
+\begin{proof}
+By symmetry we only need to prove this for $f_A$, This is equivalent to say that at most two points in $s_{A,B,C}$ can share the same second component. Indeed, considering the projection of $\mathbb{P}(M) \times \mathbb{P}(M)$ to its first component, within the projection of $s_{A,B,C}$ all points sharing the same second component forms a line because $C(X, Y) = 0$. A line can intersect with the conic represented by $A$ at most twice.
+\end{proof}
+
+The Poncelet's closure theorem is stated as the following
+\begin{theorem} \label{theorem-proj} (\lean{Poncelet.iterate_eq_of_iterate_eq_flipPair})	
+Let $K$ be an algebraically closed field whose characteristic is not 2, $M$ be a three-dimensional vector space of $K$, $A$ and $B$ be non-degenerate quadratic forms over $M$, and $C$ be a non-degenerate bilinear form over $M$. $A$ and $B$ are transversal over $C$. If there exists $z_0 \in s_{A,B,C} $ such that $(f_A \circ f_B)^n(z_0) = z_0$ for some $n \in \mathbb{N}$, then for all $z \in s_{A,B,C}$, $(f_A \circ f_B)^n(z) = z$ holds.
+\end {theorem}
+\begin{remark}
+This theorem is slightly weaker than the full Poncelet's closure theorem:
+\begin{itemize}
+	\item The theorem also holds for non-transversal conics with some additional conditions. We only focus on transversal case here.
+	\item The theorem also holds over non-algebraically closed field $K$, but the transversal condition will need to be stated in the algebraic closure of $K$. To simplify the argument, we only consider algebraically closed field for now.
+\end{itemize}
+\end{remark}
+
+Throughout the paper, we will transform and eventually prove this theorem.
+
+\section{Euclidean Geometry}
+
+A special case of Poncelet's closure theorem can be stated with Euclidean geometry language only
+
+\begin{theorem} \label{theorem-euclidean} (\lean{EuclideanGeometry.poncelet})
+Let $O$ and $I$ be two circles in the two-dimensional real affine plane such that $I$ is strictly inside $O$. If there is a proper $n$-gon that simultaneously inscribes $O$ and circumscribes $I$, then from any point $P$ on $O$, one can draw another $n$-gon with $P$ as a vertex, and with the same properties.
+\end{theorem}
+
+\begin{definition} (\lean{IsProperPolygon})
+	A polygon is \textbf{proper} if its consecutive vertices are distinct and consecutive edges lie on distinct lines.
+\end{definition}
+\begin{remark}
+	There are also versions of this theorem allow other relations between $I$ and $O$, but there improper polygons may arise. We only discuss the most simple version to demonstrate the theorem.
+\end{remark}
+
+The proof of Theorem \ref{theorem-euclidean} needs case split on whether $I$ and $O$ share the same center. This is because we need to embed the real affine plane in $\mathbb{P}^2(\mathbb{C})$, and by doing so we discover the two corresponding quadratic forms are not transversal ($A$ and $B^*$ are tangent to each other at a point at infinity), hence the concentrical case cannot reduce to Theorem \ref{theorem-proj}. Fortunately, the concentrical case is easy to prove:
+\begin{theorem} \label{theorem-euclidean-concentric} (\lean{EuclideanGeometry.poncelet_of_center_eq})
+	Theorem \ref{theorem-euclidean} holds when $I$ and $O$ share the same center.
+\end{theorem}
+\begin{proof}
+Rotate the given polygon about the shared center such that a vertex lands on $P$ to get the new polygon.
+\end{proof}
+This allows us to reduce to the difficult case
+\begin{theorem} \label{theorem-euclidean-non-concentric} (\lean{EuclideanGeometry.poncelet_of_center_ne})
+	Theorem \ref{theorem-euclidean} holds when $I$ and $O$ do not share the same center.
+\end{theorem}
+
+We then reduce this to Theorem \ref{theorem-proj}
+\begin{reduction}
+	Theorem \ref{theorem-proj} implies \ref{theorem-euclidean-non-concentric}
+\end{reduction}
+\begin{proof}
+Set up coordinate system with circle $I$ as the unit circle. Set $K = \mathbb{C}$. Let $B(x, y, z) = x^2 + y^2 - 1$ and $C(X, Y) = X \cdot Y$. Thus $B$ is the dual conic of $I$ and $C$ is the point-line incidence. Let $A$ be the quadratic form associated with circle $O$. Pick a vertex from the given $n$-gon and one of the two neighbor edges as $z_0$ using coordinates in the complex projective plane. It is obvious that $A$, $B$, and $C$ are non-degenerate. To apply Theorem \ref{theorem-proj}, we need to show that $A$ and $B$ are transversal, and $(f_A \circ f_B)^n(z_0) = z_0$.
+
+(\lean{EuConfig.transversal}) TODO
+
+To show $(f_A \circ f_B)^n(z_0) = z_0$, it suffices prove that $f_A$ sends a vertex to another along the same edge, and $f_B$ sends an edge to another sharing the same vertex. This is trivial using Lemma \ref{flip-unique}, an point on $O$ always has two tangents to $I$, and a tangent to $I$ always intersect $O$ twice. Both follows the fact that $I$ is inside $O$.
+
+Applying Theorem \ref{theorem-proj} on the point $P$ and of its tangent $l$ to $I$, we get $(f_A \circ f_B)^n(P, l) = (P, l)$. With similar arguments, each application of $f_A$ and $f_B$ generates the next vertex and edge, and the equation implies we get a new $n$-gon satisfying all desired properties.
+
+\end{proof}
+
+\section{Scheme}
+
+In this section, we restate Theorem \ref{theorem-proj} in the language of schemes. We start with a few definitions and lemma. Throughout the section we assume that $K$ is algebraically closed and the characteristic is not 2, $M$ is three-dimensional, and $A$, $B$, and $C$ are non-degenerate.
+
+\begin{definition} (\lean{QuadraticForm.scheme})
+The scheme $\mathcal{A}$ of a quadratic form $A$ is the projective scheme for the graded ring $K[x,y,z] / A(x,y,z)K[x,y,z]$. Similar for scheme $\mathcal{B}$.
+\end{definition}
+
+\begin{lemma} (\lean{Poncelet.isIntegral_conic}, \lean{QuadraticForm.topologicalKrullDim_scheme})
+	$\mathcal{A}$ and $\mathcal{B}$ are integral, of Krull dimension 1, connected, and locally Noetherian.
+\end{lemma}
+\begin{proof}TODO\end{proof}
+
+
+\begin{definition} (\lean{Poncelet.S})
+The scheme $\mathcal{S}_{A,B,C}$ is the subscheme of $\mathcal{A} \times_{\mathtt{Spec}(K)} \mathcal{B}$ associated to the ideal sheaf where $C(X, Y) = 0$.
+\end{definition}
+
+\begin{lemma} (\lean{Poncelet.isLocallyFreeRankTwo_sToA}, \lean{Poncelet.isLocallyFreeRankTwo_sToB})
+The morphisms $\mathcal{S}_{A,B,C} \to \mathcal{A}$ and $\mathcal{S}_{A,B,C} \to \mathcal{B}$ are finite flat of rank 2. That is, the map is free of rank 2 on each affine open cover.
+\end{lemma}
+\begin{proof}TODO\end{proof}
+
+\begin{lemma} (\lean{Poncelet.topologicalKrullDim_S})
+	$\mathcal{S}_{A,B,C}$ has Krull dimension of 1.
+\end{lemma}
+\begin{proof}
+$\mathcal{S}_{A,B,C} \to \mathcal{A}$ is surjective because by properties of $mathcal{A}$. The finite flat surjectie $\mathcal{S}_{A,B,C} \to \mathcal{A}$ preserves Krull dimension.
+\end{proof}
+
+\begin{lemma} (\lean{Poncelet.isIntegral_S})
+	$\mathcal{S}_{A,B,C}$ is integral and Noetherian.
+\end{lemma}
+\begin{proof}TODO \end{proof}
+
+\begin{definition} (\lean{Poncelet.flipA}, \lean{Poncelet.flipB})
+Let $F_A, F_B: \mathcal{S}_{A,B,C} \to \mathcal{S}_{A,B,C}$ be involutions induced by $\mathcal{S}_{A,B,C} \to \mathcal{B}$ and $\mathcal{S} \to \mathcal{A}$, respectively. Each involution is glued from local involution, which are conjugation in degree 2 Galois extension induced by the local map.
+\end{definition}
+
+The scheme version of Poncelet's closure theorem is
+
+\begin{theorem} \label{theorem-scheme} (\lean{Poncelet.iterate_eq_of_iterate_eq_flip})
+Let $K$ be an algebraically closed field whose characteristic is not 2, $M$ be a three-dimensional vector space of $K$, $A$ and $B$ be non-degenerate quadratic forms over $M$, and $C$ be a non-degenerate bilinear form over $M$. $A$ and $B$ are transversal over $C$. Let scheme $\mathcal{A}$, $\mathcal{B}$, and $\mathcal{S}_{A,B,C}$, as well as morphisms $F_A$ and $F_B$ be defined as before. If there exists a codimension-1 point $x_0 \in \mathcal{S}_{A,B,C}$ such that $(F_A \circ F_B)^n(x_0) = x_0$ for some $n \in \mathbb{N}$, then for all codimension-1 point $x \in \mathcal{S}_{A,B,C}$,  $(F_A \circ F_B)^n(x) = x$ holds.
+\end{theorem}
+
+We then make the reduction
+
+\begin{reduction}
+	Theorem \ref{theorem-scheme} implies Theorem \ref{theorem-proj}
+\end{reduction}
+\begin{proof}
+	Denote $j : S_{A,B,C} \to \mathcal{S}_{A,B,C}$ (\lean{Poncelet.sCodimPt}) sending to codimension-1 points. (TODO: how?) It suffices to prove that $j(f_A(z)) = F_A(j(z))$ and $j(f_B(z)) = F_B(j(z))$. (\lean{Poncelet.sCodimPt_flipAPair}) TODO
+\end{proof}
+
+To prove Theorem \ref{theorem-scheme}, we need to prove a few more theorems
+\begin{theorem} \label{theorem-flip-eq} (\lean{Poncelet.linearlyEquivalent_flipA}, \lean{Poncelet.linearlyEquivalent_flipB})
+	For codimension-1 points $x, y \in \mathcal{S}$, the Weil divisor $[x] + [F(x)] - [y] - [F(y)]$ is principal, where $F$ is either $F_A$ or $F_B$.
+\end{theorem}
+\begin{theorem} \label{theorem-genus} (\lean{Poncelet.eq_of_linearlyEquivalent})
+	$\mathcal{S}$ has genus 1.
+\end{theorem}
+\begin{reduction}
+Theorem \ref{theorem-flip-eq} and Theorem \ref{theorem-eq} implies Theorem \ref{theorem-scheme}
+\end{reduction}
+\begin{proof}
+Consider the Weil divisor $[x_0] - [(F_A \circ F_B)^n(x_0)] + [x] - [(F_A \circ F_B)^n(x)]$. It is principal by iteratively applying Theorem \ref{theorem-flip-eq}. But we also have $[x_0] = [(F_A \circ F_B)^n(x_0)]$, thus $[x] - [(F_A \circ F_B)^n(x)]$ is principal. Since $\mathcal{S}$ has positive genus by \ref{theorem-genus}, and the stalk at each codimension-1 point is discrete valuation ring (TODO), this implies $x = (F_A \circ F_B)^n(x)$
+\end{proof}
+
+\end{document}

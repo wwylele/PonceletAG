@@ -16,6 +16,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 section RingModelProof
@@ -453,3 +455,5 @@ theorem exists_localModel_ring (hM : Module.finrank K M = 3)
         e.toRingHom.comp (Localization.awayMap (sChartMap 0 B C p (linOfVec a))
           (chartUnit B C hM p a l)) = algebraMap _ (AdjoinRoot f) :=
   exists_localModel_ring' B C hM p a l
+
+end Poncelet

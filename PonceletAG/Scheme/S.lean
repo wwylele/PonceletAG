@@ -35,6 +35,8 @@ variable (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 section ProductScheme
@@ -203,3 +205,5 @@ theorem isPullback_prodSwap :
   IsPullback.of_horiz_isIso ⟨by simp⟩
 
 end ProductScheme
+
+end Poncelet

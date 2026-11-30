@@ -34,9 +34,11 @@ theorem isUnit_two [NeZero (2 : K)] (U : Q.scheme.Opens) : IsUnit (2 : Γ(Q.sche
 
 end QuadraticForm
 
+namespace Poncelet
+
 /-- `S → A` is locally free of rank 2. -/
 theorem isLocallyFreeRankTwo_sToA (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     (sToA A B C).IsLocallyFreeRankTwo := by
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
@@ -44,8 +46,10 @@ theorem isLocallyFreeRankTwo_sToA (hM : Module.finrank K M = 3)
 
 /-- `S → B` is locally free of rank 2. -/
 theorem isLocallyFreeRankTwo_sToB (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hC : C.Nondegenerate) :
     (sToB A B C).IsLocallyFreeRankTwo := by
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
   exact (sToB A B C).isLocallyFreeRankTwo_of_finrank_eq_two (finrank_sToB A B C hM hA hC)
+
+end Poncelet

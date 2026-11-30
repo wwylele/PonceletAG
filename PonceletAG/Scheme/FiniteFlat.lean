@@ -18,6 +18,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-!
@@ -45,7 +47,7 @@ The local model (`sToA_zero_localModel`) is assembled from:
 with `y ∈ D(g)`, such that over `D(g)` all of `S 0 B C` lies in the chart `W p q`, and the chart
 ring localized at `g` is `R[s]/(monic quadratic)` over `R = (K[x]/(p - 1))_g`. -/
 private theorem exists_chart_localModel (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
     ∃ (p : MvPolynomial (Fin (Module.finrank K M)) K) (hp : p.IsHomogeneous 1)
       (q : MvPolynomial (Fin (Module.finrank K M)) K) (_ : q.IsHomogeneous 1)
       (g : Q0(K, M).chartRing p), y ∈ (chartAwayι p hp g).opensRange ∧
@@ -63,7 +65,7 @@ private theorem exists_chart_localModel (hM : Module.finrank K M = 3)
 /-- The local model: around every point of `ℙ²`, `S 0 B C → ℙ²` is
 `Spec R[s]/(monic quadratic) → Spec R`. -/
 private theorem sToA_zero_localModel (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
     ∃ U : Q0(K, M).scheme.affineOpens, y ∈ U.val ∧
       ∃ (R : Type _) (_ : CommRing R) (f : Polynomial R), f.Monic ∧ f.natDegree = 2 ∧
         Nonempty (Arrow.mk (sToA 0 B C ∣_ U.val) ≅
@@ -74,36 +76,36 @@ private theorem sToA_zero_localModel (hM : Module.finrank K M = 3)
     inferInstance, f, hf, hdeg, localModel_of_chart B C p hp q hq g hcont f e he⟩
 
 private theorem isFinite_sToA_zero (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     IsFinite (sToA 0 B C) :=
   (isFinite_flat_finrank_of_localModel _ 2 (sToA_zero_localModel B C hM hB hC)).1
 
 theorem isFinite_sToA (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     IsFinite (sToA A B C) :=
   MorphismProperty.of_isPullback (P := @IsFinite) (isPullback_sToA A B C)
     (isFinite_sToA_zero B C hM hB hC)
 
 /-- The incidence curve over all of `ℙ²` is flat over `ℙ²`. -/
 private theorem flat_sToA_zero (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     Flat (sToA 0 B C) :=
   (isFinite_flat_finrank_of_localModel _ 2 (sToA_zero_localModel B C hM hB hC)).2.1
 
 theorem flat_sToA (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     Flat (sToA A B C) :=
   MorphismProperty.of_isPullback (P := @Flat) (isPullback_sToA A B C)
     (flat_sToA_zero B C hM hB hC)
 
 /-- The incidence curve over all of `ℙ²` has degree 2 over every point of `ℙ²`. -/
 private theorem finrank_sToA_zero (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) (y : Q0(K, M).scheme) :
     (sToA 0 B C).finrank y = 2 :=
   (isFinite_flat_finrank_of_localModel _ 2 (sToA_zero_localModel B C hM hB hC)).2.2 y
 
 theorem finrank_sToA (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (x : A.scheme) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) (x : A.scheme) :
     (sToA A B C).finrank x = 2 := by
   have := isFinite_sToA_zero B C hM hB hC
   have := flat_sToA_zero B C hM hB hC
@@ -172,23 +174,25 @@ end Swap
 
 /-- The incidence curve is finite over `B`. -/
 theorem isFinite_sToB (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hC : C.Nondegenerate) :
     IsFinite (sToB A B C) :=
   MorphismProperty.of_isPullback (P := @IsFinite) (isPullback_sToB A B C)
     (isFinite_sToA B A C.flip hM hA hC.flip)
 
 /-- The incidence curve is flat over `B`. -/
 theorem flat_sToB (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hC : C.Nondegenerate) :
     Flat (sToB A B C) :=
   MorphismProperty.of_isPullback (P := @Flat) (isPullback_sToB A B C)
     (flat_sToA B A C.flip hM hA hC.flip)
 
 /-- The incidence curve has degree 2 over every point of `B`. -/
 theorem finrank_sToB (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (x : B.scheme) :
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hC : C.Nondegenerate) (x : B.scheme) :
     (sToB A B C).finrank x = 2 := by
   have := isFinite_sToA B A C.flip hM hA hC.flip
   have := flat_sToA B A C.flip hM hA hC.flip
   rw [Scheme.Hom.finrank_of_isPullback _ _ _ _ (isPullback_sToB A B C)]
   exact finrank_sToA B A C.flip hM hA hC.flip _
+
+end Poncelet

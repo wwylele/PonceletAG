@@ -4,7 +4,6 @@ public import PonceletAG.Scheme.SquareRoot
 public import PonceletAG.FunctionField.GenusOne
 public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.Scheme.PlaneCurve
-import PonceletAG.Algebra.QuadraticForm
 
 /-! # The genus of `K(S)`
 
@@ -65,6 +64,8 @@ end QuadraticForm
 
 /-! ### Reordering the coordinates -/
 
+namespace Poncelet
+
 /-- The reordering of the coordinates putting `k` last. -/
 noncomputable def chartPerm (hM : Module.finrank K M = 3) (k : Fin (Module.finrank K M)) :
     Fin (Module.finrank K M) ≃ Fin 3 :=
@@ -81,10 +82,10 @@ variable (Q : QuadraticForm K M) [IsIntegral Q.scheme] (hM : Module.finrank K M 
   (k : Fin (Module.finrank K M)) [Nonempty (Spec ↧(Q.chartRing (X k)))]
 
 /-- The affine coordinates `(x, y)` of the chart `D₊(x k)`, with `1` in the last place. -/
-noncomputable abbrev QuadraticForm.chartCoords : Fin 3 → Q.scheme.functionField :=
+noncomputable abbrev _root_.QuadraticForm.chartCoords : Fin 3 → Q.scheme.functionField :=
   ![Q.coordFunction k ((chartPerm hM k).symm 0), Q.coordFunction k ((chartPerm hM k).symm 1), 1]
 
-private theorem QuadraticForm.chartCoords_comp :
+private theorem _root_.QuadraticForm.chartCoords_comp :
     Q.chartCoords hM k ∘ chartPerm hM k = Q.coordFunction k := by
   funext i
   simp only [Function.comp_apply, QuadraticForm.chartCoords]
@@ -98,14 +99,14 @@ private theorem QuadraticForm.chartCoords_comp :
     simp [Q.coordFunction_self]
 
 /-- Evaluating a reordered polynomial at the affine coordinates gives its rational function. -/
-private theorem QuadraticForm.aeval_chartCoords_rename
+private theorem _root_.QuadraticForm.aeval_chartCoords_rename
     (f : MvPolynomial (Fin (Module.finrank K M)) K) :
     aeval (Q.chartCoords hM k) (rename (chartPerm hM k) f) =
       Q.chartFunction k (Ideal.Quotient.mk _ f) := by
   rw [aeval_rename, Q.chartCoords_comp hM k, Q.chartFunction_mk]
 
 /-- The two affine coordinates generate the function field. -/
-private theorem QuadraticForm.adjoin_chartCoords :
+private theorem _root_.QuadraticForm.adjoin_chartCoords :
     K⟮Q.chartCoords hM k 0, Q.chartCoords hM k 1⟯ = ⊤ := by
   set L := K⟮Q.chartCoords hM k 0, Q.chartCoords hM k 1⟯
   set j := Q.chartι (X k) (isHomogeneous_X K k)
@@ -132,7 +133,7 @@ end Coordinates
 
 /-- The reordered conic is nonsingular. -/
 private theorem exists_aeval_pderiv_rename_eqn_ne_zero (Q : QuadraticForm K M)
-    (hQ : Q.polarBilin.Nondegenerate)
+    [NeZero (2 : K)] (hQ : Q.Nondegenerate)
     (e : Fin (Module.finrank K M) ≃ Fin 3) {L : Type*} [Field L] [Algebra K L] (b : Fin 3 → L)
     (hb : b ≠ 0) : ∃ j, aeval b (pderiv j (rename e Q.eqn)) ≠ 0 := by
   obtain ⟨k, hk⟩ := Q.exists_aeval_pderiv_eqn_ne_zero hQ (b ∘ e) (fun h ↦ hb (by
@@ -142,6 +143,8 @@ private theorem exists_aeval_pderiv_rename_eqn_ne_zero (Q : QuadraticForm K M)
   rwa [pderiv_rename e.injective, aeval_rename]
 
 /-! ### The genus of `K(S)` -/
+
+end Poncelet
 
 namespace Poncelet
 
@@ -153,7 +156,7 @@ instance : (sToA A B C).IsOver (Spec ↧K) := ⟨rfl⟩
 /-- **`K(S)` has genus one**, given that the dual conic `D = 0` meets `A` transversally: in every
 chart `D₊(x k)`, `D/x_k²` is nonzero and, at every place, `D` vanishes to order at most one. -/
 theorem genus_functionField_S [IsAlgClosed K] (hM : Module.finrank K M = 3)
-    (hA : A.polarBilin.Nondegenerate) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+    [NeZero (2 : K)] (hA : A.Nondegenerate) (hB : B.Nondegenerate) (hC : C.Nondegenerate)
     [IsIntegral A.scheme] [IsIntegral (S A B C)] [Surjective (sToA A B C)] [IsFinite (sToA A B C)]
     [Flat (sToA A B C)] (hfr : ∀ y, (sToA A B C).finrank y = 2)
     (hu : ∀ (k : Fin (Module.finrank K M)) [Nonempty (Spec ↧(A.chartRing (X k)))],
@@ -163,7 +166,6 @@ theorem genus_functionField_S [IsAlgClosed K] (hM : Module.finrank K M = 3)
       P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
         2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1) :
     TauCeti.genus K (S A B C).functionField = 1 := by
-  have := A.neZero_two_of_finrank_eq_three hM hA
   obtain ⟨k, hne, z, hz⟩ := exists_sq_eq_neg_chartFunction_dualPoly A B C hM hB hC
   let _ := functionFieldAlgebra (sToA A B C)
   have hfin := finrank_functionField (sToA A B C) hfr

@@ -55,12 +55,12 @@ theorem LinearMap.BilinMap.pass_mk (C : LinearMap.BilinForm K M) {x y : M}
     (hx : x ≠ 0) (hy : y ≠ 0) :
     C.pass (.mk K x hx) (.mk K y hy) ↔ C x y = 0 := Iff.rfl
 
+namespace Poncelet
+
 /-- The curve `S` as a set of pairs `(X, Y)` of projective points with `A X = 0`, `B Y = 0` and
 `C X Y = 0`. -/
 def s (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M) : Set (ℙ K M × ℙ K M) :=
   {z | A.pass z.1 ∧ B.pass z.2 ∧ C.pass z.1 z.2}
-
-namespace Poncelet
 
 open Classical in
 /-- `(X, Y) ↦ (X, Y')`: the other pair with the same point `X`, if any. -/

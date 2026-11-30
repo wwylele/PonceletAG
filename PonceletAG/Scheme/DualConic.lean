@@ -2,7 +2,6 @@ module
 
 public import PonceletAG.Scheme.GenusS
 public import PonceletAG.AlgebraicGeometry.PlaceChart
-import PonceletAG.Algebra.QuadraticForm
 
 /-! # The dual conic meets `A` transversally
 
@@ -15,6 +14,8 @@ nonzero rational function on `A` vanishing to order at most one at every place
 The rational function of `q / x k` is the germ of the section `ratioBy q (x k)` of `D₊(x k)`
 (`QuadraticForm.chartFunction_eq_germ`), so on overlaps the chart functions satisfy
 `q / x k' = (x k / x k') (q / x k)` (`QuadraticForm.chartFunction_transition`). -/
+
+open Poncelet
 
 @[expose] public section
 
@@ -183,7 +184,7 @@ order at most one. -/
 theorem exists_chart_ord_dualPoly_le_one {K : Type u} [Field K]
     {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
     (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
-    (hM : Module.finrank K M = 3) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+    (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate)
     [IsIntegral A.scheme] [IsIntegral (S A B C)] [Surjective (sToA A B C)]
     (hdimS : topologicalKrullDim (S A B C) ≤ 1) (hdimA : topologicalKrullDim A.scheme ≤ 1)
     (hDVRS : ∀ y : CodimensionOnePoint (S A B C),
@@ -197,7 +198,6 @@ theorem exists_chart_ord_dualPoly_le_one {K : Type u} [Field K]
       A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
       (A.scheme.toPlace (k := K) a).ord
         (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) ≤ 1 := by
-  have := B.neZero_two_of_finrank_eq_three hM hB
   -- The chart `D(gA)` around `a`, and the matching chart of `S`.
   obtain ⟨k, av, l, hza⟩ := exists_mem_chartAwayιA A B C hM hB hC a
   set g := chartUnit B C hM (X k) av l

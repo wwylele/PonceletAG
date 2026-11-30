@@ -18,6 +18,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 private theorem sToProd_app_vEqn (k l : Fin (Module.finrank K M)) :
@@ -201,3 +203,5 @@ theorem isPullback_sToA : IsPullback (sToFstZero A B C) (sToA A B C) (sToA 0 B C
 /-- The projection `S → A` is proper: it is a closed immersion into `A × B` followed by the
 base change of the proper map `B → Spec K`. -/
 example : IsProper (sToA A B C) := inferInstance
+
+end Poncelet

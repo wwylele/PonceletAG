@@ -4,7 +4,6 @@ public import PonceletAG.Scheme.FiniteFlat
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ClosedImmersion
-import PonceletAG.Algebra.QuadraticForm
 
 /-! # A branch point of `S → A`
 
@@ -123,6 +122,8 @@ end Matrix
 
 open Matrix
 
+namespace Poncelet
+
 /-- Expansion of a vector in the frame `w, v, u` of `K³`. -/
 private theorem cross_frame {T : Type*} [CommRing T] (Y w v u : Fin 3 → T) :
     ((w ⨯₃ v) ⬝ᵥ u) • Y =
@@ -140,7 +141,7 @@ theorem dotProduct_cross_line {T : Type*} [CommRing T] (Z a c : Fin 3 → T) (l 
 /-! ### One prime over a branch point -/
 
 /-- In `R[s]/(f)` for a monic quadratic `f = s² + b s + c`, `(2 s + b)² = b² - 4 c`. -/
-theorem AdjoinRoot.two_mul_root_add_sq {R : Type*} [CommRing R] {f : Polynomial R}
+theorem _root_.AdjoinRoot.two_mul_root_add_sq {R : Type*} [CommRing R] {f : Polynomial R}
     (hf : f.Monic) (hdeg : f.natDegree = 2) :
     (2 * AdjoinRoot.root f + algebraMap R _ (f.coeff 1)) ^ 2 =
       algebraMap R _ (f.coeff 1 ^ 2 - 4 * f.coeff 0) := by
@@ -162,7 +163,7 @@ theorem AdjoinRoot.two_mul_root_add_sq {R : Type*} [CommRing R] {f : Polynomial 
   linear_combination 4 * hρ
 
 /-- Every element of `R[s]/(f)`, for `f` monic of degree two, is `c₀ + c₁ s`. -/
-theorem AdjoinRoot.exists_eq_add_mul_root {R : Type*} [CommRing R] {f : Polynomial R}
+theorem _root_.AdjoinRoot.exists_eq_add_mul_root {R : Type*} [CommRing R] {f : Polynomial R}
     (hf : f.Monic) (hdeg : f.natDegree = 2) (z : AdjoinRoot f) :
     ∃ c₀ c₁ : R, z = algebraMap R _ c₀ + algebraMap R _ c₁ * AdjoinRoot.root f := by
   obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
@@ -182,7 +183,8 @@ theorem AdjoinRoot.exists_eq_add_mul_root {R : Type*} [CommRing R] {f : Polynomi
 
 /-- If the discriminant of a monic quadratic `f` over `R` (with `2` invertible) lies in a prime
 `𝔭`, then `R[s]/(f)` has a single prime over `𝔭`. -/
-private theorem AdjoinRoot.eq_of_comap_eq_of_disc_mem {R : Type*} [CommRing R] (h2 : IsUnit (2 : R))
+private theorem _root_.AdjoinRoot.eq_of_comap_eq_of_disc_mem {R : Type*} [CommRing R]
+    (h2 : IsUnit (2 : R))
     {f : Polynomial R} (hf : f.Monic) (hdeg : f.natDegree = 2) {𝔭 : Ideal R}
     (hdisc : f.coeff 1 ^ 2 - 4 * f.coeff 0 ∈ 𝔭) (Q₁ Q₂ : Ideal (AdjoinRoot f)) [Q₁.IsPrime]
     [Q₂.IsPrime] (h₁ : Q₁.comap (algebraMap R _) = 𝔭) (h₂ : Q₂.comap (algebraMap R _) = 𝔭) :
@@ -211,6 +213,8 @@ private theorem AdjoinRoot.eq_of_comap_eq_of_disc_mem {R : Type*} [CommRing R] (
   rw [key Q₁ h₁, key Q₂ h₂]
 
 /-! ### The polar form in coordinates -/
+
+end Poncelet
 
 namespace QuadraticForm
 
@@ -305,6 +309,8 @@ end QuadraticForm
 
 /-! ### The tangent line through a point of `A` -/
 
+namespace Poncelet
+
 section Tangent
 
 variable {K : Type*} [Field K]
@@ -312,12 +318,12 @@ variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 
 open Matrix
 
-private theorem QuadraticForm.polarMatrix_transpose (Q : QuadraticForm K M) :
+private theorem _root_.QuadraticForm.polarMatrix_transpose (Q : QuadraticForm K M) :
     Q.polarMatrixᵀ = Q.polarMatrix := by
   ext i j
   simp [QuadraticMap.polar_comm]
 
-private theorem QuadraticForm.dotProduct_polarMatrix_mulVec (Q : QuadraticForm K M)
+private theorem _root_.QuadraticForm.dotProduct_polarMatrix_mulVec (Q : QuadraticForm K M)
     (Y : Fin (Module.finrank K M) → K) :
     Y ⬝ᵥ Q.polarMatrix *ᵥ Y = 2 * aeval Y Q.eqn := by
   rw [← Q.polarCoord_self, QuadraticForm.polarCoord, dotProduct]
@@ -331,16 +337,15 @@ point `Y` of `B` such that `C(x, ·)` is the polar of `Y` with respect to `B`: t
 `C(x, ·) = 0` is the tangent to `B` at `Y`. -/
 private theorem exists_branch_data (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
     [IsAlgClosed K] (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     ∃ x Y : Fin (Module.finrank K M) → K, x ≠ 0 ∧ Y ≠ 0 ∧ aeval x A.eqn = 0 ∧
       aeval Y B.eqn = 0 ∧
       x ᵥ* LinearMap.BilinForm.toMatrix (Module.finBasis K M) C = Y ᵥ* B.polarMatrix := by
-  have := B.neZero_two_of_finrank_eq_three hM hB
   set Cm := LinearMap.BilinForm.toMatrix (Module.finBasis K M) C
   have hCm : IsUnit Cm.det := (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero
     (Module.finBasis K M)).mp hC |>.isUnit
   have hPB : B.polarMatrix.det ≠ 0 :=
-    (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hB
+    (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hB.polarBilin
   obtain ⟨N, hN⟩ : ∃ N, N = B.polarMatrix * Cm⁻¹ := ⟨_, rfl⟩
   obtain ⟨Y, hY, hYB, hYA⟩ := exists_common_zero B.polarMatrix (N * A.polarMatrix * Nᵀ)
     hPB.isUnit B.polarMatrix_transpose
@@ -366,19 +371,26 @@ end Tangent
 
 /-! ### Points of a conic with given coordinates -/
 
+end Poncelet
+
 section ChartPoint
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 
+namespace Poncelet
+
 omit [FiniteDimensional K M] in
-theorem MvPolynomial.eval_smul_of_isHomogeneous {f : MvPolynomial (Fin (Module.finrank K M)) K}
+theorem _root_.MvPolynomial.eval_smul_of_isHomogeneous
+    {f : MvPolynomial (Fin (Module.finrank K M)) K}
     {d : ℕ} (hf : f.IsHomogeneous d) (c : K) (y : Fin (Module.finrank K M) → K) :
     eval (c • y) f = c ^ d * eval y f := by
   have := hf.eval₂_mul_const (RingHom.id K) y c
   have h' : c • y = fun i ↦ y i * c := by ext i; simp [mul_comm]
   rw [h']
   exact this.trans (mul_comm _ _)
+
+end Poncelet
 
 namespace QuadraticForm
 
@@ -441,6 +453,8 @@ private theorem chartPoint_mem_basicOpen_iff (q : MvPolynomial (Fin (Module.finr
 
 end QuadraticForm
 
+namespace Poncelet
+
 /-- On the chart `D₊(x k)` of `ℙ²`, a `K`-algebra map killing the linear forms `x k X i - x i X k`
 is evaluation at `x / x k`. -/
 private theorem algHom_mk_eq_eval {L : Type*} [CommRing L] [Algebra K L]
@@ -467,9 +481,13 @@ private theorem algHom_mk_eq_eval {L : Type*} [CommRing L] [Algebra K L]
   have := congr($this f)
   simpa [coe_aeval_eq_eval] using this
 
+end Poncelet
+
 end ChartPoint
 
 /-! ### Fibres through an isomorphism of arrows -/
+
+namespace Poncelet
 
 private theorem eq_of_arrowIso {X Y X' Y' : Scheme} (f : X ⟶ Y) (U : Y.Opens) (g : X' ⟶ Y')
     (E : Arrow.mk (f ∣_ U) ≅ Arrow.mk g) {x₁ x₂ : X} (hx₁ : f x₁ ∈ U) (hx₂ : f x₂ = f x₁)
@@ -492,7 +510,7 @@ private theorem eq_of_arrowIso {X Y X' Y' : Scheme} (f : X ⟶ Y) (U : Y.Opens) 
 
 /-! ### The discriminant at the branch point -/
 
-private theorem MvPolynomial.aeval_algebraMap_comp {σ K L : Type*} [CommRing K] [CommRing L]
+private theorem _root_.MvPolynomial.aeval_algebraMap_comp {σ K L : Type*} [CommRing K] [CommRing L]
     [Algebra K L] (Y : σ → K) (f : MvPolynomial σ K) :
     aeval (algebraMap K L ∘ Y) f = algebraMap K L (eval Y f) := by
   rw [aeval_def, MvPolynomial.eval, coe_eval₂Hom, eval₂_comp_left, RingHom.comp_id]
@@ -530,7 +548,7 @@ private theorem linePoly_eq_line : linePoly B C hM p a l =
   unfold linePoly lineVec
   exact B.aeval_line _ _
 
-private theorem Polynomial.coeff_quadratic {T : Type*} [CommRing T] (x₀ x₁ x₂ : T) :
+private theorem _root_.Polynomial.coeff_quadratic {T : Type*} [CommRing T] (x₀ x₁ x₂ : T) :
     (Polynomial.C x₀ + Polynomial.C x₁ * Polynomial.X + Polynomial.C x₂ * Polynomial.X ^ 2).coeff 0
       = x₀ ∧
     (Polynomial.C x₀ + Polynomial.C x₁ * Polynomial.X + Polynomial.C x₂ * Polynomial.X ^ 2).coeff 1
@@ -685,7 +703,7 @@ private theorem disc_line_eq_zero {L : Type*} [Field L] [Algebra K L] (hPB : B.p
 `exists_branch_data`, and let `𝔮` be a prime of the local model over `D(chartUnit)` of the chart
 `D₊(x k)` at which the coordinates are `x / x k`. Then the discriminant of `lineQuadratic`
 lies in `𝔮`. -/
-private theorem disc_lineQuadratic_mem (hB : B.polarBilin.Nondegenerate)
+private theorem disc_lineQuadratic_mem [NeZero (2 : K)] (hB : B.Nondegenerate)
     (x Y : Fin (Module.finrank K M) → K) (hY0 : Y ≠ 0) (hYB : aeval Y B.eqn = 0)
     (hxY : x ᵥ* LinearMap.BilinForm.toMatrix (Module.finBasis K M) C = Y ᵥ* B.polarMatrix)
     (k : Fin (Module.finrank K M)) (hxk : x k ≠ 0)
@@ -696,7 +714,7 @@ private theorem disc_lineQuadratic_mem (hB : B.polarBilin.Nondegenerate)
     (lineQuadratic B C hM (X k) a l).coeff 1 ^ 2 - 4 * (lineQuadratic B C hM (X k) a l).coeff 0 ∈
       𝔮 := by
   have hPB : B.polarMatrix.det ≠ 0 :=
-    (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hB
+    (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hB.polarBilin
   let φ := IsScalarTower.toAlgHom K (Localization.Away (chartUnit B C hM (X k) a l))
     𝔮.ResidueField
   have hψ (f : MvPolynomial (Fin (Module.finrank K M)) K) :
@@ -727,14 +745,13 @@ open Matrix
 /-- Over the image `y` in `ℙ²` of the branch point `x`, the fibre of `S 0 B C → ℙ²` has a single
 point. The point `y` is described by the linear forms vanishing at it. -/
 private theorem eq_of_sToA_zero_eq (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate)
     (x Y : Fin (Module.finrank K M) → K) (hY0 : Y ≠ 0) (hYB : aeval Y B.eqn = 0)
     (hxY : x ᵥ* LinearMap.BilinForm.toMatrix (Module.finBasis K M) C = Y ᵥ* B.polarMatrix)
     (k : Fin (Module.finrank K M)) (hxk : x k ≠ 0) (y : Q0(K, M).scheme)
     (hy : ∀ q : MvPolynomial (Fin (Module.finrank K M)) K, q.IsHomogeneous 1 →
       (y ∈ Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ q) ↔ eval x q ≠ 0))
     (w₁ w₂ : S 0 B C) (h₁ : sToA 0 B C w₁ = y) (h₂ : sToA 0 B C w₂ = y) : w₁ = w₂ := by
-  have := B.neZero_two_of_finrank_eq_three hM hB
   have hyk : y ∈ Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k)) :=
     (hy _ (isHomogeneous_X K k)).mpr (by simpa using hxk)
   let y' : (Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ (X k))).toScheme := ⟨y, hyk⟩
@@ -796,7 +813,7 @@ private theorem eq_of_sToA_zero_eq (hM : Module.finrank K M = 3)
 /-- **Over an algebraically closed field, some fibre of `S → A` has a single point:** over a
 point of `A` whose polar line `C(x, ·) = 0` is tangent to `B`. -/
 theorem exists_subsingleton_fibre_sToA [IsAlgClosed K]
-    (hM : Module.finrank K M = 3) (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) :
+    (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) :
     ∃ a : A.scheme, ∀ z₁ z₂ : S A B C, sToA A B C z₁ = a → sToA A B C z₂ = a → z₁ = z₂ := by
   obtain ⟨x, Y, hx0, hY0, hxA, hYB, hxY⟩ := exists_branch_data A B C hM hB hC
   obtain ⟨k, hxk⟩ := Function.ne_iff.mp hx0
@@ -813,3 +830,5 @@ theorem exists_subsingleton_fibre_sToA [IsAlgClosed K]
     A.chartPoint_mem_basicOpen_iff k x hxk hxA q hq]
 
 end Fibre
+
+end Poncelet

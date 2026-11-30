@@ -3,6 +3,7 @@ module
 public import PonceletAG.Quadratic.PairDef
 public import PonceletAG.Quadratic.TransversalDef
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 import PonceletAG.Quadratic.PairPoint
 import PonceletAG.Scheme.Theorem
 
@@ -15,9 +16,11 @@ point. These are the involutions `σB` and `σA` of the scheme `S A B C` on its 
 (`PonceletAG.Quadratic.PairPoint`), so the closure theorem `Poncelet.iterate_eq_of_iterate_eq_flip`
 transfers to them (`iterate_eq_of_iterate_eq_flipPair`).
 
-No assumption on the characteristic is needed: in characteristic two the polar form of `A` would be
-alternating, which is impossible for a nondegenerate form in dimension three
-(`QuadraticForm.two_ne_zero_of_odd_finrank`). -/
+The theorem assumes characteristic `≠ 2`. There, `QuadraticMap.Nondegenerate` agrees with
+nondegeneracy of the polar form, and the lemmas that work with the polar form convert to it with
+`QuadraticMap.Nondegenerate.polarBilin`. In characteristic two a smooth conic is still
+`Nondegenerate`, but its polar form is alternating and hence degenerate in dimension three, and the
+proof does not apply. -/
 
 public section
 
@@ -27,11 +30,11 @@ namespace Poncelet
 
 /-- **Poncelet's closure theorem on pairs.** If `flipAPair ∘ flipBPair` returns some pair to
 itself after `n` steps, it returns every pair to itself after `n` steps. -/
-theorem iterate_eq_of_iterate_eq_flipPair {K : Type u} [Field K]
+theorem iterate_eq_of_iterate_eq_flipPair {K : Type u} [Field K] [NeZero (2 : K)]
     {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
     (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
-    (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) [IsAlgClosed K]
+    (hM : Module.finrank K M = 3) (hA : A.Nondegenerate)
+    (hB : B.Nondegenerate) (hC : C.Nondegenerate) [IsAlgClosed K]
     (hT : Transversal A B C) (n : ℕ) (z₀ : s A B C)
     (h₀ : (flipAPair A B C ∘ flipBPair A B C)^[n] z₀ = z₀) (z : s A B C) :
     (flipAPair A B C ∘ flipBPair A B C)^[n] z = z := by

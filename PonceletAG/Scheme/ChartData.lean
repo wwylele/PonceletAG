@@ -17,6 +17,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 section LocalModelAssembly
@@ -239,3 +241,5 @@ theorem mk_poly
   simp [LinearMap.BilinForm.poly]
 
 end ChartHelpers
+
+end Poncelet

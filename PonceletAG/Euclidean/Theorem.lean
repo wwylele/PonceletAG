@@ -271,7 +271,8 @@ private theorem QuadraticMap.polarBilin_isRefl {M : Type*} [AddCommGroup M] [Mod
   rwa [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm,
     ← QuadraticMap.polarBilin_apply_apply]
 
-private theorem formB_nondegenerate : formB.polarBilin.Nondegenerate := by
+private theorem formB_nondegenerate : formB.Nondegenerate := by
+  refine QuadraticMap.nondegenerate_polar_iff.mp ?_
   rw [(QuadraticMap.polarBilin_isRefl _).nondegenerate_iff_separatingLeft]
   intro x hx
   have h (k : Fin 3) := hx (Pi.single k 1)
@@ -376,7 +377,8 @@ private theorem formA_apply (v : Fin 3 → ℂ) : cf.formA v =
     (v 0 - cf.ctr 0 * v 2) ^ 2 + (v 1 - cf.ctr 1 * v 2) ^ 2 - cf.rad ^ 2 * v 2 ^ 2 := by
   simp [formA, sq]
 
-private theorem formA_nondegenerate : cf.formA.polarBilin.Nondegenerate := by
+private theorem formA_nondegenerate : cf.formA.Nondegenerate := by
+  refine QuadraticMap.nondegenerate_polar_iff.mp ?_
   rw [(QuadraticMap.polarBilin_isRefl _).nondegenerate_iff_separatingLeft]
   intro x hx
   have h (k : Fin 3) := hx (Pi.single k 1)
@@ -558,21 +560,21 @@ structure ValidPair (pq : P × AffineSubspace ℝ P) : Prop where
   hpq : pq.1 ∈ pq.2
 
 private theorem send_mem {pq : P × AffineSubspace ℝ P} (h : cf.ValidPair pq) :
-    (cf.sendPoint pq.1, cf.sendLine pq.2) ∈ s cf.formA formB formC :=
+    (cf.sendPoint pq.1, cf.sendLine pq.2) ∈ Poncelet.s cf.formA formB formC :=
   ⟨(cf.pass_formA_iff _).mpr h.ho, cf.pass_formB_of_isTangent h.hq h.hi,
     (cf.pass_formC_iff h.hq _).mpr h.hpq⟩
 
 /-- A valid pair as a point of `s`. -/
 noncomputable def sendS (pq : P × AffineSubspace ℝ P) (h : cf.ValidPair pq) :
-    s cf.formA formB formC :=
+    Poncelet.s cf.formA formB formC :=
   ⟨_, cf.send_mem h⟩
 
 /-- `(X, Y) ↦ (X', Y)` on the pairs of the two circles. -/
-noncomputable abbrev fA : s cf.formA formB formC → s cf.formA formB formC :=
+noncomputable abbrev fA : Poncelet.s cf.formA formB formC → Poncelet.s cf.formA formB formC :=
   Poncelet.flipAPair cf.formA formB formC
 
 /-- `(X, Y) ↦ (X, Y')` on the pairs of the two circles. -/
-noncomputable abbrev fB : s cf.formA formB formC → s cf.formA formB formC :=
+noncomputable abbrev fB : Poncelet.s cf.formA formB formC → Poncelet.s cf.formA formB formC :=
   Poncelet.flipBPair cf.formA formB formC
 
 private theorem flipAPair_sendS {z z' : P × AffineSubspace ℝ P} (h : cf.ValidPair z)

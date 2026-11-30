@@ -31,7 +31,7 @@ isotropic for `Q` and lie on the plane `φ = 0`, and `v₂, v₃` are both diffe
 projectively, then `v₂` and `v₃` are the same projective point: otherwise the plane `φ = 0` would
 be spanned by `v₁, v₂` and totally isotropic, which a nondegenerate form in dimension 3 forbids. -/
 private theorem QuadraticForm.mk_eq_of_isotropic (Q : QuadraticForm K M)
-    (hQ : Q.polarBilin.Nondegenerate)
+    [NeZero (2 : K)] (hQ : Q.Nondegenerate)
     (hM : Module.finrank K M = 3) (φ : M →ₗ[K] K) (hφ : φ ≠ 0) {v₁ v₂ v₃ : M} (h₁ : v₁ ≠ 0)
     (h₂ : v₂ ≠ 0) (h₃ : v₃ ≠ 0) (hQ₁ : Q v₁ = 0) (hQ₂ : Q v₂ = 0) (hQ₃ : Q v₃ = 0)
     (hφ₁ : φ v₁ = 0) (hφ₂ : φ v₂ = 0) (hφ₃ : φ v₃ = 0)
@@ -99,7 +99,8 @@ private theorem QuadraticForm.mk_eq_of_isotropic (Q : QuadraticForm K M)
     rwa [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm,
       ← QuadraticMap.polarBilin_apply_apply]
   have hdim := LinearMap.BilinForm.finrank_add_finrank_orthogonal hrefl U
-  rw [LinearMap.BilinForm.orthogonal_top_eq_bot hQ, inf_bot_eq, finrank_bot, hU, hM] at hdim
+  rw [LinearMap.BilinForm.orthogonal_top_eq_bot hQ.polarBilin, inf_bot_eq, finrank_bot, hU,
+    hM] at hdim
   have := Submodule.finrank_mono hle
   omega
 
@@ -146,8 +147,8 @@ private theorem eq_or_eq_of_map_eq {X Y : Scheme.{u}} [X.Over (Spec ↧K)]
     rw [toPlace_codimensionOnePoint f σ hσf]
     exact hτ.symm
 
-variable (hM : Module.finrank K M = 3) (hA : A.polarBilin.Nondegenerate)
-  (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate)
+variable (hM : Module.finrank K M = 3) [NeZero (2 : K)] (hA : A.Nondegenerate)
+  (hB : B.Nondegenerate) (hC : C.Nondegenerate)
 
 include hM hB hC in
 /-- At most two pairs share a point `X`. -/
@@ -224,6 +225,7 @@ include hM hA hC in
 theorem flipAPair_injective : Function.Injective (flipAPair A B C) :=
   Function.LeftInverse.injective (flipAPair_flipAPair A B C hM hA hC)
 
+omit [NeZero (2 : K)] in
 private theorem sToA_sPt_eq_of_fst_eq {z w : s A B C} (h : z.val.1 = w.val.1) :
     sToA A B C (sPt z) = sToA A B C (sPt w) := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
@@ -232,6 +234,7 @@ private theorem sToA_sPt_eq_of_fst_eq {z w : s A B C} (h : z.val.1 = w.val.1) :
   subst h
   rw [sToA_sPt, sToA_sPt]
 
+omit [NeZero (2 : K)] in
 private theorem sToB_sPt_eq_of_snd_eq {z w : s A B C} (h : z.val.2 = w.val.2) :
     sToB A B C (sPt z) = sToB A B C (sPt w) := by
   obtain ⟨⟨X, Y⟩, hz⟩ := z
@@ -243,7 +246,7 @@ private theorem sToB_sPt_eq_of_snd_eq {z w : s A B C} (h : z.val.2 = w.val.2) :
 include hM in
 /-- The stalks of a nondegenerate conic at its closed points are discrete valuation rings. -/
 private theorem isDiscreteValuationRing_stalk_conic (Q : QuadraticForm K M)
-    (hQ : Q.polarBilin.Nondegenerate) [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
+    (hQ : Q.Nondegenerate) [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
     IsDiscreteValuationRing (Q.scheme.presheaf.stalk y) := by
   have : Smooth (Q.scheme ↘ Spec ↧K) := smooth_conic hM Q hQ
   have : ∀ z : Q.scheme, IsRegularLocalRing (Q.scheme.presheaf.stalk z) :=
@@ -257,15 +260,18 @@ noncomputable def sCodimPt [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     (z : s A B C) : CodimensionOnePoint (S A B C) :=
   ⟨sPt z, by exact Scheme.coheight_eq_one_of_isClosed hdim (isClosed_sPt z)⟩
 
+omit [NeZero (2 : K)] in
 private theorem sCodimPt_val [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S A B C) = 1)
     (z : s A B C) : (sCodimPt A B C hdim z : S A B C) = sPt z := rfl
 
+omit [NeZero (2 : K)] in
 theorem sCodimPt_injective [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S A B C) = 1) :
     Function.Injective (sCodimPt A B C hdim) := fun z w h ↦ by
   have h' := congrArg Subtype.val h
   rw [sCodimPt_val, sCodimPt_val] at h'
   exact sPt_injective h'
 
+omit [NeZero (2 : K)] in
 private theorem sCodimPt_surjective [IsAlgClosed K] [IsIntegral (S A B C)]
     (hdim : topologicalKrullDim (S A B C) = 1) : Function.Surjective (sCodimPt A B C hdim) :=
   fun x ↦ by

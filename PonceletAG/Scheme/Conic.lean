@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Projectivization.Basic
 public import TauCeti.RingTheory.GradedAlgebra.Homogeneous.Quotient
-import PonceletAG.Algebra.QuadraticForm
+public import PonceletAG.Algebra.QuadraticForm
 
 /-! # Conics as schemes
 
@@ -526,17 +526,16 @@ private theorem toBilin'_polarMatrix_comm {L : Type*} [Field L] [Algebra K L]
 /-- Over any field `L` extending `K`, a nondegenerate conic in the plane does not vanish on a
 whole line: for any linear form `∑ a j y j`, some `y` on it has `Q y ≠ 0`. -/
 theorem exists_aeval_eqn_ne_zero (hM : Module.finrank K M = 3)
-    (hQ : Q.polarBilin.Nondegenerate) (L : Type*) [Field L] [Algebra K L]
+    [NeZero (2 : K)] (hQ : Q.Nondegenerate) (L : Type*) [Field L] [Algebra K L]
     (a : Fin (Module.finrank K M) → L) :
     ∃ y : Fin (Module.finrank K M) → L, ∑ j, a j * y j = 0 ∧ aeval y Q.eqn ≠ 0 := by
-  have := Q.neZero_two_of_finrank_eq_three hM hQ
   by_contra! h
   set β := Matrix.toBilin' (Q.polarMatrix.map (algebraMap K L))
   have hdet : (Q.polarMatrix.map (algebraMap K L)).det ≠ 0 := by
     rw [show (Q.polarMatrix.map (algebraMap K L)).det = algebraMap K L Q.polarMatrix.det from
       (RingHom.map_det _ _).symm]
     exact (map_ne_zero _).mpr
-      ((LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hQ)
+      ((LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K M)).mp hQ.polarBilin)
   have hβ : β.Nondegenerate := LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr hdet
   have h2 : (2 : L) ≠ 0 := by
     have := (map_ne_zero (algebraMap K L)).mpr (NeZero.ne (2 : K))

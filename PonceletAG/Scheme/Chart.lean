@@ -17,11 +17,13 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
 
+namespace Poncelet
+
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-- The bilinear form `C(x, y)` as a polynomial in the variables `x` (`Sum.inl`) and
 `y` (`Sum.inr`). -/
-noncomputable def LinearMap.BilinForm.poly (C : LinearMap.BilinForm K M) :
+noncomputable def _root_.LinearMap.BilinForm.poly (C : LinearMap.BilinForm K M) :
     MvPolynomial (Fin (Module.finrank K M) ⊕ Fin (Module.finrank K M)) K :=
   ∑ j, rename Sum.inl (C.linForm j) * X (Sum.inr j)
 
@@ -513,3 +515,5 @@ theorem sChartIso_hom_sChartMapB :
     _ = _ := by rw [key]; simp only [Category.assoc]
 
 end SChartIso
+
+end Poncelet

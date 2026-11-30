@@ -1,7 +1,6 @@
 module
 
 public import PonceletAG.Scheme.Discriminant
-import PonceletAG.Algebra.QuadraticForm
 
 /-! # Local charts of `S → A` for a general conic `A`
 
@@ -22,6 +21,8 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits HomogeneousLocalization
+
+namespace Poncelet
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -214,7 +215,7 @@ end ContainmentA
 /-- Around every point of `A` there is a chart `D(ḡ)` of `D₊(x k)`, with `ḡ` the image of a
 `chartUnit`. -/
 theorem exists_mem_chartAwayιA (hM : Module.finrank K M = 3)
-    (hB : B.polarBilin.Nondegenerate) (hC : C.Nondegenerate) (z : A.scheme) :
+    [NeZero (2 : K)] (hB : B.Nondegenerate) (hC : C.Nondegenerate) (z : A.scheme) :
     ∃ (k : Fin (Module.finrank K M)) (a : Fin (Module.finrank K M) → K)
       (l : Fin (Module.finrank K M)),
       z ∈ (chartAwayιA A (X k) (isHomogeneous_X K k)
@@ -431,3 +432,5 @@ theorem exists_eq_add_mul_sqrtDualA [NeZero (2 : K)]
   rfl
 
 end SquareRoot
+
+end Poncelet
