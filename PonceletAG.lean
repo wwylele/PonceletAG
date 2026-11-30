@@ -25,9 +25,11 @@ public import PonceletAG.Scheme.Chart
 public import PonceletAG.Scheme.ChartChoice
 public import PonceletAG.Scheme.ChartContainment
 public import PonceletAG.Scheme.ChartData
-public import PonceletAG.Scheme.Conic
-public import PonceletAG.Scheme.ConicDef
-public import PonceletAG.Scheme.ConicPoint
+public import PonceletAG.Scheme.Conic.Basic
+public import PonceletAG.Scheme.Conic.Def
+public import PonceletAG.Scheme.Conic.FunctionField
+public import PonceletAG.Scheme.Conic.PlaneCurve
+public import PonceletAG.Scheme.Conic.Point
 public import PonceletAG.Scheme.Discriminant
 public import PonceletAG.Scheme.DualConic
 public import PonceletAG.Scheme.FiniteFlat
@@ -35,7 +37,6 @@ public import PonceletAG.Scheme.FlipDef
 public import PonceletAG.Scheme.GenusS
 public import PonceletAG.Scheme.LocalModel
 public import PonceletAG.Scheme.LocalModelA
-public import PonceletAG.Scheme.PlaneCurve
 public import PonceletAG.Scheme.Projection
 public import PonceletAG.Scheme.ProjectionLocallyFree
 public import PonceletAG.Scheme.Regular

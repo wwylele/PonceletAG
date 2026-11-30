@@ -212,104 +212,7 @@ private theorem _root_.AdjoinRoot.eq_of_comap_eq_of_disc_mem {R : Type*} [CommRi
     exact ⟨fun h ↦ by simpa using Q.sub_mem h this, fun h ↦ Q.add_mem h this⟩
   rw [key Q₁ h₁, key Q₂ h₂]
 
-/-! ### The polar form in coordinates -/
-
-end Poncelet
-
-namespace QuadraticForm
-
-variable {K : Type*} [Field K]
-variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-variable (Q : QuadraticForm K M) {T : Type*} [CommRing T] [Algebra K T]
-
-/-- The polar form of `Q` in coordinates, over a `K`-algebra. -/
-noncomputable def polarCoord (α β : Fin (Module.finrank K M) → T) : T :=
-  ∑ i, ∑ j, algebraMap K T (Q.polarMatrix i j) * α i * β j
-
-private theorem polarCoord_eq_sum_quadCoeff (α β : Fin (Module.finrank K M) → T) :
-    Q.polarCoord α β = ∑ i, ∑ j, algebraMap K T (Q.quadCoeff i j) * (α i * β j + β i * α j) := by
-  simp only [polarCoord, polarMatrix_eq, map_add, add_mul, mul_add, Finset.sum_add_distrib]
-  congr 1
-  · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  · rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-
-private theorem aeval_eqn_eq_sum (α : Fin (Module.finrank K M) → T) :
-    aeval α Q.eqn = ∑ i, ∑ j, algebraMap K T (Q.quadCoeff i j) * α i * α j := by
-  simp [eqn]
-
-theorem polarCoord_self (α : Fin (Module.finrank K M) → T) :
-    Q.polarCoord α α = 2 * aeval α Q.eqn := by
-  rw [polarCoord_eq_sum_quadCoeff, aeval_eqn_eq_sum, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ by
-    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by ring
-
-private theorem polarCoord_comm (α β : Fin (Module.finrank K M) → T) :
-    Q.polarCoord α β = Q.polarCoord β α := by
-  rw [polarCoord_eq_sum_quadCoeff, polarCoord_eq_sum_quadCoeff]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-
-private theorem polarCoord_add_smul_left (α β γ : Fin (Module.finrank K M) → T) (σ τ : T) :
-    Q.polarCoord (σ • α + τ • β) γ = σ * Q.polarCoord α γ + τ * Q.polarCoord β γ := by
-  simp only [polarCoord, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
-
-theorem polarCoord_smul_left (α γ : Fin (Module.finrank K M) → T) (σ : T) :
-    Q.polarCoord (σ • α) γ = σ * Q.polarCoord α γ := by
-  simpa using Q.polarCoord_add_smul_left α 0 γ σ 0
-
-theorem polarCoord_smul_right (α γ : Fin (Module.finrank K M) → T) (σ : T) :
-    Q.polarCoord α (σ • γ) = σ * Q.polarCoord α γ := by
-  rw [polarCoord_comm, polarCoord_smul_left, polarCoord_comm]
-
-theorem map_polarCoord {T' : Type*} [CommRing T'] [Algebra K T'] (φ : T →ₐ[K] T')
-    (α β : Fin (Module.finrank K M) → T) :
-    φ (Q.polarCoord α β) = Q.polarCoord (φ ∘ α) (φ ∘ β) := by
-  simp [polarCoord, map_sum, map_mul]
-
-/-- The polar form of a `K`-point `Y` is the linear form `Y ᵥ* P`. -/
-private theorem polarCoord_algebraMap_left (Y : Fin (Module.finrank K M) → K)
-    (u : Fin (Module.finrank K M) → T) :
-    Q.polarCoord (algebraMap K T ∘ Y) u = ∑ j, algebraMap K T ((Y ᵥ* Q.polarMatrix) j) * u j := by
-  rw [polarCoord, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [Matrix.vecMul, dotProduct, map_sum, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun i _ ↦ by simp only [Function.comp_apply, map_mul]; ring
-
-/-- `Q` on the line `α + s β`. -/
-private theorem aeval_line (α β : Fin (Module.finrank K M) → T) :
-    aeval (fun j ↦ Polynomial.C (α j) + Polynomial.C (β j) * Polynomial.X) Q.eqn =
-      Polynomial.C (aeval α Q.eqn) + Polynomial.C (Q.polarCoord α β) * Polynomial.X +
-        Polynomial.C (aeval β Q.eqn) * Polynomial.X ^ 2 := by
-  rw [aeval_eqn_eq_sum, aeval_eqn_eq_sum, polarCoord_eq_sum_quadCoeff]
-  simp only [eqn, map_sum, map_mul, aeval_C, aeval_X, Polynomial.algebraMap_apply,
-    Finset.sum_mul, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
-    simp only [map_add, map_mul]; ring
-
-/-- If some nonzero `σ w + τ v` is orthogonal to both `w` and `v`, then `Q` restricted to the
-line `w + s v` has vanishing discriminant. -/
-private theorem disc_eq_zero_of_radical {L : Type*} [Field L] [Algebra K L]
-    (w v : Fin (Module.finrank K M) → L) (σ τ : L) (hστ : σ ≠ 0 ∨ τ ≠ 0)
-    (hw : Q.polarCoord (σ • w + τ • v) w = 0) (hv : Q.polarCoord (σ • w + τ • v) v = 0) :
-    Q.polarCoord w v ^ 2 - 4 * aeval w Q.eqn * aeval v Q.eqn = 0 := by
-  rw [polarCoord_add_smul_left, polarCoord_self] at hw hv
-  rw [Q.polarCoord_comm v w] at hw
-  set d := Q.polarCoord w v ^ 2 - 4 * aeval w Q.eqn * aeval v Q.eqn
-  have h₁ : σ * d = 0 := by
-    linear_combination Q.polarCoord w v * hv - 2 * aeval v Q.eqn * hw
-  have h₂ : τ * d = 0 := by
-    linear_combination Q.polarCoord w v * hw - 2 * aeval w Q.eqn * hv
-  rcases hστ with h | h
-  · exact (mul_eq_zero.mp h₁).resolve_left h
-  · exact (mul_eq_zero.mp h₂).resolve_left h
-
-end QuadraticForm
-
 /-! ### The tangent line through a point of `A` -/
-
-namespace Poncelet
 
 section Tangent
 
@@ -317,20 +220,6 @@ variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 
 open Matrix
-
-private theorem _root_.QuadraticForm.polarMatrix_transpose (Q : QuadraticForm K M) :
-    Q.polarMatrixᵀ = Q.polarMatrix := by
-  ext i j
-  simp [QuadraticMap.polar_comm]
-
-private theorem _root_.QuadraticForm.dotProduct_polarMatrix_mulVec (Q : QuadraticForm K M)
-    (Y : Fin (Module.finrank K M) → K) :
-    Y ⬝ᵥ Q.polarMatrix *ᵥ Y = 2 * aeval Y Q.eqn := by
-  rw [← Q.polarCoord_self, QuadraticForm.polarCoord, dotProduct]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [mulVec, dotProduct, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ ↦ by
-    simp only [Algebra.algebraMap_self, RingHom.id_apply]; ring
 
 /-- **The branch point.** Over an algebraically closed field there are a point `x` of `A` and a
 point `Y` of `B` such that `C(x, ·)` is the polar of `Y` with respect to `B`: the line
@@ -369,91 +258,12 @@ private theorem exists_branch_data (A B : QuadraticForm K M) (C : LinearMap.Bili
 
 end Tangent
 
-/-! ### Points of a conic with given coordinates -/
-
-end Poncelet
+/-! ### Evaluation on a chart of `ℙ²` -/
 
 section ChartPoint
 
 variable {K : Type*} [Field K]
 variable {M : Type*} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-
-namespace Poncelet
-
-omit [FiniteDimensional K M] in
-theorem _root_.MvPolynomial.eval_smul_of_isHomogeneous
-    {f : MvPolynomial (Fin (Module.finrank K M)) K}
-    {d : ℕ} (hf : f.IsHomogeneous d) (c : K) (y : Fin (Module.finrank K M) → K) :
-    eval (c • y) f = c ^ d * eval y f := by
-  have := hf.eval₂_mul_const (RingHom.id K) y c
-  have h' : c • y = fun i ↦ y i * c := by ext i; simp [mul_comm]
-  rw [h']
-  exact this.trans (mul_comm _ _)
-
-end Poncelet
-
-namespace QuadraticForm
-
-variable (Q : QuadraticForm K M)
-
-/-- `toZero` pulls `D₊(q)` back to `D₊(q)`. -/
-private theorem toZero_preimage_basicOpen_mk (q : MvPolynomial (Fin (Module.finrank K M)) K) :
-    Q.toZero ⁻¹ᵁ Proj.basicOpen Q0(K, M).grading (Ideal.Quotient.mk _ q) =
-      Proj.basicOpen Q.grading (Ideal.Quotient.mk _ q) := by
-  rw [toZero, Proj.map_preimage_basicOpen, ringFromZero_mk]
-
-private theorem surjective_ringFromZero : Function.Surjective Q.ringFromZero := by
-  intro z
-  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective z
-  exact ⟨Ideal.Quotient.mk _ p, Q.ringFromZero_mk p⟩
-
-instance : IsClosedImmersion Q.toZero :=
-  Proj.isClosedImmersion_map _ _ Q.surjective_ringFromZero
-
-variable (k : Fin (Module.finrank K M)) (x : Fin (Module.finrank K M) → K) (hxk : x k ≠ 0)
-  (hx : aeval x Q.eqn = 0)
-
-include hxk hx
-
-/-- Evaluation at `x / x k` on the chart `D₊(x k)`. -/
-noncomputable def chartEval : Q.chartRing (X k) →+* K :=
-  Ideal.Quotient.lift _ (eval ((x k)⁻¹ • x)) (by
-    have : Ideal.span {Q.eqn, X k - 1} ≤ RingHom.ker (eval ((x k)⁻¹ • x)) := by
-      rw [Ideal.span_le]
-      rintro _ (rfl | rfl)
-      · rw [SetLike.mem_coe, RingHom.mem_ker,
-          MvPolynomial.eval_smul_of_isHomogeneous Q.eqn_isHomogeneous,
-          show eval x Q.eqn = 0 by simpa [coe_aeval_eq_eval] using hx, mul_zero]
-      · simp [hxk]
-    exact fun a ha ↦ this ha)
-
-theorem chartEval_mk (f : MvPolynomial (Fin (Module.finrank K M)) K) :
-    Q.chartEval k x hxk hx (Ideal.Quotient.mk _ f) = eval ((x k)⁻¹ • x) f :=
-  Ideal.Quotient.lift_mk ..
-
-/-- The point `x / x k` of `Spec K[x]/(Q, x k - 1)`. -/
-noncomputable def chartPrime : Spec ↧(Q.chartRing (X k)) :=
-  ⟨RingHom.ker (Q.chartEval k x hxk hx), RingHom.ker_isPrime _⟩
-
-/-- The point `x` of the conic, on the chart `D₊(x k)`. -/
-noncomputable def chartPoint : Q.scheme :=
-  (Proj.basicOpen Q.grading (Ideal.Quotient.mk _ (X k))).ι
-    ((Q.chartIsoSpec (X k) (isHomogeneous_X K k)).inv (Q.chartPrime k x hxk hx))
-
-/-- The point `x` lies in `D₊(q)` exactly when `q(x) ≠ 0`. -/
-private theorem chartPoint_mem_basicOpen_iff (q : MvPolynomial (Fin (Module.finrank K M)) K)
-    (hq : q.IsHomogeneous 1) :
-    Q.chartPoint k x hxk hx ∈ Proj.basicOpen Q.grading (Ideal.Quotient.mk _ q) ↔
-      eval x q ≠ 0 := by
-  rw [chartPoint, Q.mem_basicOpen_iff_chartIsoSpec (X k) (isHomogeneous_X K k) q hq,
-    Scheme.inv_hom_apply]
-  change Ideal.Quotient.mk _ q ∉ RingHom.ker (Q.chartEval k x hxk hx) ↔ _
-  rw [RingHom.mem_ker, chartEval_mk, MvPolynomial.eval_smul_of_isHomogeneous hq]
-  simp [hxk]
-
-end QuadraticForm
-
-namespace Poncelet
 
 /-- On the chart `D₊(x k)` of `ℙ²`, a `K`-algebra map killing the linear forms `x k X i - x i X k`
 is evaluation at `x / x k`. -/
@@ -481,13 +291,9 @@ private theorem algHom_mk_eq_eval {L : Type*} [CommRing L] [Algebra K L]
   have := congr($this f)
   simpa [coe_aeval_eq_eval] using this
 
-end Poncelet
-
 end ChartPoint
 
 /-! ### Fibres through an isomorphism of arrows -/
-
-namespace Poncelet
 
 private theorem eq_of_arrowIso {X Y X' Y' : Scheme} (f : X ⟶ Y) (U : Y.Opens) (g : X' ⟶ Y')
     (E : Arrow.mk (f ∣_ U) ≅ Arrow.mk g) {x₁ x₂ : X} (hx₁ : f x₁ ∈ U) (hx₂ : f x₂ = f x₁)

@@ -186,20 +186,6 @@ private theorem MvPolynomial.pderiv_inl_rename_inr {σ τ R : Type*} [CommSemiri
   | add f g hf hg => simp [hf, hg]
   | mul_X f a hf => simp [hf, Derivation.leibniz]
 
-/-- A closed point of an integral scheme of dimension one has coheight one. -/
-theorem AlgebraicGeometry.Scheme.coheight_eq_one_of_isClosed {X : AlgebraicGeometry.Scheme.{u}}
-    [AlgebraicGeometry.IsIntegral X] (hdim : topologicalKrullDim X = 1) {x : X}
-    (hx : IsClosed {x}) : Order.coheight x = 1 := by
-  rw [TauCeti.AlgebraicGeometry.Scheme.coheight_eq_one_iff_ne_genericPoint hdim.le]
-  rintro rfl
-  have hall (y : X) : y = genericPoint X := by
-    have hy : y ∈ closure {genericPoint X} := by rw [genericPoint_closure]; trivial
-    rwa [hx.closure_eq] at hy
-  have : Subsingleton X := ⟨fun a b ↦ (hall a).trans (hall b).symm⟩
-  have h0 := topologicalKrullDim_zero_of_discreteTopology X
-  rw [hdim] at h0
-  exact absurd h0 (by norm_num)
-
 namespace Poncelet
 
 open AlgebraicGeometry CategoryTheory TauCeti TauCeti.AlgebraicGeometry

@@ -3,7 +3,8 @@ module
 public import PonceletAG.Scheme.SquareRoot
 public import PonceletAG.FunctionField.GenusOne
 public import PonceletAG.AlgebraicGeometry.DoubleCover
-public import PonceletAG.Scheme.PlaneCurve
+public import PonceletAG.Scheme.Conic.PlaneCurve
+public import PonceletAG.Scheme.Conic.FunctionField
 
 /-! # The genus of `K(S)`
 
@@ -27,124 +28,7 @@ variable {K : Type u} [Field K]
 variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 
-namespace QuadraticForm
-
-variable (Q : QuadraticForm K M) [IsIntegral Q.scheme] (k : Fin (Module.finrank K M))
-  [Nonempty (Spec ↧(Q.chartRing (X k)))]
-
-/-- Rational functions of the chart are `K`-linear. -/
-private theorem chartFunction_algebraMap (c : K) :
-    Q.chartFunction k (algebraMap K _ c) = algebraMap K Q.scheme.functionField c := by
-  have hj : Q.chartι (X k) (isHomogeneous_X K k) ≫ (Q.scheme ↘ Spec ↧K) =
-      Spec.map (CommRingCat.ofHom (algebraMap K (Q.chartRing (X k)))) := by
-    rw [Category.assoc]
-    exact Q.chartIsoSpec_inv_ι_toSpecK (X k) _
-  exact Scheme.Hom.toFunctionField_algebraMap _ hj c
-
-/-- The coordinate `x i / x k` as a rational function on the conic. -/
-noncomputable abbrev coordFunction (i : Fin (Module.finrank K M)) : Q.scheme.functionField :=
-  Q.chartFunction k (Ideal.Quotient.mk _ (X i))
-
-/-- The rational function of `f / x kᵈ` is `f` evaluated at the coordinates. -/
-theorem chartFunction_mk (f : MvPolynomial (Fin (Module.finrank K M)) K) :
-    Q.chartFunction k (Ideal.Quotient.mk _ f) = aeval (Q.coordFunction k) f := by
-  induction f using MvPolynomial.induction_on with
-  | C a =>
-    rw [aeval_C, ← Q.chartFunction_algebraMap k a]
-    rfl
-  | add p q hp hq =>
-    rw [map_add, RingHom.map_add, hp, hq, map_add]
-  | mul_X p i hp =>
-    rw [map_mul, RingHom.map_mul, hp, map_mul, aeval_X]
-
-theorem coordFunction_self : Q.coordFunction k k = 1 := by
-  rw [coordFunction, Q.chartRing_mk_p, RingHom.map_one]
-
-end QuadraticForm
-
-/-! ### Reordering the coordinates -/
-
-namespace Poncelet
-
-/-- The reordering of the coordinates putting `k` last. -/
-noncomputable def chartPerm (hM : Module.finrank K M = 3) (k : Fin (Module.finrank K M)) :
-    Fin (Module.finrank K M) ≃ Fin 3 :=
-  (finCongr hM).trans (Equiv.swap (finCongr hM k) 2)
-
-omit [FiniteDimensional K M] in
-private theorem chartPerm_self (hM : Module.finrank K M = 3) (k : Fin (Module.finrank K M)) :
-    chartPerm (K := K) (M := M) hM k k = 2 := by
-  simp [chartPerm]
-
-section Coordinates
-
-variable (Q : QuadraticForm K M) [IsIntegral Q.scheme] (hM : Module.finrank K M = 3)
-  (k : Fin (Module.finrank K M)) [Nonempty (Spec ↧(Q.chartRing (X k)))]
-
-/-- The affine coordinates `(x, y)` of the chart `D₊(x k)`, with `1` in the last place. -/
-noncomputable abbrev _root_.QuadraticForm.chartCoords : Fin 3 → Q.scheme.functionField :=
-  ![Q.coordFunction k ((chartPerm hM k).symm 0), Q.coordFunction k ((chartPerm hM k).symm 1), 1]
-
-private theorem _root_.QuadraticForm.chartCoords_comp :
-    Q.chartCoords hM k ∘ chartPerm hM k = Q.coordFunction k := by
-  funext i
-  simp only [Function.comp_apply, QuadraticForm.chartCoords]
-  have h := (chartPerm hM k).symm_apply_apply i
-  generalize hj : chartPerm hM k i = j at h
-  fin_cases j
-  · simp [← h]
-  · simp [← h]
-  · have : i = k := (chartPerm hM k).injective (by rw [hj, chartPerm_self]; rfl)
-    subst this
-    simp [Q.coordFunction_self]
-
-/-- Evaluating a reordered polynomial at the affine coordinates gives its rational function. -/
-private theorem _root_.QuadraticForm.aeval_chartCoords_rename
-    (f : MvPolynomial (Fin (Module.finrank K M)) K) :
-    aeval (Q.chartCoords hM k) (rename (chartPerm hM k) f) =
-      Q.chartFunction k (Ideal.Quotient.mk _ f) := by
-  rw [aeval_rename, Q.chartCoords_comp hM k, Q.chartFunction_mk]
-
-/-- The two affine coordinates generate the function field. -/
-private theorem _root_.QuadraticForm.adjoin_chartCoords :
-    K⟮Q.chartCoords hM k 0, Q.chartCoords hM k 1⟯ = ⊤ := by
-  set L := K⟮Q.chartCoords hM k 0, Q.chartCoords hM k 1⟯
-  set j := Q.chartι (X k) (isHomogeneous_X K k)
-  -- Every chart function lies in `L`.
-  have hcoord (i : Fin 3) : Q.chartCoords hM k i ∈ L := by
-    fin_cases i
-    · exact IntermediateField.subset_adjoin _ _ (by simp)
-    · exact IntermediateField.subset_adjoin _ _ (by simp)
-    · exact one_mem L
-  have hchart (r : Q.chartRing (X k)) : Q.chartFunction k r ∈ L := by
-    obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective r
-    rw [Q.chartFunction_mk, ← Q.chartCoords_comp hM k]
-    induction p using MvPolynomial.induction_on with
-    | C a => rw [aeval_C]; exact L.algebraMap_mem a
-    | add p q hp hq => rw [map_add]; exact add_mem hp hq
-    | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hcoord _)
-  -- `K(A)` is the fraction field of the chart ring.
-  rw [eq_top_iff]
-  intro f _
-  obtain ⟨a, b, -, rfl⟩ := j.exists_eq_toFunctionField_div f
-  exact div_mem (hchart a) (hchart b)
-
-end Coordinates
-
-/-- The reordered conic is nonsingular. -/
-private theorem exists_aeval_pderiv_rename_eqn_ne_zero (Q : QuadraticForm K M)
-    [NeZero (2 : K)] (hQ : Q.Nondegenerate)
-    (e : Fin (Module.finrank K M) ≃ Fin 3) {L : Type*} [Field L] [Algebra K L] (b : Fin 3 → L)
-    (hb : b ≠ 0) : ∃ j, aeval b (pderiv j (rename e Q.eqn)) ≠ 0 := by
-  obtain ⟨k, hk⟩ := Q.exists_aeval_pderiv_eqn_ne_zero hQ (b ∘ e) (fun h ↦ hb (by
-    funext j
-    simpa using congrFun h (e.symm j)))
-  refine ⟨e k, ?_⟩
-  rwa [pderiv_rename e.injective, aeval_rename]
-
 /-! ### The genus of `K(S)` -/
-
-end Poncelet
 
 namespace Poncelet
 
@@ -178,7 +62,7 @@ theorem genus_functionField_S [IsAlgClosed K] (hM : Module.finrank K M = 3)
   have hD : (dualPoly B C hM).IsHomogeneous 2 := dualPoly_isHomogeneous B C hM
   refine TauCeti.genus_eq_one_of_sq_eq' hF (NeZero.ne 2) (G := rename σ A.eqn)
     (D := rename σ (-dualPoly B C hM)) (A.eqn_isHomogeneous.rename_isHomogeneous)
-    (fun b hb _ ↦ exists_aeval_pderiv_rename_eqn_ne_zero A hA σ b hb)
+    (fun b hb _ ↦ A.exists_aeval_pderiv_rename_eqn_ne_zero hA σ b hb)
     (hD.neg.rename_isHomogeneous) (A.adjoin_chartCoords hM k) ?_ hfin (z := z) ?_ ?_ ?_
   · rw [hev]
     have : Ideal.Quotient.mk (Ideal.span {A.eqn, X k - 1}) A.eqn = 0 :=

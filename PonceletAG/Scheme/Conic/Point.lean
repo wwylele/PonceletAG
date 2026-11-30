@@ -1,6 +1,6 @@
 module
 
-public import PonceletAG.Scheme.Branch
+public import PonceletAG.Scheme.Conic.Basic
 public import PonceletAG.Quadratic.PairDef
 import Mathlib.LinearAlgebra.QuadraticForm.Basis
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ChartEquality

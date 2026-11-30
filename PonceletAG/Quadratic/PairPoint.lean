@@ -243,18 +243,6 @@ private theorem sToB_sPt_eq_of_snd_eq {z w : s A B C} (h : z.val.2 = w.val.2) :
   subst h
   rw [sToB_sPt, sToB_sPt]
 
-include hM in
-/-- The stalks of a nondegenerate conic at its closed points are discrete valuation rings. -/
-private theorem isDiscreteValuationRing_stalk_conic (Q : QuadraticForm K M)
-    (hQ : Q.Nondegenerate) [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
-    IsDiscreteValuationRing (Q.scheme.presheaf.stalk y) := by
-  have : Smooth (Q.scheme ↘ Spec ↧K) := smooth_conic hM Q hQ
-  have : ∀ z : Q.scheme, IsRegularLocalRing (Q.scheme.presheaf.stalk z) :=
-    isRegularLocalRing_stalk_of_smooth (Q.scheme ↘ Spec ↧K)
-  have h : ∀ x : CodimensionOnePoint Q.scheme,
-      IsDiscreteValuationRing (Q.scheme.presheaf.stalk (x : Q.scheme)) := fun x ↦ inferInstance
-  exact h ⟨y, Scheme.coheight_eq_one_of_isClosed (Q.topologicalKrullDim_scheme hM hQ) hy⟩
-
 /-- The closed point of `S` at a pair `z`. -/
 noncomputable def sCodimPt [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S A B C) = 1)
     (z : s A B C) : CodimensionOnePoint (S A B C) :=
@@ -289,7 +277,7 @@ theorem sCodimPt_flipBPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     (z : s A B C) :
     sCodimPt A B C hdim (flipBPair A B C z) = σB A B C hM hB hC (sCodimPt A B C hdim z) := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isIntegral_conic hM A hA
+  have := A.isIntegral_scheme hM hA
   have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
@@ -301,7 +289,7 @@ theorem sCodimPt_flipBPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
   · subst hwz
     have hdvr : IsDiscreteValuationRing
         (A.scheme.presheaf.stalk (sToA A B C (sCodimPt A B C hdim w : S A B C))) :=
-      isDiscreteValuationRing_stalk_conic hM A hA (by
+      A.isDiscreteValuationRing_stalk hM hA (by
         change IsClosed {sToA A B C (sPt w)}
         rw [sToA_sPt]
         exact isClosed_singleton_of_section (A.pPoint_toSpecK _ _))
@@ -324,7 +312,7 @@ theorem sCodimPt_flipAPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
     (z : s A B C) :
     sCodimPt A B C hdim (flipAPair A B C z) = σA A B C hM hA hC (sCodimPt A B C hdim z) := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isIntegral_conic hM B hB
+  have := B.isIntegral_scheme hM hB
   have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
@@ -336,7 +324,7 @@ theorem sCodimPt_flipAPair [IsIntegral (S A B C)] (hdim : topologicalKrullDim (S
   · subst hwz
     have hdvr : IsDiscreteValuationRing
         (B.scheme.presheaf.stalk (sToB A B C (sCodimPt A B C hdim w : S A B C))) :=
-      isDiscreteValuationRing_stalk_conic hM B hB (by
+      B.isDiscreteValuationRing_stalk hM hB (by
         change IsClosed {sToB A B C (sPt w)}
         rw [sToB_sPt]
         exact isClosed_singleton_of_section (B.pPoint_toSpecK _ _))

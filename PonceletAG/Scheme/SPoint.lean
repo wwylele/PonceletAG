@@ -1,6 +1,6 @@
 module
 
-public import PonceletAG.Scheme.ConicPoint
+public import PonceletAG.Scheme.Conic.Point
 public import PonceletAG.Scheme.GenusS
 public import PonceletAG.Quadratic.PairDef
 public import TauCeti.AlgebraicGeometry.AugmentationPoint.ClosedPoints

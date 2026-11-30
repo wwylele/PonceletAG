@@ -1,7 +1,7 @@
 module
 
 public import PonceletAG.Scheme.LocalModelA
-public import PonceletAG.AlgebraicGeometry.FunctionFieldChart
+public import PonceletAG.Scheme.Conic.FunctionField
 
 /-! # The function field of `S` is `K(A)(√-D)`
 
@@ -21,23 +21,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {K : Type u} [Field K]
 variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-
-namespace QuadraticForm
-
-variable (Q : QuadraticForm K M)
-
-/-- The chart `D₊(p) ≅ Spec K[x]/(Q, p - 1)` as an open immersion into the conic. -/
-noncomputable abbrev chartι (p : MvPolynomial (Fin (Module.finrank K M)) K)
-    (hp : p.IsHomogeneous 1) : Spec ↧(Q.chartRing p) ⟶ Q.scheme :=
-  (Q.chartIsoSpec p hp).inv ≫ (Proj.basicOpen Q.grading (Ideal.Quotient.mk _ p)).ι
-
-/-- The rational function on the conic of an element `f / x kᵈ` of the chart ring of `D₊(x k)`. -/
-noncomputable def chartFunction [IsIntegral Q.scheme] (k : Fin (Module.finrank K M))
-    [Nonempty (Spec ↧(Q.chartRing (X k)))] :
-    Q.chartRing (X k) →+* Q.scheme.functionField :=
-  (Q.chartι (X k) (isHomogeneous_X K k)).toFunctionField.hom
-
-end QuadraticForm
 
 namespace Poncelet
 

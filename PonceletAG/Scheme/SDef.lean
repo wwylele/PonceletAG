@@ -1,6 +1,6 @@
 module
 
-public import PonceletAG.Scheme.ConicDef
+public import PonceletAG.Scheme.Conic.Def
 import PonceletAG.Algebra.Localization
 import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated

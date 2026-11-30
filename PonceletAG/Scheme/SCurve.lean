@@ -7,7 +7,7 @@ public import PonceletAG.Scheme.DualConic
 public import PonceletAG.Scheme.Regular
 public import PonceletAG.Algebra.Closure
 public import PonceletAG.AlgebraicGeometry.DoubleCover
-public import PonceletAG.Scheme.PlaneCurve
+public import PonceletAG.Scheme.Conic.PlaneCurve
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.RiemannRoch.Finiteness
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -136,36 +136,6 @@ instance : (sToB A B C).IsOver (Spec ↧K) :=
       sToProd A B C ≫ Limits.pullback.fst _ _ ≫ A.toSpecK by
     rw [Limits.pullback.condition]⟩
 
-include hM in
-/-- A nondegenerate conic is integral. -/
-theorem isIntegral_conic (Q : QuadraticForm K M) (hQ : Q.Nondegenerate) :
-    IsIntegral Q.scheme :=
-  Q.isIntegral_scheme hM hQ
-
-include hM in
-/-- A nondegenerate conic over an algebraically closed field has genus zero. -/
-private theorem genus_functionField_conic [IsAlgClosed K] (Q : QuadraticForm K M)
-    (hQ : Q.Nondegenerate) [IsIntegral Q.scheme] :
-    TauCeti.genus K Q.scheme.functionField = 0 :=
-  Q.genus_functionField hM hQ
-
-include hM in
-/-- A nondegenerate conic is smooth over `K`: it is a nonsingular plane curve. -/
-theorem smooth_conic (Q : QuadraticForm K M) (hQ : Q.Nondegenerate) :
-    Smooth (Q.scheme ↘ Spec ↧K) := by
-  have := Q.fact_irreducible_planeEqn hM hQ
-  have := projectivePlaneCurve.smoothOfRelativeDimension (Q.planeEqn_isHomogeneous hM)
-    (Q.planeEqn_smooth hM hQ)
-  have := SmoothOfRelativeDimension.smooth 1
-    (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec ↧K)
-  rw [← Q.planeCurveIso_hom_over hM]
-  infer_instance
-
-include hM in
-private theorem isFunctionField_conic (Q : QuadraticForm K M) (hQ : Q.Nondegenerate)
-    [IsIntegral Q.scheme] : TauCeti.IsFunctionField K Q.scheme.functionField :=
-  Q.isFunctionField_functionField hM hQ
-
 /-- A finite flat morphism of finite presentation from a nonempty scheme onto a connected scheme
 is surjective: its image is open and closed. -/
 private theorem surjective_of_isFinite_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] [Flat f]
@@ -206,7 +176,7 @@ include hM hA hB hC hT in
 (`isRegularLocalRing_stalk_of_isClosed`), and it is connected because some fibre of `S → A` is a
 single point. -/
 theorem isIntegral_S [IsAlgClosed K] : IsIntegral (S A B C) := by
-  have := isIntegral_conic hM A hA
+  have := A.isIntegral_scheme hM hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have : LocallyOfFinitePresentation (sToA A B C) :=
@@ -245,7 +215,7 @@ theorem isDominant_sToB [IsIntegral (S A B C)] [IsIntegral B.scheme] : IsDominan
 
 include hM hA hB hC in
 theorem topologicalKrullDim_S [IsIntegral (S A B C)] : topologicalKrullDim (S A B C) = 1 := by
-  have := isIntegral_conic hM A hA
+  have := A.isIntegral_scheme hM hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have : LocallyOfFinitePresentation (sToA A B C) :=
@@ -291,7 +261,7 @@ private theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme]
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
     rw [finrank_sToA A B C hM hB hC]; norm_num
   -- `A` is a smooth proper curve.
-  have : Smooth (A.scheme ↘ Spec ↧K) := smooth_conic hM A hA
+  have : Smooth (A.scheme ↘ Spec ↧K) := A.smooth_scheme hM hA
   have : ∀ z : A.scheme, IsRegularLocalRing (A.scheme.presheaf.stalk z) :=
     isRegularLocalRing_stalk_of_smooth (A.scheme ↘ Spec ↧K)
   have hDVRA : ∀ x : CodimensionOnePoint A.scheme,
@@ -321,7 +291,7 @@ include hM hA hB hC hT in
 private theorem genus_S [IsAlgClosed K] :
     Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 := by
   have := isIntegral_S A B C hM hA hB hC hT
-  have := isIntegral_conic hM A hA
+  have := A.isIntegral_scheme hM hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
@@ -348,7 +318,7 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σB A B C hM hB hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isIntegral_conic hM A hA
+  have := A.isIntegral_scheme hM hA
   have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
@@ -356,9 +326,9 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
       (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
-    (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM A hA)
+    (valuativeCriterion_S A B C) hdim (A.isFunctionField_functionField hM hA)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.property)
-    (genus_functionField_conic hM A hA) (flipBIso A B C hM hB hC) (flipB_sToA A B C hM hB hC)
+    (A.genus_functionField hM hA) (flipBIso A B C hM hB hC) (flipB_sToA A B C hM hB hC)
     (flipB_ne_id A B C hM hB hC) x y
 
 include hM hA hB hC hT in
@@ -369,7 +339,7 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σA A B C hM hA hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := isIntegral_conic hM B hB
+  have := B.isIntegral_scheme hM hB
   have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
@@ -377,9 +347,9 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
     exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
       (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToB A B C) (finrank_sToB A B C hM hA hC)
-    (valuativeCriterion_S A B C) hdim (isFunctionField_conic hM B hB)
+    (valuativeCriterion_S A B C) hdim (B.isFunctionField_functionField hM hB)
     (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.property)
-    (genus_functionField_conic hM B hB) (flipAIso A B C hM hA hC) (flipA_sToB A B C hM hA hC)
+    (B.genus_functionField hM hB) (flipAIso A B C hM hA hC) (flipA_sToB A B C hM hA hC)
     (flipA_ne_id A B C hM hA hC) x y
 
 /-! ### The closure theorem -/

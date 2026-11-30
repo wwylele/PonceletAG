@@ -18,22 +18,6 @@ variable (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M)
 open MvPolynomial
 open AlgebraicGeometry CategoryTheory Limits
 
-namespace QuadraticForm
-
-variable (Q : QuadraticForm K M)
-
-/-- A conic is locally noetherian. -/
-instance isLocallyNoetherian_scheme : IsLocallyNoetherian Q.scheme :=
-  LocallyOfFiniteType.isLocallyNoetherian Q.toSpecK
-
-/-- `2` is invertible on every open of a conic when it is invertible in `K`. -/
-theorem isUnit_two [NeZero (2 : K)] (U : Q.scheme.Opens) : IsUnit (2 : Γ(Q.scheme, U)) := by
-  have h := ((NeZero.ne (2 : K)).isUnit).map
-    ((Scheme.ΓSpecIso ↧K).inv ≫ Q.toSpecK.appLE ⊤ U le_top).hom
-  rwa [map_ofNat] at h
-
-end QuadraticForm
-
 namespace Poncelet
 
 /-- `S → A` is locally free of rank 2. -/

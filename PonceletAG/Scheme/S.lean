@@ -1,7 +1,7 @@
 module
 
 public import PonceletAG.Scheme.SDef
-public import PonceletAG.Scheme.Conic
+public import PonceletAG.Scheme.Conic.Basic
 public import PonceletAG.Algebra.Localization
 public import PonceletAG.AlgebraicGeometry.AppLE
 

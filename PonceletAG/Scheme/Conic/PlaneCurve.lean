@@ -1,6 +1,6 @@
 module
 
-public import PonceletAG.Scheme.Conic
+public import PonceletAG.Scheme.Conic.Basic
 public import TauCeti.AlgebraicGeometry.Curves.PlaneCurve.Genus
 public import TauCeti.FieldTheory.FunctionField.RiemannRoch.Equiv
 public import PonceletAG.AlgebraicGeometry.DoubleCover
@@ -11,7 +11,9 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Flat.Dimension
 For `finrank K M = 3`, the conic `Q.scheme = Proj K[x]/(Q)` is isomorphic over `Spec K` to TauCeti's
 projective plane curve `Proj K[X₀, X₁, X₂]/(G)`, where `G` is the equation of `Q` with its
 variables renamed along `Fin (finrank K M) ≃ Fin 3` (`QuadraticForm.planeCurveIso`). Through this
-isomorphism the theory of smooth plane curves applies to nondegenerate conics. -/
+isomorphism the theory of smooth plane curves applies to nondegenerate conics: a nondegenerate conic
+is integral, smooth, of dimension one and genus zero, and its stalks at closed points are discrete
+valuation rings. -/
 
 @[expose] public section
 
@@ -234,6 +236,16 @@ private theorem exists_aeval_pderiv_planeEqn_ne_zero [NeZero (2 : K)] (hQ : Q.No
   refine ⟨finCongr hM k, ?_⟩
   rwa [planeEqn, pderiv_rename (finCongr hM).injective, aeval_rename]
 
+/-- The reordered conic is nonsingular. -/
+theorem exists_aeval_pderiv_rename_eqn_ne_zero [NeZero (2 : K)] (hQ : Q.Nondegenerate)
+    (e : Fin (Module.finrank K M) ≃ Fin 3) (b : Fin 3 → L)
+    (hb : b ≠ 0) : ∃ j, aeval b (pderiv j (rename e Q.eqn)) ≠ 0 := by
+  obtain ⟨k, hk⟩ := Q.exists_aeval_pderiv_eqn_ne_zero hQ (b ∘ e) (fun h ↦ hb (by
+    funext j
+    simpa using congrFun h (e.symm j)))
+  refine ⟨e k, ?_⟩
+  rwa [pderiv_rename e.injective, aeval_rename]
+
 end Smooth
 
 section Irreducible
@@ -400,6 +412,28 @@ theorem genus_functionField [IsIntegral Q.scheme] : genus K Q.scheme.functionFie
   let e := Scheme.Iso.functionFieldAlgEquiv (K := K) (Q.planeCurveIso hM)
   rw [← genus_eq_of_ringEquiv (RingEquiv.refl K) e.toRingEquiv (fun c ↦ e.commutes c)] at h
   simpa using h
+
+include hM hQ in
+/-- A nondegenerate conic is smooth over `K`: it is a nonsingular plane curve. -/
+theorem smooth_scheme : Smooth (Q.scheme ↘ Spec ↧K) := by
+  have := Q.fact_irreducible_planeEqn hM hQ
+  have := projectivePlaneCurve.smoothOfRelativeDimension (Q.planeEqn_isHomogeneous hM)
+    (Q.planeEqn_smooth hM hQ)
+  have := SmoothOfRelativeDimension.smooth 1
+    (projectivePlaneCurve (Q.planeEqn_isHomogeneous hM) ↘ Spec ↧K)
+  rw [← Q.planeCurveIso_hom_over hM]
+  infer_instance
+
+include hM hQ in
+/-- The stalks of a nondegenerate conic at its closed points are discrete valuation rings. -/
+theorem isDiscreteValuationRing_stalk [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
+    IsDiscreteValuationRing (Q.scheme.presheaf.stalk y) := by
+  have : Smooth (Q.scheme ↘ Spec ↧K) := Q.smooth_scheme hM hQ
+  have : ∀ z : Q.scheme, IsRegularLocalRing (Q.scheme.presheaf.stalk z) :=
+    isRegularLocalRing_stalk_of_smooth (Q.scheme ↘ Spec ↧K)
+  have h : ∀ x : CodimensionOnePoint Q.scheme,
+      IsDiscreteValuationRing (Q.scheme.presheaf.stalk (x : Q.scheme)) := fun x ↦ inferInstance
+  exact h ⟨y, Scheme.coheight_eq_one_of_isClosed (Q.topologicalKrullDim_scheme hM hQ) hy⟩
 
 end Transport
 
