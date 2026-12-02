@@ -239,11 +239,6 @@ theorem isDiscreteValuationRing_stalk [IsAlgClosed K] [IsIntegral (S A B C)]
 instance isSeparated_S : (S A B C).IsSeparated :=
   ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec ↧K)]; infer_instance⟩
 
-omit [NeZero (2 : K)] in
-private theorem valuativeCriterion_S : ValuativeCriterion.Existence (S A B C ↘ Spec ↧K) :=
-  (UniversallyClosed.eq_valuativeCriterion ▸
-    (inferInstance : UniversallyClosed (S A B C ↘ Spec ↧K))).1
-
 include hM hA hB hC hT in
 /-- **Regularity of `S` makes the dual conic transversal to `A`**: on every chart `D₊(x k)` of `A`,
 `D/x_k²` is a nonzero rational function, and at every place of `K(A)` the divisor of `D` on `A`
@@ -318,16 +313,13 @@ theorem linearlyEquivalent_flipB [IsAlgClosed K] [IsIntegral (S A B C)]
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σB A B C hM hB hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := A.isIntegral_scheme hM hA
+  have : (S A B C).IsCurveOver K := ⟨topologicalKrullDim_S A B C hM hA hB hC⟩
+  have := A.isCurveOver hM hA
+  have := A.isDiscreteValuationRing_stalk_codimensionOnePoint hM hA
   have := isDominant_sToA A B C hM hB hC
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
-  have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
-    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
-      (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToA A B C) (finrank_sToA A B C hM hB hC)
-    (valuativeCriterion_S A B C) hdim (A.isFunctionField_functionField hM hA)
-    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.property)
     (A.genus_functionField hM hA) (flipBIso A B C hM hB hC) (flipB_sToA A B C hM hB hC)
     (flipB_ne_id A B C hM hB hC) x y
 
@@ -339,16 +331,13 @@ theorem linearlyEquivalent_flipA [IsAlgClosed K] [IsIntegral (S A B C)]
         (WeilDivisor.ofPoint y + WeilDivisor.ofPoint (σA A B C hM hA hC y)) ∈
       (WeilDivisor.OrderSystem.ofScheme (S A B C)).principalSubgroup := by
   have := isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have := B.isIntegral_scheme hM hB
+  have : (S A B C).IsCurveOver K := ⟨topologicalKrullDim_S A B C hM hA hB hC⟩
+  have := B.isCurveOver hM hB
+  have := B.isDiscreteValuationRing_stalk_codimensionOnePoint hM hB
   have := isDominant_sToB A B C hM hA hC
   have := isFinite_sToB A B C hM hA hC
   have := flat_sToB A B C hM hA hC
-  have hdim : ∀ z : S A B C, coheight z ≤ 1 := fun z ↦ by
-    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim z).trans
-      (topologicalKrullDim_S A B C hM hA hB hC).le
   exact add_sub_add_mem_principalSubgroup (sToB A B C) (finrank_sToB A B C hM hA hC)
-    (valuativeCriterion_S A B C) hdim (B.isFunctionField_functionField hM hB)
-    (isFunctionField_functionField_of_forall_coheight_le_one_of_coheight_eq_one K hdim x.property)
     (B.genus_functionField hM hB) (flipAIso A B C hM hA hC) (flipA_sToB A B C hM hA hC)
     (flipA_ne_id A B C hM hA hC) x y
 

@@ -7,6 +7,7 @@ public import PonceletAG.Algebra.QuadInvolution
 public import PonceletAG.Algebra.QuadraticForm
 public import PonceletAG.AlgebraicGeometry.AppLE
 public import PonceletAG.AlgebraicGeometry.CodimensionOnePoint
+public import PonceletAG.AlgebraicGeometry.DivisorPullback
 public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.AlgebraicGeometry.FunctionFieldChart
 public import PonceletAG.AlgebraicGeometry.LocallyFree
@@ -14,6 +15,7 @@ public import PonceletAG.AlgebraicGeometry.PlaceChart
 public import PonceletAG.AlgebraicGeometry.SchemeInvolution
 public import PonceletAG.Euclidean.Def
 public import PonceletAG.Euclidean.Theorem
+public import PonceletAG.FunctionField.Conorm
 public import PonceletAG.FunctionField.GenusOne
 public import PonceletAG.FunctionField.QuadraticExtension
 public import PonceletAG.Quadratic.PairDef

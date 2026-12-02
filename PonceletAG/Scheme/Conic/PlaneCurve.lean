@@ -425,15 +425,29 @@ theorem smooth_scheme : Smooth (Q.scheme ↘ Spec ↧K) := by
   infer_instance
 
 include hM hQ in
-/-- The stalks of a nondegenerate conic at its closed points are discrete valuation rings. -/
-theorem isDiscreteValuationRing_stalk [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
-    IsDiscreteValuationRing (Q.scheme.presheaf.stalk y) := by
+/-- A nondegenerate conic is a curve over `K`. -/
+theorem isCurveOver : Q.scheme.IsCurveOver K :=
+  have := Q.isIntegral_scheme hM hQ
+  have : IsProper (Q.scheme ↘ Spec ↧K) := (inferInstance : IsProper Q.toSpecK)
+  ⟨Q.topologicalKrullDim_scheme hM hQ⟩
+
+include hM hQ in
+/-- The local rings of a nondegenerate conic at its codimension-one points are discrete valuation
+rings. -/
+theorem isDiscreteValuationRing_stalk_codimensionOnePoint [IsIntegral Q.scheme]
+    (x : CodimensionOnePoint Q.scheme) :
+    IsDiscreteValuationRing (Q.scheme.presheaf.stalk (x : Q.scheme)) := by
   have : Smooth (Q.scheme ↘ Spec ↧K) := Q.smooth_scheme hM hQ
   have : ∀ z : Q.scheme, IsRegularLocalRing (Q.scheme.presheaf.stalk z) :=
     isRegularLocalRing_stalk_of_smooth (Q.scheme ↘ Spec ↧K)
-  have h : ∀ x : CodimensionOnePoint Q.scheme,
-      IsDiscreteValuationRing (Q.scheme.presheaf.stalk (x : Q.scheme)) := fun x ↦ inferInstance
-  exact h ⟨y, Scheme.coheight_eq_one_of_isClosed (Q.topologicalKrullDim_scheme hM hQ) hy⟩
+  infer_instance
+
+include hM hQ in
+/-- The stalks of a nondegenerate conic at its closed points are discrete valuation rings. -/
+theorem isDiscreteValuationRing_stalk [IsIntegral Q.scheme] {y : Q.scheme} (hy : IsClosed {y}) :
+    IsDiscreteValuationRing (Q.scheme.presheaf.stalk y) :=
+  Q.isDiscreteValuationRing_stalk_codimensionOnePoint hM hQ
+    ⟨y, Scheme.coheight_eq_one_of_isClosed (Q.topologicalKrullDim_scheme hM hQ) hy⟩
 
 end Transport
 

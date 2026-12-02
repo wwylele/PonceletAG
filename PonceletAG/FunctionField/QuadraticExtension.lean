@@ -1,20 +1,16 @@
 module
 
-public import TauCeti.FieldTheory.FunctionField.RiemannRoch.DegreeZero
-public import TauCeti.FieldTheory.FunctionField.RiemannRoch.Genus
-public import TauCeti.FieldTheory.FunctionField.Divisor.Conorm
+public import PonceletAG.FunctionField.Conorm
 public import TauCeti.FieldTheory.FunctionField.Place.Extension.Galois
 public import TauCeti.FieldTheory.FunctionField.Place.Extension.Degree
 public import TauCeti.FieldTheory.Galois.Basic
 
-/-! # The fibre relation for a quadratic extension of function fields
+/-! # The fibres of a quadratic extension of function fields
 
 Over an algebraically closed field `k`, let `F' / F` be a quadratic Galois extension of function
-fields with `F` of genus zero, and let `σ` be the nontrivial automorphism. For a place `Q` of `F'`,
-the divisor `Q + σ Q` is the conorm of the place below `Q`: either `Q ≠ σ Q` are the two places
-over it, unramified, or `Q = σ Q` is the only one, with ramification index two. Since any two
-places of `F` are linearly equivalent in genus zero, all the divisors `Q + σ Q` are linearly
-equivalent (`Poncelet.exists_principal_eq_add_smul_sub_add_smul`). -/
+fields, and let `σ` be the nontrivial automorphism. For a place `Q` of `F'`, the divisor `Q + σ Q`
+is the conorm of the place below `Q` (`Poncelet.conorm_restrict_eq`): either `Q ≠ σ Q` are the two
+places over it, unramified, or `Q = σ Q` is the only one, with ramification index two. -/
 
 @[expose] public section
 
@@ -30,21 +26,6 @@ private theorem WeilDivisor.coeff_ofPoint_eq_ite {X : Type*} [DecidableEq X] (x 
 
 variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 
-/-- **In genus zero, any two places of degree one are linearly equivalent.** By Riemann's
-inequality the degree-zero divisor `P - Q` has `ℓ(P - Q) ≥ 1`, so it is principal. -/
-private theorem exists_principal_eq_ofPoint_sub_ofPoint_of_genus_eq_zero (hF : IsFunctionField k F)
-    (hg : genus k F = 0) {P Q : Place k F} (hP : P.degree = 1) (hQ : Q.degree = 1) :
-    ∃ z : Fˣ, Divisor.principal hF z = WeilDivisor.ofPoint P - WeilDivisor.ofPoint Q := by
-  have hdeg : Divisor.degree (WeilDivisor.ofPoint P - WeilDivisor.ofPoint Q) = 0 := by
-    rw [map_sub, Divisor.degree_ofPoint, Divisor.degree_ofPoint, hP, hQ, sub_self]
-  refine (Divisor.one_le_dim_iff_exists_principal_eq_of_degree_eq_zero hF hdeg).mp ?_
-  have := Divisor.degree_add_one_sub_genus_le_dim hF
-    (WeilDivisor.ofPoint P - WeilDivisor.ofPoint Q)
-  rw [hdeg, hg] at this
-  have h1 : (1 : ℤ) ≤ Divisor.dim (WeilDivisor.ofPoint P - WeilDivisor.ofPoint Q) := by
-    simpa using this
-  exact_mod_cast h1
-
 section Quadratic
 
 variable {F' : Type*} [Field F'] [Algebra k F'] [Algebra F F'] [IsScalarTower k F F']
@@ -57,13 +38,10 @@ theorem eq_one_or_eq_of_finrank_eq_two (τ : F' ≃ₐ[F] F') : τ = 1 ∨ τ = 
   have : Algebra.IsQuadraticExtension F F' := { finrank_eq_two' := h2 }
   Algebra.IsQuadraticExtension.algEquiv_eq_one_or_eq F F' hσ τ
 
-instance : ∀ P : Place k F, Finite {P' : Place k F' // P'.restrict k F = P} :=
-  fun P ↦ (Place.finite_setOf_restrict_eq (k' := k) (F' := F') k F P).to_subtype
-
 include h2 hσ in
 /-- **The conorm of the place below `Q` is `Q + σ Q`** in a quadratic Galois extension, over an
 algebraically closed field of constants. -/
-private theorem conorm_restrict_eq [IsAlgClosed k] (hF : IsFunctionField k F)
+theorem conorm_restrict_eq [IsAlgClosed k] (hF : IsFunctionField k F)
     (hF' : IsFunctionField k F') (Q : Place k F') :
     Divisor.conorm k F' (WeilDivisor.ofPoint (Q.restrict k F)) =
       WeilDivisor.ofPoint Q + WeilDivisor.ofPoint (σ • Q) := by
@@ -108,22 +86,6 @@ private theorem conorm_restrict_eq [IsAlgClosed k] (hF : IsFunctionField k F)
   · have h1 : Q' ≠ Q := fun h ↦ hQ' (h ▸ rfl)
     have h2' : Q' ≠ σ • Q := fun h ↦ hQ' (h ▸ Place.restrict_smul σ Q)
     simp [hQ', h1, h2']
-
-include h2 hσ in
-/-- **The fibre relation.** In a quadratic Galois extension `F' / F` of function fields over an
-algebraically closed field, with `F` of genus zero, the divisors `Q + σ Q` are all linearly
-equivalent. -/
-theorem exists_principal_eq_add_smul_sub_add_smul [IsAlgClosed k] (hF : IsFunctionField k F)
-    (hF' : IsFunctionField k F') (hg : genus k F = 0) (Q₁ Q₂ : Place k F') :
-    ∃ z : F'ˣ, Divisor.principal hF' z =
-      WeilDivisor.ofPoint Q₁ + WeilDivisor.ofPoint (σ • Q₁) -
-        (WeilDivisor.ofPoint Q₂ + WeilDivisor.ofPoint (σ • Q₂)) := by
-  obtain ⟨z, hz⟩ := exists_principal_eq_ofPoint_sub_ofPoint_of_genus_eq_zero hF hg
-    (Place.degree_eq_one_of_isAlgClosed_of_isFunctionField (P := Q₁.restrict k F) hF)
-    (Place.degree_eq_one_of_isAlgClosed_of_isFunctionField (P := Q₂.restrict k F) hF)
-  refine ⟨Units.map (algebraMap F F' : F →* F') z, ?_⟩
-  rw [← Divisor.conorm_principal k F' hF hF', hz, map_sub, conorm_restrict_eq h2 σ hσ hF hF',
-    conorm_restrict_eq h2 σ hσ hF hF']
 
 end Quadratic
 
