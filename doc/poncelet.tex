@@ -127,14 +127,22 @@ In this section, we restate Theorem \ref{theorem-proj} in the language of scheme
 The scheme $\mathcal{A}$ of a quadratic form $A$ is the projective scheme for the graded ring $K[x,y,z] / A(x,y,z)K[x,y,z]$. Similar for scheme $\mathcal{B}$.
 \end{definition}
 
-\begin{lemma} (\lean{Poncelet.isIntegral_conic}, \lean{QuadraticForm.topologicalKrullDim_scheme})
-	$\mathcal{A}$ and $\mathcal{B}$ are integral, of Krull dimension 1, connected, and locally Noetherian.
+\begin{lemma}
+	$\mathcal{A}$ and $\mathcal{B}$ are
+	\begin{itemize}
+		\item integral
+		\item proper over $K$
+		\item Noetherian
+		\item dimension one
+		\item smooth
+		\item genus zero
+	\end{itemize}
 \end{lemma}
 \begin{proof}TODO\end{proof}
 
 
 \begin{definition} (\lean{Poncelet.S})
-The scheme $\mathcal{S}_{A,B,C}$ is the subscheme of $\mathcal{A} \times_{\mathtt{Spec}(K)} \mathcal{B}$ associated to the ideal sheaf where $C(X, Y) = 0$.
+The scheme $\mathcal{S}_{A,B,C}$ is the subscheme of $\mathcal{A} \times_{\mathrm{Spec}(K)} \mathcal{B}$ associated to the ideal sheaf where $C(X, Y) = 0$.
 \end{definition}
 
 \begin{lemma} (\lean{Poncelet.isLocallyFreeRankTwo_sToA}, \lean{Poncelet.isLocallyFreeRankTwo_sToB})
@@ -142,15 +150,17 @@ The morphisms $\mathcal{S}_{A,B,C} \to \mathcal{A}$ and $\mathcal{S}_{A,B,C} \to
 \end{lemma}
 \begin{proof}TODO\end{proof}
 
-\begin{lemma} (\lean{Poncelet.topologicalKrullDim_S})
-	$\mathcal{S}_{A,B,C}$ has Krull dimension of 1.
-\end{lemma}
-\begin{proof}
-$\mathcal{S}_{A,B,C} \to \mathcal{A}$ is surjective because by properties of $mathcal{A}$. The finite flat surjectie $\mathcal{S}_{A,B,C} \to \mathcal{A}$ preserves Krull dimension.
-\end{proof}
-
-\begin{lemma} (\lean{Poncelet.isIntegral_S})
-	$\mathcal{S}_{A,B,C}$ is integral and Noetherian.
+\begin{lemma} 
+	$\mathcal{S}_{A,B,C}$ is
+	\begin{itemize}
+		\item integral
+		\item proper over $K$
+		\item Noetherian
+		\item dimension one
+		\item smooth
+		\item genus one
+	\end{itemize}
+	
 \end{lemma}
 \begin{proof}TODO \end{proof}
 
@@ -173,18 +183,55 @@ We then make the reduction
 	Denote $j : S_{A,B,C} \to \mathcal{S}_{A,B,C}$ (\lean{Poncelet.sCodimPt}) sending to codimension-1 points. (TODO: how?) It suffices to prove that $j(f_A(z)) = F_A(j(z))$ and $j(f_B(z)) = F_B(j(z))$. (\lean{Poncelet.sCodimPt_flipAPair}) TODO
 \end{proof}
 
-To prove Theorem \ref{theorem-scheme}, we need to prove a few more theorems
-\begin{theorem} \label{theorem-flip-eq} (\lean{Poncelet.linearlyEquivalent_flipA}, \lean{Poncelet.linearlyEquivalent_flipB})
-	For codimension-1 points $x, y \in \mathcal{S}$, the Weil divisor $[x] + [F(x)] - [y] - [F(y)]$ is principal, where $F$ is either $F_A$ or $F_B$.
-\end{theorem}
-\begin{theorem} \label{theorem-genus} (\lean{Poncelet.eq_of_linearlyEquivalent})
-	$\mathcal{S}$ has genus 1.
-\end{theorem}
-\begin{reduction}
-Theorem \ref{theorem-flip-eq} and Theorem \ref{theorem-genus} implies Theorem \ref{theorem-scheme}
-\end{reduction}
-\begin{proof}
-Consider the Weil divisor $[x_0] - [(F_A \circ F_B)^n(x_0)] + [x] - [(F_A \circ F_B)^n(x)]$. It is principal by iteratively applying Theorem \ref{theorem-flip-eq}. But we also have $[x_0] = [(F_A \circ F_B)^n(x_0)]$, thus $[x] - [(F_A \circ F_B)^n(x)]$ is principal. Since $\mathcal{S}$ has positive genus by \ref{theorem-genus}, and the stalk at each codimension-1 point is discrete valuation ring (TODO), this implies $x = (F_A \circ F_B)^n(x)$
-\end{proof}
+\section{Preliminaries: Weil divisor}
+We will use Weil divisor in our proof. The additive group of Weil divisors $\mathrm{Div}(\mathcal{X})$ on a scheme $\mathcal{X}$ (over field $k$) consists of elements of formal sums $\sum_{x \in \mathcal{X}} n_x [x]$ where $n_x \in \mathbb{Z}$ is zero except for finite subset of $\mathcal{X}$.
 
+For a rational function $f: \mathcal{X} \to \mathbb{P}(K)$, the divisor $\mathrm{div}(f) = \sum_{x \in \mathcal{X}} \mathrm{ord}_x [x]$ is called a principal divisors. Principal divisors satisfy $\mathrm{div}(fg) = \mathrm{div}(f) + \mathrm{div}(g)$, and all principal divisors form a subgroup $\mathrm{Div}^l(\mathcal{X})$.
+
+A morphism between schemes $F: \mathcal{X} \to \mathcal{Y}$ induces a reverse map between divisors 
+\[
+F^* \left(\sum_{y \in \mathcal{Y} n_y} [y] \right) = \sum_{y \in \mathcal{Y}} n_y \sum_{x\in F^{-1}(y)} e_x(F) [x]
+\]
+where $e_x(F)$ is the ramification degree of $F$ at point $x$. It can be seen that for a rational function $g: \mathcal{Y} \to k$, there is a relation in principal divisors
+\[
+F^*(\mathrm{div}_{\mathcal{Y}}(g)) = \mathrm{div}_{\mathcal{X}}(g \circ f)
+\]
+and therefore the image of $\mathrm{Div}^l(\mathcal{Y})$ under $F^*$ is contained in $\mathrm{Div}^l(\mathcal{X})$.
+
+Principal divisors are closely related to genus in the following two lemma
+
+\begin{lemma}
+\label{lemma-div-genus0}
+	If $\mathcal{X}$ has genus 0, then $[x] - [y]$ for $x, y \in \mathcal{X}$ is always a principal divisor
+\end{lemma}
+
+\begin{lemma}
+\label{lemma-div-genus1}
+	If $\mathcal{X}$ has positive genus, then $[x] - [y]$ for $x, y \in \mathcal{X}$ is never a principal divisor unless $x = y$.
+\end{lemma}
+
+\section {Proof of Theorem \ref{theorem-scheme}}
+
+For codimension-1 points $x, y \in \mathcal{S}$, consider the Weil divisor $D = [x] + [F_A(x)] - [y] - [F_A(y)]$.
+This is an image of the reverse map of the projection $G : \mathcal{S}_{A,B,C} \to \mathcal{B}$
+\[
+D = G^*([G(x)] - [G(y)])
+\]
+because $G$ is finite flat of rank 2, and $F_A$ is defined precisely finding the second preimage given one among the two. Because $\mathcal{A}$ has genus zero, by Lemma \ref{lemma-div-genus0}, $[G(x)] - [G(y)]$ is principal, therefore $D = [x] + [F_A(x)] - [y] - [F_A(y)]$ is also principal. 
+
+Following the same argument, the divisor
+\[
+[x] + [F_B(x)] - [y] - [F_B(y)]
+\] 
+is also principal, and so is their composition 
+\begin{align*}
+	&[x] + [(F_A \circ F_B)(x)] - [y] - [(F_A \circ F_B)(y)] \\
+	= &\left([F_B(x)] + [(F_A \circ F_B)(x)] - [F_B(y)] - [(F_A \circ F_B)(y)]\right) + \left([x] + [F_B(x)] - [y] - [F_B(y)]\right)
+\end{align*}
+and so is the iterated composition 
+\begin{align*}
+& [x_0] - [(F_A \circ F_B)^n(x_0)] + [x] - [(F_A \circ F_B)^n(x)] \\
+= & \sum_{i = 0}^{n - 1} [(F_A \circ F_B)^{i}(x_0)] - [(F_A \circ F_B)\left((F_A \circ F_B)^i(x_0)\right)] + [(F_A \circ F_B)^{i}(x)] - [(F_A \circ F_B)\left((F_A \circ F_B)^{i}(x)\right)]
+\end{align*}
+But we also have $x_0 = (F_A \circ F_B)^n(x_0)$, thus $[x] - [(F_A \circ F_B)^n(x)]$ is principal. Since $\mathcal{S}$ has positive genus, by Lemma \ref{lemma-div-genus1}, this concludes $x = (F_A \circ F_B)^n(x)$
 \end{document}
