@@ -12,9 +12,9 @@ The chart `D₊(x k) ≅ Spec K[x]/(Q, x k - 1)` of an integral conic gives rati
 and a polynomial `f` maps to `f` evaluated at the coordinates (`chartFunction_mk`). On overlaps
 the chart functions differ by the transition function `x k / x k'`
 (`chartFunction_transition`). For `finrank K M = 3`, the two affine coordinates `chartCoords`
-of a chart generate `K(Q)` (`adjoin_chartCoords`), and the order of a quadratic `D / x_k²` at a
-place, corrected by the poles of the coordinates, does not depend on the chart
-(`ord_add_two_mul_le_of_chart`). -/
+of a chart generate `K(Q)` (`adjoin_chartCoords`). At a place where the coordinates of a chart `k`
+are integral, the order of `x_{k₀} / x_k` is the multiplicity of the line `x_{k₀} = 0`, the pole
+order of the coordinates of the chart `k₀` (`ord_coordFunction_eq_poles`). -/
 
 @[expose] public section
 
@@ -162,6 +162,27 @@ private theorem chartFunction_transition (k' : Fin (Module.finrank K M))
   rw [← RingHom.map_mul]
   exact congrArg _ hmul
 
+/-- The coordinates of two charts differ by the transition function `x k / x k'`. -/
+theorem coordFunction_eq_mul (k' : Fin (Module.finrank K M))
+    [Nonempty (Spec ↧(Q.chartRing (X k')))] (i : Fin (Module.finrank K M)) :
+    Q.coordFunction k' i = Q.coordFunction k' k * Q.coordFunction k i :=
+  Q.chartFunction_transition k k' (X i) (isHomogeneous_X K i)
+
+/-- The chart functions of a form of degree `d` differ by the `d`-th power of the transition
+function. -/
+theorem chartFunction_mk_eq_mul_pow (k' : Fin (Module.finrank K M))
+    [Nonempty (Spec ↧(Q.chartRing (X k')))] {D : MvPolynomial (Fin (Module.finrank K M)) K}
+    {d : ℕ} (hD : D.IsHomogeneous d) :
+    Q.chartFunction k' (Ideal.Quotient.mk _ D) =
+      Q.chartFunction k (Ideal.Quotient.mk _ D) * Q.coordFunction k' k ^ d := by
+  rw [Q.chartFunction_mk, Q.chartFunction_mk]
+  have hv : Q.coordFunction k' = fun i ↦ Q.coordFunction k i * Q.coordFunction k' k := by
+    funext i; rw [Q.coordFunction_eq_mul k k', mul_comm]
+  have := hD.eval₂_mul_const (algebraMap K Q.scheme.functionField) (Q.coordFunction k)
+    (Q.coordFunction k' k)
+  rw [← aeval_def, ← aeval_def, ← hv] at this
+  exact this
+
 end Transition
 
 end QuadraticForm
@@ -241,66 +262,58 @@ theorem adjoin_chartCoords :
 
 end Coordinates
 
-/-! ### Changing charts -/
-
-open TauCeti
-
-
-open TauCeti
-
-/-- **The divisor of `D` on `A` does not depend on the chart.** If at a place `P` the coordinates
-of a chart `k'` are integral and `D/x_{k'}²` has order at most one, then in any chart `k`,
-`ord_P (D/x_k²) + 2 E_P ≤ 1`, where `E` is the line at infinity `x_k = 0`. -/
-theorem ord_add_two_mul_le_of_chart {K : Type u} [Field K]
+open TauCeti in
+/-- **The line at infinity in coordinates.** If the coordinates of the chart `k` are integral at
+`P`, the order of `x_{k₀}/x_k` at `P` is the pole order `E_P = (x)_∞ ⊔ (y)_∞` of the affine
+coordinates `x, y` of the chart `k₀`: the multiplicity of the line `x_{k₀} = 0` at `P`. -/
+theorem ord_coordFunction_eq_poles {K : Type u} [Field K]
     {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
-    (Q : QuadraticForm K M) [IsIntegral Q.scheme]
-    (hM : Module.finrank K M = 3) {D : MvPolynomial (Fin (Module.finrank K M)) K}
-    (hD : D.IsHomogeneous 2) (P : Place K Q.scheme.functionField)
-    (k k' : Fin (Module.finrank K M)) [Nonempty (Spec ↧(Q.chartRing (X k)))]
-    [Nonempty (Spec ↧(Q.chartRing (X k')))]
-    (hcoord : ∀ i, 0 ≤ P.ord (Q.coordFunction k' i))
-    (h0 : Q.chartFunction k' (Ideal.Quotient.mk _ D) ≠ 0)
-    (h1 : P.ord (Q.chartFunction k' (Ideal.Quotient.mk _ D)) ≤ 1) :
-    Q.chartFunction k (Ideal.Quotient.mk _ D) ≠ 0 ∧
-      P.ord (Q.chartFunction k (Ideal.Quotient.mk _ D)) +
-        2 * ((-P.ord (Q.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (Q.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
-  set r := Q.coordFunction k' k
-  have htr (i : Fin (Module.finrank K M)) : Q.coordFunction k' i = r * Q.coordFunction k i :=
-    Q.chartFunction_transition k k' (X i) (isHomogeneous_X K i)
+    (Q : QuadraticForm K M) [IsIntegral Q.scheme] (hM : Module.finrank K M = 3)
+    (P : Place K Q.scheme.functionField) (k k₀ : Fin (Module.finrank K M))
+    [Nonempty (Spec ↧(Q.chartRing (X k)))] [Nonempty (Spec ↧(Q.chartRing (X k₀)))]
+    (hcoord : ∀ i, 0 ≤ P.ord (Q.coordFunction k i)) :
+    P.ord (Q.coordFunction k k₀) =
+      (-P.ord (Q.chartCoords hM k₀ 0) ⊔ 0) ⊔ (-P.ord (Q.chartCoords hM k₀ 1) ⊔ 0) := by
+  set r := Q.coordFunction k k₀
+  have htr (i : Fin (Module.finrank K M)) : Q.coordFunction k i = r * Q.coordFunction k₀ i :=
+    Q.coordFunction_eq_mul k₀ k i
   have hr0 : r ≠ 0 := by
     intro h
-    have := htr k'
+    have := htr k
     rw [h, zero_mul, Q.coordFunction_self] at this
     exact one_ne_zero this
-  have hrP : 0 ≤ P.ord r := hcoord k
-  -- `D/x_{k'}² = r² D/x_k²`.
-  have hDD : Q.chartFunction k' (Ideal.Quotient.mk _ D) =
-      Q.chartFunction k (Ideal.Quotient.mk _ D) * r ^ 2 := by
-    rw [Q.chartFunction_mk, Q.chartFunction_mk]
-    have hv : Q.coordFunction k' = fun i ↦ Q.coordFunction k i * r := by
-      funext i; rw [htr, mul_comm]
-    rw [hv]
-    have := hD.eval₂_mul_const (algebraMap K Q.scheme.functionField) (Q.coordFunction k) r
-    rw [← aeval_def, ← aeval_def] at this
-    exact this
-  have hDk0 : Q.chartFunction k (Ideal.Quotient.mk _ D) ≠ 0 := by
-    intro h; rw [hDD, h, zero_mul] at h0; exact h0 rfl
-  refine ⟨hDk0, ?_⟩
-  have hord : P.ord (Q.chartFunction k' (Ideal.Quotient.mk _ D)) =
-      P.ord (Q.chartFunction k (Ideal.Quotient.mk _ D)) + 2 * P.ord r := by
-    rw [hDD, P.ord_mul hDk0 (pow_ne_zero 2 hr0), P.ord_pow]; push_cast; ring
-  -- Each pole of a coordinate of `k` is bounded by `ord r`.
-  have hE (i : Fin (Module.finrank K M)) : -P.ord (Q.coordFunction k i) ⊔ 0 ≤ P.ord r := by
-    by_cases hi : Q.coordFunction k i = 0
+  have hrP : 0 ≤ P.ord r := hcoord k₀
+  have hle (i : Fin (Module.finrank K M)) : -P.ord (Q.coordFunction k₀ i) ⊔ 0 ≤ P.ord r := by
+    by_cases hi : Q.coordFunction k₀ i = 0
     · rw [hi, P.ord_zero]; simpa using hrP
     · have := hcoord i
       rw [htr, P.ord_mul hr0 hi] at this
       exact max_le (by omega) hrP
-  have h₀ := hE ((chartPerm hM k).symm 0)
-  have h₁ := hE ((chartPerm hM k).symm 1)
-  change -P.ord (Q.coordFunction k _) ⊔ 0 ≤ _ at h₀ h₁
-  have : (-P.ord (Q.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (Q.chartCoords hM k 1) ⊔ 0) ≤ P.ord r :=
-    max_le h₀ h₁
-  omega
+  have hk : -P.ord (Q.coordFunction k₀ k) ⊔ 0 = P.ord r := by
+    have h1 := htr k
+    rw [Q.coordFunction_self] at h1
+    have hk0 : Q.coordFunction k₀ k ≠ 0 := by
+      intro h; rw [h, mul_zero] at h1; exact one_ne_zero h1
+    have := congrArg P.ord h1
+    rw [P.ord_one, P.ord_mul hr0 hk0] at this
+    omega
+  have hc0 : Q.chartCoords hM k₀ 0 = Q.coordFunction k₀ ((chartPerm hM k₀).symm 0) := rfl
+  have hc1 : Q.chartCoords hM k₀ 1 = Q.coordFunction k₀ ((chartPerm hM k₀).symm 1) := rfl
+  rw [hc0, hc1]
+  refine le_antisymm ?_ (max_le (hle _) (hle _))
+  by_cases hkk : k = k₀
+  · subst hkk
+    have : r = 1 := Q.coordFunction_self k
+    rw [this, P.ord_one]
+    exact le_sup_of_le_left le_sup_right
+  · have hσ : chartPerm hM k₀ k ≠ 2 := fun h ↦
+      hkk ((chartPerm hM k₀).injective (h.trans (chartPerm_self hM k₀).symm))
+    rw [← hk]
+    generalize hj : chartPerm hM k₀ k = j at hσ
+    have hkj : k = (chartPerm hM k₀).symm j := by rw [← hj, Equiv.symm_apply_apply]
+    fin_cases j
+    · rw [hkj]; exact le_sup_left
+    · rw [hkj]; exact le_sup_right
+    · exact absurd rfl hσ
 
 end QuadraticForm

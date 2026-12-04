@@ -24,6 +24,14 @@ variable {M : Type u} [AddCommGroup M] [Module K M] [FiniteDimensional K M]
 
 namespace Poncelet
 
+/-- `S` lies over `Spec K`, through `A`. -/
+noncomputable instance (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M) :
+    (S A B C).Over (Spec ↧K) := ⟨sToA A B C ≫ A.toSpecK⟩
+
+instance (A B : QuadraticForm K M) (C : LinearMap.BilinForm K M) :
+    (sToA A B C).IsOver (Spec ↧K) := ⟨rfl⟩
+
+
 /-- **`-D` is a square in `K(S)`.** -/
 theorem exists_sq_eq_neg_chartFunction_dualPoly (A B : QuadraticForm K M)
     (C : LinearMap.BilinForm K M) (hM : Module.finrank K M = 3)

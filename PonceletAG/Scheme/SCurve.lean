@@ -3,11 +3,16 @@ module
 public import PonceletAG.Scheme.ProjectionLocallyFree
 public import PonceletAG.Scheme.FlipDef
 public import PonceletAG.Scheme.Branch
-public import PonceletAG.Scheme.DualConic
 public import PonceletAG.Scheme.Regular
 public import PonceletAG.Algebra.Closure
 public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.Scheme.Conic.PlaneCurve
+public import PonceletAG.Scheme.Ramification
+import TauCeti.AlgebraicGeometry.Curves.Smooth
+import TauCeti.AlgebraicGeometry.Curves.Normalization
+import TauCeti.AlgebraicGeometry.Curves.Degree.RiemannHurwitz
+import TauCeti.AlgebraicGeometry.Modules.Differentials.Rank
+import TauCeti.AlgebraicGeometry.Modules.Differentials.Canonical
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.PointSeparation
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.RiemannRoch.Finiteness
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
@@ -21,8 +26,10 @@ and the point conic of `B` meet transversally (`Poncelet.Transversal`). Then:
 * `S` is a proper integral curve with discrete valuation rings at its closed points
   (`isIntegral_S`, `isDiscreteValuationRing_stalk`), being regular there
   (`Poncelet.isRegularLocalRing_stalk_of_isClosed`);
-* `S` has genus one (`genus_S`), so distinct closed points are not linearly equivalent
-  (`eq_of_linearlyEquivalent`);
+* `S` has genus one (`genus_S`), by Riemann–Hurwitz for the double cover `S → A` of the conic
+  `A`, of genus zero, ramified along a divisor of degree four
+  (`Poncelet.relativeDegree_ramification_sToA`); so distinct closed points are not linearly
+  equivalent (`eq_of_linearlyEquivalent`);
 * the divisors `x + flipB x` (the fibres of `S → A`) are all linearly equivalent, and likewise
   `x + flipA x` (the fibres of `S → B`) (`linearlyEquivalent_flipB`, `linearlyEquivalent_flipA`). -/
 
@@ -240,70 +247,77 @@ instance isSeparated_S : (S A B C).IsSeparated :=
   ⟨by rw [← Limits.terminal.comp_from (S A B C ↘ Spec ↧K)]; infer_instance⟩
 
 include hM hA hB hC hT in
-/-- **Regularity of `S` makes the dual conic transversal to `A`**: on every chart `D₊(x k)` of `A`,
-`D/x_k²` is a nonzero rational function, and at every place of `K(A)` the divisor of `D` on `A`
-(the order of `D/x_k²` plus twice the line at infinity) has coefficient at most one. -/
-private theorem dualPoly_transversal [IsAlgClosed K] [IsIntegral A.scheme]
-    (k : Fin (Module.finrank K M))
-    [Nonempty (Spec ↧(A.chartRing (MvPolynomial.X k)))] :
-    A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
-      ∀ P : TauCeti.Place K A.scheme.functionField,
-        P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
-          2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
-  have := isIntegral_S A B C hM hA hB hC hT
-  have := isFinite_sToA A B C hM hB hC
-  have := flat_sToA A B C hM hB hC
-  have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
-    rw [finrank_sToA A B C hM hB hC]; norm_num
-  -- `A` is a smooth proper curve.
-  have : Smooth (A.scheme ↘ Spec ↧K) := A.smooth_scheme hM hA
-  have : ∀ z : A.scheme, IsRegularLocalRing (A.scheme.presheaf.stalk z) :=
-    isRegularLocalRing_stalk_of_smooth (A.scheme ↘ Spec ↧K)
-  have hDVRA : ∀ x : CodimensionOnePoint A.scheme,
-      IsDiscreteValuationRing (A.scheme.presheaf.stalk (x : A.scheme)) := fun x ↦ inferInstance
-  have hdimA := A.topologicalKrullDim_scheme hM hA
-  have hcohA (x : A.scheme) : coheight x ≤ 1 := by
-    exact_mod_cast (TauCeti.coheight_le_topologicalKrullDim x).trans hdimA.le
-  have hexA : ValuativeCriterion.Existence (A.scheme ↘ Spec ↧K) :=
-    (UniversallyClosed.eq_valuativeCriterion ▸
-      (inferInstance : UniversallyClosed A.toSpecK)).1
-  have hdimS := topologicalKrullDim_S A B C hM hA hB hC
-  have hfin := finrank_functionField (sToA A B C) (finrank_sToA A B C hM hB hC)
-  -- At every place, transversality in the chart of the centre transfers to the chart `k`.
-  have key (P : TauCeti.Place K A.scheme.functionField) :
-      A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM)) ≠ 0 ∧
-      P.ord (A.chartFunction k (Ideal.Quotient.mk _ (dualPoly B C hM))) +
-        2 * ((-P.ord (A.chartCoords hM k 0) ⊔ 0) ⊔ (-P.ord (A.chartCoords hM k 1) ⊔ 0)) ≤ 1 := by
-    obtain ⟨a, rfl⟩ := CodimensionOnePoint.toPlace_surjective hexA hcohA P
-    obtain ⟨k', _, hcoord, h0, h1⟩ := exists_chart_ord_dualPoly_le_one A B C hM hB hC hdimS.le
-      hdimA.le (isDiscreteValuationRing_stalk A B C hM hA hB hC hT) hfin a a.property
-    exact A.ord_add_two_mul_le_of_chart hM (dualPoly_isHomogeneous B C hM) _ k k' hcoord h0 h1
-  obtain ⟨P⟩ := TauCeti.Place.nonempty (A.isFunctionField_functionField hM hA)
-  exact ⟨(key P).1, fun P ↦ (key P).2⟩
-
-include hM hA hB hC hT in
-/-- `S` has genus one: `dim_K H¹(S, 𝒪_S) = 1`. -/
+/-- **`S` has genus one**: `dim_K H¹(S, 𝒪_S) = 1`. By Riemann–Hurwitz for the double cover
+`S → A` of the conic `A` of genus zero, `2g - 2 = 2 · (2 · 0 - 2) + 4`, where `4` is the length
+of the ramification divisor (`Poncelet.relativeDegree_ramification_sToA`). -/
 private theorem genus_S [IsAlgClosed K] :
     Module.finrank K (Scheme.Modules.Cohomology (InvertibleSheaf.trivial (S A B C)).obj 1) = 1 := by
   have := isIntegral_S A B C hM hA hB hC hT
   have := A.isIntegral_scheme hM hA
   have := isFinite_sToA A B C hM hB hC
   have := flat_sToA A B C hM hB hC
+  have hfr := finrank_sToA A B C hM hB hC
   have : Surjective (sToA A B C) := (sToA A B C).one_le_finrank_iff_surjective.mp fun y ↦ by
-    rw [finrank_sToA A B C hM hB hC]; norm_num
-  have hg := genus_functionField_S A B C hM hA hB hC (finrank_sToA A B C hM hB hC)
-    (fun k _ ↦ (dualPoly_transversal A B C hM hA hB hC hT k).1)
-    (fun k _ P ↦ (dualPoly_transversal A B C hM hA hB hC hT k).2 P)
+    rw [hfr]; norm_num
   have : (S A B C).IsCurveOver K := ⟨topologicalKrullDim_S A B C hM hA hB hC⟩
+  have := A.isCurveOver hM hA
   have : ∀ y : CodimensionOnePoint (S A B C),
       IsDiscreteValuationRing ((S A B C).presheaf.stalk (y : S A B C)) :=
     isDiscreteValuationRing_stalk A B C hM hA hB hC hT
-  have hgen := SchemeWeilDivisor.genus_eq_genus_functionField (k := K) (X := S A B C)
-    (Scheme.IsCurveOver.valuativeCriterion_existence K _)
-    (Scheme.IsCurveOver.coheight_le_one (k := K)) Scheme.IsCurveOver.isFunctionField
+  have := A.isDiscreteValuationRing_stalk_codimensionOnePoint hM hA
+  have := Scheme.IsCurveOver.isNoetherian K A.scheme
+  have := isSeparated_of_isCurveOver K A.scheme
+  -- Both curves are smooth, so their differentials are invertible of degree `2g - 2`.
+  have := Scheme.IsCurveOver.smoothOfRelativeDimension_one_of_perfectField K (S A B C)
+  have := Scheme.IsCurveOver.smoothOfRelativeDimension_one_of_perfectField K A.scheme
+  have := isInvertible_relativeDifferentials K (X := S A B C)
+  have := isInvertible_relativeDifferentials K (X := A.scheme)
+  have hkS : IsIntegrallyClosedIn K (S A B C).functionField :=
     TauCeti.isIntegrallyClosedIn_of_isAlgClosed
-  rw [Scheme.genus_def, hg] at hgen
-  exact hgen
+  have hkA : IsIntegrallyClosedIn K A.scheme.functionField :=
+    TauCeti.isIntegrallyClosedIn_of_isAlgClosed
+  have hΩS := eulerDegree_relativeDifferentials (k := K) (X := S A B C)
+    Scheme.IsCurveOver.isFunctionField hkS (Scheme.IsCurveOver.coheight_le_one (k := K))
+    (Scheme.IsCurveOver.valuativeCriterion_existence K _)
+  have hΩA := eulerDegree_relativeDifferentials (k := K) (X := A.scheme)
+    Scheme.IsCurveOver.isFunctionField hkA (Scheme.IsCurveOver.coheight_le_one (k := K))
+    (Scheme.IsCurveOver.valuativeCriterion_existence K _)
+  -- The conic has genus zero.
+  have hgA : A.scheme.genus K = 0 := by
+    have hgen := SchemeWeilDivisor.genus_eq_genus_functionField (k := K) (X := A.scheme)
+      (Scheme.IsCurveOver.valuativeCriterion_existence K _)
+      (Scheme.IsCurveOver.coheight_le_one (k := K)) Scheme.IsCurveOver.isFunctionField hkA
+    rw [A.genus_functionField hM hA] at hgen
+    exact_mod_cast hgen
+  -- `K(S) / K(A)` is a separable quadratic extension, so `S → A` is generically unramified.
+  let _ := functionFieldAlgebra (sToA A B C)
+  have hfrK := finrank_functionField (sToA A B C) hfr
+  have := isGalois_functionField (K := K) (sToA A B C) hfr (flipBIso A B C hM hB hC)
+    (flipB_sToA A B C hM hB hC) (flipB_ne_id A B C hM hB hC)
+  have hcot := cotangentMap_ne_zero_of_isDominant_of_isSeparable K (sToA A B C) inferInstance
+  have := mono_cotangentMap_of_ne_zero K (sToA A B C) hcot
+  have hI := isEffectiveCartier_ramificationIdealSheaf K (sToA A B C)
+  -- Riemann–Hurwitz.
+  have hRH := eulerDegree_relativeDifferentials_eq_finrank_mul_add_ramification K (sToA A B C) hcot
+  have hdeg : Module.finrank (sToA A B C).functionFieldMap.hom.fieldRange
+      (S A B C).functionField = 2 := by
+    have h := (sToA A B C).finrank_eq_finrank_fieldRange_functionFieldMap (genericPoint A.scheme)
+    rw [hfr] at h
+    exact h.symm
+  have hr := finrank_subscheme_eq_relativeDegree K (Scheme.IsCurveOver.coheight_le_one (k := K))
+    hI default
+  rw [relativeDegree_ramification_sToA A B C hM hA hB hC hfrK hI] at hr
+  rw [hdeg, hr] at hRH
+  have hΩS' : InvertibleSheaf.eulerDegree K
+      (⟨(S A B C).relativeDifferentials K, inferInstance⟩ : InvertibleSheaf (S A B C)) =
+      2 * (S A B C).genus K - 2 := hΩS
+  have hΩA' : InvertibleSheaf.eulerDegree K
+      (⟨A.scheme.relativeDifferentials K, inferInstance⟩ : InvertibleSheaf A.scheme) =
+      2 * A.scheme.genus K - 2 := hΩA
+  rw [hΩS', hΩA', hgA] at hRH
+  rw [← Scheme.genus_def]
+  push_cast at hRH
+  omega
 
 include hM hA hB hC hT in
 /-- The fibres `x + flipB x` of `S → A` are all linearly equivalent. -/

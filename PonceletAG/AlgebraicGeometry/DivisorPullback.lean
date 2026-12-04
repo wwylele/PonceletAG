@@ -106,6 +106,21 @@ theorem curveDivisorEquiv_ofPoint (x : CodimensionOnePoint X) :
   dsimp only [curveDivisorEquiv]
   exact SchemeWeilDivisor.equivFunctionFieldDivisor_ofPoint _ _ x
 
+theorem coeff_curveDivisorEquiv (D : SchemeWeilDivisor X) (x : CodimensionOnePoint X) :
+    WeilDivisor.coeff (curveDivisorEquiv K X D) (curvePointEquiv K X x) =
+      WeilDivisor.coeff D x := by
+  have := isSeparated_of_isCurveOver K X
+  rw [curvePointEquiv_apply]
+  dsimp only [curveDivisorEquiv]
+  exact SchemeWeilDivisor.coeff_equivFunctionFieldDivisor_toPlace _ _ D x
+
+theorem degree_curveDivisorEquiv (D : SchemeWeilDivisor X) :
+    Divisor.degree (curveDivisorEquiv K X D) =
+      SchemeWeilDivisor.relativeDegree (X ↘ Spec ↧K) D := by
+  have := isSeparated_of_isCurveOver K X
+  dsimp only [curveDivisorEquiv]
+  exact SchemeWeilDivisor.degree_equivFunctionFieldDivisor _ _ D
+
 theorem curveDivisorEquiv_symm_ofPoint (P : Place K X.functionField) :
     (curveDivisorEquiv K X).symm (WeilDivisor.ofPoint P) =
       WeilDivisor.ofPoint ((curvePointEquiv K X).symm P) := by

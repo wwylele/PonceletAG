@@ -138,7 +138,7 @@ The scheme $\mathcal{A}$ of a quadratic form $A$ is the projective scheme for th
 		\item genus zero
 	\end{itemize}
 \end{lemma}
-\begin{proof}TODO\end{proof}
+\begin{proof}Omitted. Basic properties of conics.\end{proof}
 
 
 \begin{definition} (\lean{Poncelet.S})
@@ -157,12 +157,25 @@ The morphisms $\mathcal{S}_{A,B,C} \to \mathcal{A}$ and $\mathcal{S}_{A,B,C} \to
 		\item proper over $K$
 		\item Noetherian
 		\item dimension one
-		\item smooth
-		\item genus one
 	\end{itemize}
-	
 \end{lemma}
-\begin{proof}TODO \end{proof}
+\begin{proof}
+
+(TODO for integral)
+
+$\mathcal{S}_{A,B,C}$ is proper, Noetherian, and dimension one because the morphism $\mathcal{S}_{A,B,C} \to \mathcal{A}$ is finite, flat and $\mathcal{A}$ is proper, Noetherian, and dimension one.
+	
+\end{proof}
+
+\begin{lemma} (\lean{Poncelet.genus_S})
+	$\mathcal{S}_{A,B,C}$ is genus one
+\end{lemma}
+\begin{proof}
+Two conics $A$ and $B^*$ intersects at four points. At the intersection, the preimage of the map $S_{A,B,C} \to A$ is a singleton because one can only find one tangent to $B^*$ from a point on $B^*$. Therefore degree-2 map $\mathcal{S}_{A,B,C} \to \mathcal{A}$ ramifies at four points. As $\mathcal{A}$ is genus zero, $\mathcal{S}_{A,B,C}$ is genus one by Riemann--Hurwitz formula.
+\end{proof}
+\begin{remark}
+	This is essentially saying that $\mathcal{S}$ is an elliptic curve. We don't use elliptic curve explicitly, but the divisor calculation later resembles the group law on an elliptic curve.
+\end{remark}
 
 \begin{definition} (\lean{Poncelet.flipA}, \lean{Poncelet.flipB})
 Let $F_A, F_B: \mathcal{S}_{A,B,C} \to \mathcal{S}_{A,B,C}$ be involutions induced by $\mathcal{S}_{A,B,C} \to \mathcal{B}$ and $\mathcal{S} \to \mathcal{A}$, respectively. Each involution is glued from local involution, which are conjugation in degree 2 Galois extension induced by the local map.
@@ -192,23 +205,35 @@ A morphism between schemes $F: \mathcal{X} \to \mathcal{Y}$ induces a reverse ma
 \[
 F^* \left(\sum_{y \in \mathcal{Y} n_y} [y] \right) = \sum_{y \in \mathcal{Y}} n_y \sum_{x\in F^{-1}(y)} e_x(F) [x]
 \]
-where $e_x(F)$ is the ramification degree of $F$ at point $x$. It can be seen that for a rational function $g: \mathcal{Y} \to k$, there is a relation in principal divisors
+where $e_x(F)$ is the ramification degree of $F$ at point $x$. The reverse map behaves well on principal divisors:
+\begin{lemma}
+For a rational function $g: \mathcal{Y} \to k$, we have
 \[
 F^*(\mathrm{div}_{\mathcal{Y}}(g)) = \mathrm{div}_{\mathcal{X}}(g \circ f)
 \]
 and therefore the image of $\mathrm{Div}^l(\mathcal{Y})$ under $F^*$ is contained in $\mathrm{Div}^l(\mathcal{X})$.
+\end{lemma}
+\begin{remark}
+	In other words: the composition of rational maps is still a rational map.
+\end{remark}
 
 Principal divisors are closely related to genus in the following two lemma
 
 \begin{lemma}
 \label{lemma-div-genus0}
-	If $\mathcal{X}$ has genus 0, then $[x] - [y]$ for $x, y \in \mathcal{X}$ is always a principal divisor
+	If $\mathcal{X}$ has genus zero, then $[x] - [y]$ for $x, y \in \mathcal{X}$ is always a principal divisor
 \end{lemma}
+\begin{remark}
+	In other words: if genus is zero, there exists a rational function that has one simple zero and one simple pole at specified points.
+\end{remark}
 
 \begin{lemma}
 \label{lemma-div-genus1}
 	If $\mathcal{X}$ has positive genus, then $[x] - [y]$ for $x, y \in \mathcal{X}$ is never a principal divisor unless $x = y$.
 \end{lemma}
+\begin{remark}
+	In other words: if genus is positive, there is no rational function with one simple zero and one simple pole.
+\end{remark}
 
 \section {Proof of Theorem \ref{theorem-scheme}}
 

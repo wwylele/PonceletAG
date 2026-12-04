@@ -111,6 +111,26 @@ theorem Scheme.Hom.ord_toPlace_toFunctionField_nonneg (r : R) :
   exact Scheme.ord_toPlace_algebraMap_nonneg x g
 
 include hx in
+/-- Units of the chart ring have order zero at `x`. -/
+theorem Scheme.Hom.ord_toPlace_toFunctionField_eq_zero_of_isUnit {u : R} (hu : IsUnit u) :
+    (X.toPlace (k := k) x).ord (j.toFunctionField u) = 0 := by
+  obtain ⟨v, hv⟩ := hu.exists_right_inv
+  have h0 := j.ord_toPlace_toFunctionField_nonneg (k := k) x hx u
+  have h1 := j.ord_toPlace_toFunctionField_nonneg (k := k) x hx v
+  have hu0 : j.toFunctionField u ≠ 0 := fun h ↦ by
+    have := congrArg j.toFunctionField hv
+    rw [map_mul, h, zero_mul, map_one] at this
+    exact zero_ne_one this
+  have hv0 : j.toFunctionField v ≠ 0 := fun h ↦ by
+    have := congrArg j.toFunctionField hv
+    rw [map_mul, h, mul_zero, map_one] at this
+    exact zero_ne_one this
+  have := congrArg (X.toPlace (k := k) x).ord (congrArg j.toFunctionField hv)
+  rw [map_mul, map_one, (X.toPlace (k := k) x).ord_mul hu0 hv0,
+    (X.toPlace (k := k) x).ord_one] at this
+  omega
+
+include hx in
 /-- **A function integral at `x` is a quotient of chart functions** `w / v` with `v` a unit at
 `x`: the stalk at `x` is a localization of the ring of the chart. -/
 theorem Scheme.Hom.exists_mul_toFunctionField_eq (f : X.functionField)

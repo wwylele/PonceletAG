@@ -1,7 +1,7 @@
 module
 
 public import PonceletAG.Scheme.Conic.Point
-public import PonceletAG.Scheme.GenusS
+public import PonceletAG.Scheme.SquareRoot
 public import PonceletAG.Quadratic.PairDef
 public import TauCeti.AlgebraicGeometry.AugmentationPoint.ClosedPoints
 public import Mathlib.AlgebraicGeometry.AlgClosed.Basic

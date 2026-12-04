@@ -1,6 +1,7 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import PonceletAG.Algebra.Closure
+public import PonceletAG.Algebra.KaehlerQuadratic
 public import PonceletAG.Algebra.Localization
 public import PonceletAG.Algebra.Polynomial
 public import PonceletAG.Algebra.QuadInvolution
@@ -12,11 +13,12 @@ public import PonceletAG.AlgebraicGeometry.DoubleCover
 public import PonceletAG.AlgebraicGeometry.FunctionFieldChart
 public import PonceletAG.AlgebraicGeometry.LocallyFree
 public import PonceletAG.AlgebraicGeometry.PlaceChart
+public import PonceletAG.AlgebraicGeometry.RamificationChart
 public import PonceletAG.AlgebraicGeometry.SchemeInvolution
 public import PonceletAG.Euclidean.Def
 public import PonceletAG.Euclidean.Theorem
 public import PonceletAG.FunctionField.Conorm
-public import PonceletAG.FunctionField.GenusOne
+public import PonceletAG.FunctionField.LineAtInfinity
 public import PonceletAG.FunctionField.QuadraticExtension
 public import PonceletAG.Quadratic.PairDef
 public import PonceletAG.Quadratic.PairPoint
@@ -33,14 +35,13 @@ public import PonceletAG.Scheme.Conic.FunctionField
 public import PonceletAG.Scheme.Conic.PlaneCurve
 public import PonceletAG.Scheme.Conic.Point
 public import PonceletAG.Scheme.Discriminant
-public import PonceletAG.Scheme.DualConic
 public import PonceletAG.Scheme.FiniteFlat
 public import PonceletAG.Scheme.FlipDef
-public import PonceletAG.Scheme.GenusS
 public import PonceletAG.Scheme.LocalModel
 public import PonceletAG.Scheme.LocalModelA
 public import PonceletAG.Scheme.Projection
 public import PonceletAG.Scheme.ProjectionLocallyFree
+public import PonceletAG.Scheme.Ramification
 public import PonceletAG.Scheme.Regular
 public import PonceletAG.Scheme.S
 public import PonceletAG.Scheme.SCurve
