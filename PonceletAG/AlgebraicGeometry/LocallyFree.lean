@@ -2,6 +2,7 @@ module
 
 public import PonceletAG.AlgebraicGeometry.SchemeInvolution
 public import Mathlib.AlgebraicGeometry.Noetherian
+import Mathlib.RingTheory.Localization.Free
 
 /-! # Finite flat morphisms of rank two are locally free of rank two
 

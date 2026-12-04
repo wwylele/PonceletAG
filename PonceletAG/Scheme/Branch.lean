@@ -74,7 +74,7 @@ private theorem exists_common_zero [IsAlgClosed K] (G₁ G₂ : Matrix ι ι K) 
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
   have hv0 : v ≠ 0 := hv.2
   have hTv : (G₁⁻¹ * G₂) *ᵥ v = μ • v := by
-    rw [← Matrix.toLin'_apply]; exact hv.apply_eq_smul
+    rw [← Matrix.mulVecLin_apply]; exact hv.apply_eq_smul
   set G' := G₂ - μ • G₁
   have hG'v : G' *ᵥ v = 0 := by
     have : G₂ *ᵥ v = G₁ *ᵥ ((G₁⁻¹ * G₂) *ᵥ v) := by

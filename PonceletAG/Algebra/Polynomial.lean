@@ -35,20 +35,6 @@ end MvPolynomial
 
 /-! ### Auxiliary lemmas on multivariate polynomials -/
 
-theorem MvPolynomial.totalDegree_aeval_le {R S σ τ : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] {p : MvPolynomial σ R} {d : ℕ} (hp : p.totalDegree ≤ d)
-    (g : σ → MvPolynomial τ S) (hg : ∀ i, (g i).totalDegree ≤ 1) :
-    (aeval g p).totalDegree ≤ d := by
-  rw [aeval_def, eval₂_eq]
-  refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m hm ↦ ?_)
-  refine (totalDegree_mul _ _).trans ?_
-  rw [MvPolynomial.algebraMap_apply, totalDegree_C, zero_add]
-  refine (totalDegree_finsetProd _ _).trans ?_
-  refine (Finset.sum_le_sum fun i _ ↦ (totalDegree_pow _ _).trans
-    (Nat.mul_le_mul_left _ (hg i))).trans ?_
-  simp only [mul_one]
-  exact (le_totalDegree hm).trans hp
-
 /-- A nonzero polynomial of degree at most `2` over a field `κ ⊇ K` with `2 ≠ 0` in `K` does not
 vanish at all points with coordinates in `K`. -/
 theorem MvPolynomial.exists_eval_algebraMap_ne_zero {K κ σ : Type*} [Field K] [Field κ]

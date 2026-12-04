@@ -1,6 +1,7 @@
 module
 
 public import PonceletAG.Scheme.Conic.Basic
+import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 public import TauCeti.AlgebraicGeometry.Curves.PlaneCurve.Genus
 public import TauCeti.FieldTheory.FunctionField.RiemannRoch.Equiv
 public import PonceletAG.AlgebraicGeometry.DoubleCover
@@ -41,19 +42,20 @@ noncomputable def AlgebraicGeometry.Scheme.Iso.functionFieldAlgEquiv {X Y : Sche
     [X.Over (Spec ↧K)] [Y.Over (Spec ↧K)] [IsIntegral X] [IsIntegral Y] (φ : X ≅ Y)
     [φ.hom.IsOver (Spec ↧K)] : Y.functionField ≃ₐ[K] X.functionField :=
   letI := Poncelet.functionFieldAlgebra φ.hom
-  { toFun := φ.hom.functionFieldMap.hom
-    invFun := φ.inv.functionFieldMap.hom
-    left_inv a := by
-      rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
-        Poncelet.functionFieldMap_congr φ.inv_hom_id, Scheme.Hom.functionFieldMap_id]
-      rfl
-    right_inv a := by
-      rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
-        Poncelet.functionFieldMap_congr φ.hom_inv_id, Scheme.Hom.functionFieldMap_id]
-      rfl
-    map_mul' := map_mul _
-    map_add' := map_add _
-    commutes' c := (IsScalarTower.algebraMap_apply K Y.functionField X.functionField c).symm }
+  AlgEquiv.ofCommutes
+    { toFun := φ.hom.functionFieldMap.hom
+      invFun := φ.inv.functionFieldMap.hom
+      left_inv a := by
+        rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
+          Poncelet.functionFieldMap_congr φ.inv_hom_id, Scheme.Hom.functionFieldMap_id]
+        rfl
+      right_inv a := by
+        rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
+          Poncelet.functionFieldMap_congr φ.hom_inv_id, Scheme.Hom.functionFieldMap_id]
+        rfl
+      map_mul' := map_mul _
+      map_add' := map_add _ }
+    fun c ↦ (IsScalarTower.algebraMap_apply K Y.functionField X.functionField c).symm
 
 namespace QuadraticForm
 

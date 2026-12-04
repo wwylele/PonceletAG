@@ -1,6 +1,7 @@
 module
 
 public import PonceletAG.Scheme.ChartData
+import TauCeti.Algebra.MvPolynomial.Degrees
 
 /-! # Choosing the chart
 
@@ -104,7 +105,8 @@ private theorem eval_crossPoly (a : Fin 3 → κ) :
   rw [h₁, h₂]
 
 private theorem totalDegree_crossPoly_le : (crossPoly B hM c).totalDegree ≤ 2 := by
-  refine MvPolynomial.totalDegree_aeval_le B.eqn_isHomogeneous.totalDegree_le _ fun i ↦ ?_
+  refine (MvPolynomial.totalDegree_aeval_le (D := 1) B.eqn fun i _ ↦ ?_).trans
+    (by rw [mul_one]; exact B.eqn_isHomogeneous.totalDegree_le)
   refine IsHomogeneous.totalDegree_le (n := 1) ?_
   generalize finCongr hM i = b
   have hX := isHomogeneous_X (σ := Fin 3) κ

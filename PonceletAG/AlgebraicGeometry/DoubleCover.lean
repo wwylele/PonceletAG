@@ -90,19 +90,20 @@ noncomputable def functionFieldAut (σ : X ≅ X) (hσf : σ.hom ≫ f = f) :
     letI := functionFieldAlgebra f
     X.functionField ≃ₐ[Y.functionField] X.functionField :=
   letI := functionFieldAlgebra f
-  { toFun := σ.inv.functionFieldMap.hom
-    invFun := σ.hom.functionFieldMap.hom
-    left_inv := functionFieldMap_hom_inv σ
-    right_inv := functionFieldMap_inv_hom σ
-    map_mul' := map_mul _
-    map_add' := map_add _
-    commutes' := fun r ↦ by
+  AlgEquiv.ofCommutes
+    { toFun := σ.inv.functionFieldMap.hom
+      invFun := σ.hom.functionFieldMap.hom
+      left_inv := functionFieldMap_hom_inv σ
+      right_inv := functionFieldMap_inv_hom σ
+      map_mul' := map_mul _
+      map_add' := map_add _ }
+    fun r ↦ by
       have h : σ.inv ≫ f = f := by
         calc σ.inv ≫ f = σ.inv ≫ σ.hom ≫ f := by rw [hσf]
           _ = f := Iso.inv_hom_id_assoc _ _
       change σ.inv.functionFieldMap (f.functionFieldMap r) = f.functionFieldMap r
       rw [← CommRingCat.comp_apply, ← Scheme.Hom.functionFieldMap_comp,
-        functionFieldMap_congr h] }
+        functionFieldMap_congr h]
 
 private theorem functionFieldAut_symm_apply (σ : X ≅ X) (hσf : σ.hom ≫ f = f) (a : X.functionField)
     : letI := functionFieldAlgebra f

@@ -1,7 +1,7 @@
 module
 
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
-import TauCeti.AlgebraicGeometry.Scheme.GenericPoint
+import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
 
 /-! # Isomorphisms of schemes and codimension-one points
 
