@@ -111,7 +111,7 @@ We then reduce this to Theorem \ref{theorem-proj}
 \begin{proof}
 Set up coordinate system with circle $I$ as the unit circle. Set $K = \mathbb{C}$. Let $B(x, y, z) = x^2 + y^2 - 1$ and $C(X, Y) = X \cdot Y$. Thus $B$ is the dual conic of $I$ and $C$ is the point-line incidence. Let $A$ be the quadratic form associated with circle $O$. Pick a vertex from the given $n$-gon and one of the two neighbor edges as $z_0$ using coordinates in the complex projective plane. It is obvious that $A$, $B$, and $C$ are non-degenerate. To apply Theorem \ref{theorem-proj}, we need to show that $A$ and $B$ are transversal, and $(f_A \circ f_B)^n(z_0) = z_0$.
 
-(\lean{EuConfig.transversal}) TODO
+(\lean{EuConfig.transversal}) 
 
 To show $(f_A \circ f_B)^n(z_0) = z_0$, it suffices prove that $f_A$ sends a vertex to another along the same edge, and $f_B$ sends an edge to another sharing the same vertex. This is trivial using Lemma \ref{flip-unique}, an point on $O$ always has two tangents to $I$, and a tangent to $I$ always intersect $O$ twice. Both follows the fact that $I$ is inside $O$.
 

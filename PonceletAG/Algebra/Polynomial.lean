@@ -59,26 +59,11 @@ theorem MvPolynomial.exists_eval_algebraMap_ne_zero {K κ σ : Type*} [Field K] 
 
 /-- Substituting `y i * c` into a homogeneous polynomial of degree `d` multiplies it by `c ^ d`. -/
 theorem MvPolynomial.IsHomogeneous.eval₂_mul_const {R S σ : Type*} [CommSemiring R]
-    [CommSemiring S] [Finite σ] {f : MvPolynomial σ R} {d : ℕ} (hf : f.IsHomogeneous d)
+    [CommSemiring S] {f : MvPolynomial σ R} {d : ℕ} (hf : f.IsHomogeneous d)
     (g : R →+* S) (y : σ → S) (c : S) :
     MvPolynomial.eval₂ g (fun i ↦ y i * c) f = MvPolynomial.eval₂ g y f * c ^ d := by
-  have := Fintype.ofFinite σ
-  rw [eval₂_eq', eval₂_eq', Finset.sum_mul]
-  refine Finset.sum_congr rfl fun m hm ↦ ?_
-  have := hf (mem_support_iff.mp hm)
-  simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
-  rw [mul_assoc, ← this, Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)]
-  simp
-
-/-- Scaling the argument of a homogeneous polynomial of degree `d` by `c` multiplies it by
-`c ^ d`. -/
-theorem MvPolynomial.eval_smul_of_isHomogeneous {R σ : Type*} [CommSemiring R] [Finite σ]
-    {f : MvPolynomial σ R} {d : ℕ} (hf : f.IsHomogeneous d) (c : R) (y : σ → R) :
-    eval (c • y) f = c ^ d * eval y f := by
-  have := hf.eval₂_mul_const (RingHom.id R) y c
-  have h' : c • y = fun i ↦ y i * c := by ext i; simp [mul_comm]
-  rw [h']
-  exact this.trans (mul_comm _ _)
+  rw [show (fun i ↦ y i * c) = c • y by ext; simp [mul_comm], ← eval_map, ← eval_map,
+    (hf.map g).eval_smul, mul_comm]
 
 /-- If `φ v = c • Y - t • w` with `f(Y) = 0` and `f` homogeneous, then `t ∣ φ (f v)`. -/
 theorem MvPolynomial.map_aeval_mem_span {K σ R T : Type*} [CommRing K] [Finite σ] [CommRing R]

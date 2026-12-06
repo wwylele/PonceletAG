@@ -53,7 +53,7 @@ private theorem evalRing_smul (hx : aeval x Q.eqn = 0) (c : K) (hcx : aeval (c �
     (n : ℕ) (a : Q.Ring) (ha : a ∈ Q.grading n) : Q.evalRing hcx a = c ^ n * Q.evalRing hx a := by
   obtain ⟨p, hp, rfl⟩ := Q.mem_grading_iff.mp ha
   rw [evalRing_mk, evalRing_mk,
-    MvPolynomial.eval_smul_of_isHomogeneous ((mem_homogeneousSubmodule _ _).mp hp)]
+    ((mem_homogeneousSubmodule _ _).mp hp).eval_smul]
 
 theorem isUnit_evalRing_coord (hx : aeval x Q.eqn = 0) {k : Fin (Module.finrank K M)}
     (hk : x k ≠ 0) : IsUnit (Q.evalRing hx (Q.coord k)) := by

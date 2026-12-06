@@ -534,7 +534,7 @@ noncomputable def chartEval : Q.chartRing (X k) →+* K :=
       rw [Ideal.span_le]
       rintro _ (rfl | rfl)
       · rw [SetLike.mem_coe, RingHom.mem_ker,
-          MvPolynomial.eval_smul_of_isHomogeneous Q.eqn_isHomogeneous,
+          Q.eqn_isHomogeneous.eval_smul,
           show eval x Q.eqn = 0 by simpa [coe_aeval_eq_eval] using hx, mul_zero]
       · simp [hxk]
     exact fun a ha ↦ this ha)
@@ -560,7 +560,7 @@ theorem chartPoint_mem_basicOpen_iff (q : MvPolynomial (Fin (Module.finrank K M)
   rw [chartPoint, Q.mem_basicOpen_iff_chartIsoSpec (X k) (isHomogeneous_X K k) q hq,
     Scheme.inv_hom_apply]
   change Ideal.Quotient.mk _ q ∉ RingHom.ker (Q.chartEval k x hxk hx) ↔ _
-  rw [RingHom.mem_ker, chartEval_mk, MvPolynomial.eval_smul_of_isHomogeneous hq]
+  rw [RingHom.mem_ker, chartEval_mk, hq.eval_smul]
   simp [hxk]
 
 end ChartPoint

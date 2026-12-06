@@ -240,7 +240,7 @@ noncomputable abbrev normCoords (v : M) (k : Fin (Module.finrank K M)) :
 
 theorem aeval_normCoords {Q : QuadraticForm K M} {v : M} (hv : Q v = 0)
     (k : Fin (Module.finrank K M)) : aeval (normCoords v k) Q.eqn = 0 := by
-  have h := MvPolynomial.eval_smul_of_isHomogeneous Q.eqn_isHomogeneous
+  have h := Q.eqn_isHomogeneous.eval_smul
     (QuadraticForm.coords K v k)⁻¹ (QuadraticForm.coords K v)
   have h' : eval (QuadraticForm.coords K v) Q.eqn = 0 := by
     have := Q.aeval_coords_eqn v
